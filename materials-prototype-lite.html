@@ -2550,9 +2550,7 @@
             <span style="font-size:12px;color:var(--text-muted);">${esc(f.ext)} · ${fmtSize(f.sizeBytes)}</span>
           </div>
           <div class="topbar-right">
-            ${(isPersonal || f.allowFavorite) ? `
-              <button class="btn btn-sm" onclick="toggleFavoriteFile('${f.id}')">${alreadyFav ? '⭐ 已收藏' : '☆ 收藏'}</button>
-            ` : ""}
+            <button class="btn btn-sm" onclick="toggleFavoriteFile('${f.id}')">${alreadyFav ? '⭐ 已收藏' : '☆ 收藏'}</button>
             ${(isPersonal || f.allowDownload) ? `
               <button class="btn btn-sm" onclick="downloadSingleFile('${f.id}')">⬇ 下载</button>
             ` : `<span class="badge badge-amber">受控仅在线预览</span>`}
@@ -3790,23 +3788,7 @@
     }
     function batchFavoriteOrg() {
       if (!UI.selOrg.length) return;
-      let added = 0;
-      UI.selOrg.forEach(fid => {
-        if (!isTargetFavorited("file", fid)) {
-          const src = STORE.files.find(x => x.id === fid);
-          if (src) {
-            STORE.favorites.unshift({
-              id: "fav-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5),
-              userId: currentUser().id, type: "file", targetId: fid, favFolderId: "", space: "org", createdAt: "刚刚"
-            });
-            src.favCount = (src.favCount || 0) + 1;
-            added++;
-          }
-        }
-      });
-      UI.selOrg = [];
-      saveStore(); renderAll();
-      showToast(added ? `已将 ${added} 份组织资料收藏至「默认文件夹」` : "所选资料均已收藏");
+      openFavoritePickerModal(UI.selOrg, "org");
     }
     function batchDownloadOrg() {
       if (!UI.selOrg.length) return;
@@ -4185,22 +4167,182 @@
       return false;
     }
 
+    function openFavoritePickerModal(fileIds, sourceSpace = "") {
+      const ids = Array.from(new Set(fileIds || []));
+      if (!ids.length) return;
+      window.__favPickerIds = ids;
+      window.__favPickerSpace = sourceSpace;
+      const firstFile = STORE.files.find(x => x.id === ids[0]);
+      const ffs = getUserFavFolders();
+      openModal(
+        ids.length === 1 ? `收藏文件 · ${firstFile ? firstFile.fileName : ''}` : `批量收藏（共 ${ids.length} 份文件）`,
+        `
+          <div class="form-row">
+            <label>选择收藏目标文件夹</label>
+            <select class="select" id="favPickFolderSel" style="width:100%;" onchange="document.getElementById('favPickNewWrap').style.display=this.value==='__new'?'block':'none'">
+              <option value="">📂 默认文件夹</option>
+              ${ffs.map(ff => `<option value="${ff.id}">📁 ${esc(ff.name)}</option>`).join("")}
+              <option value="__new">＋ 新建收藏文件夹...</option>
+            </select>
+          </div>
+          <div id="favPickNewWrap" style="display:none;padding:10px 12px;background:#FAFBFD;border:1px solid var(--border);border-radius:8px;margin-top:8px;">
+            <div class="form-row" style="margin-bottom:8px;">
+              <label>新收藏文件夹名称 <span style="color:var(--danger);">*</span></label>
+              <input class="input" id="favPickNewName" style="width:100%;" placeholder="例如：本周投标常用" />
+            </div>
+            <div class="form-row" style="margin-bottom:0;">
+              <label>文件夹说明（选填）</label>
+              <input class="input" id="favPickNewDesc" style="width:100%;" placeholder="选填：说明该收藏夹用途..." />
+            </div>
+          </div>
+          <div style="font-size:11.5px;color:var(--text-muted);margin-top:8px;">同步原文件引用，不占用个人存储空间。</div>
+        `,
+        `<button class="btn" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="confirmFavoritePickerModal()">确认收藏</button>`
+      );
+    }
+
+    function confirmFavoritePickerModal() {
+      const ids = window.__favPickerIds || [];
+      if (!ids.length) { closeModal(); return; }
+      const u = currentUser();
+      if (!Array.isArray(STORE.favorites)) STORE.favorites = [];
+      let targetFolderId = document.getElementById("favPickFolderSel")?.value || "";
+      if (targetFolderId === "__new") {
+        const name = (document.getElementById("favPickNewName")?.value || "").trim();
+        const desc = (document.getElementById("favPickNewDesc")?.value || "").trim();
+        if (!name) { showToast("请输入新收藏文件夹名称"); return; }
+        if (!Array.isArray(STORE.favFolders)) STORE.favFolders = [];
+        const exist = STORE.favFolders.find(x => x.userId === u.id && x.name === name);
+        if (exist) {
+          targetFolderId = exist.id;
+        } else {
+          const nid = "ff-" + Date.now();
+          STORE.favFolders.push({ id: nid, userId: u.id, name, description: desc });
+          targetFolderId = nid;
+        }
+      }
+      let added = 0;
+      ids.forEach(fid => {
+        const src = STORE.files.find(x => x.id === fid);
+        if (!src) return;
+        const existFav = STORE.favorites.find(fav => fav.userId === u.id && fav.type === "file" && fav.targetId === fid);
+        if (existFav) {
+          existFav.favFolderId = targetFolderId;
+        } else {
+          STORE.favorites.unshift({
+            id: "fav-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5),
+            userId: u.id, type: "file", targetId: fid,
+            favFolderId: targetFolderId,
+            space: src.kbId === "Personal_KB" ? "personal" : "org",
+            createdAt: "刚刚"
+          });
+          if (src.kbId !== "Personal_KB") src.favCount = (src.favCount || 0) + 1;
+          added++;
+        }
+      });
+      if (window.__favPickerSpace === "org") UI.selOrg = [];
+      if (window.__favPickerSpace === "personal") UI.selPersonal = [];
+      saveStore(); closeModal(); renderAll();
+      const folderLabel = targetFolderId ? (getUserFavFolders().find(x => x.id === targetFolderId)?.name || "收藏文件夹") : "默认文件夹";
+      showToast(`已收藏 ${ids.length} 份文件至「${folderLabel}」`);
+    }
+
     function toggleFavoritePackage(pkgId, space) {
       const u = currentUser();
       if (!Array.isArray(STORE.favorites)) STORE.favorites = [];
       const idx = STORE.favorites.findIndex(fav => fav.userId === u.id && fav.type === "package" && fav.targetId === pkgId);
       if (idx >= 0) {
+        if (!window.confirm("确认取消收藏该同步原文件夹吗？（源文件夹及内部文件不受影响）")) return;
         STORE.favorites.splice(idx, 1);
+        if (UI.favOpenPkg && UI.favOpenPkg.targetId === pkgId) UI.favOpenPkg = null;
         saveStore(); renderAll();
-        showToast("已取消收藏该资料包（源地址文件不受影响）");
-      } else {
+        showToast("已取消收藏该文件夹");
+        return;
+      }
+      const pkgName = space === "personal"
+        ? (getUserCategories().find(c => c.id === pkgId)?.name || "个人文件夹")
+        : ((STORE.adminPackages || []).find(p => p.id === pkgId)?.name || "组织文件夹");
+      const pkgFiles = space === "personal"
+        ? getPersonalFiles().filter(f => f.categoryId === pkgId)
+        : getVisibleOrgFiles().filter(f => f.packageId === pkgId);
+      const ffs = getUserFavFolders();
+      window.__favPkgMeta = { pkgId, space, pkgName, fileIds: pkgFiles.map(f => f.id) };
+
+      openModal(
+        `收藏文件夹 · ${pkgName}`,
+        `
+          <div style="font-size:12.5px;color:var(--text-secondary);margin-bottom:10px;">请选择收藏方式（当前文件夹内共 ${pkgFiles.length} 份文件）：</div>
+          <label style="display:flex;align-items:flex-start;gap:8px;padding:10px 12px;border:1px solid var(--primary-border);background:var(--primary-soft);border-radius:8px;margin-bottom:8px;cursor:pointer;">
+            <input type="radio" name="favPkgMode" value="sync" checked onchange="document.getElementById('favPkgCopyWrap').style.display='none'" style="margin-top:3px;" />
+            <div>
+              <strong style="font-size:13px;color:var(--text-main);">🔗 作为「同步原文件夹」挂载到我的收藏（推荐）</strong>
+              <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">后续源文件夹内新增、更新或删除文件时，收藏列表自动同步。</div>
+            </div>
+          </label>
+          <label style="display:flex;align-items:flex-start;gap:8px;padding:10px 12px;border:1px solid var(--border);background:#fff;border-radius:8px;cursor:pointer;">
+            <input type="radio" name="favPkgMode" value="files" onchange="document.getElementById('favPkgCopyWrap').style.display='block'" style="margin-top:3px;" />
+            <div>
+              <strong style="font-size:13px;color:var(--text-main);">📁 仅将当前 ${pkgFiles.length} 份文件收藏到指定收藏文件夹</strong>
+              <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">归入你自选的收藏夹，不随原文件夹后续变动。</div>
+            </div>
+          </label>
+          <div id="favPkgCopyWrap" style="display:none;margin-top:10px;padding:10px 12px;background:#FAFBFD;border:1px solid var(--border);border-radius:8px;">
+            <div class="form-row" style="margin-bottom:6px;">
+              <label>目标收藏文件夹</label>
+              <select class="select" id="favPkgTargetSel" style="width:100%;" onchange="document.getElementById('favPkgNewWrap').style.display=this.value==='__new'?'block':'none'">
+                <option value="">📂 默认文件夹</option>
+                ${ffs.map(ff => `<option value="${ff.id}">📁 ${esc(ff.name)}</option>`).join("")}
+                <option value="__new">＋ 新建收藏文件夹...</option>
+              </select>
+            </div>
+            <div id="favPkgNewWrap" style="display:none;margin-top:6px;">
+              <input class="input" id="favPkgNewName" style="width:100%;" placeholder="输入新收藏文件夹名称..." />
+            </div>
+          </div>
+        `,
+        `<button class="btn" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="confirmFavoritePackageModal()">确认收藏</button>`
+      );
+    }
+
+    function confirmFavoritePackageModal() {
+      const meta = window.__favPkgMeta;
+      if (!meta) { closeModal(); return; }
+      const u = currentUser();
+      const mode = document.querySelector('input[name="favPkgMode"]:checked')?.value || "sync";
+      if (mode === "sync") {
         STORE.favorites.unshift({
           id: "fav-pkg-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5),
-          userId: u.id, type: "package", targetId: pkgId, space, createdAt: "刚刚"
+          userId: u.id, type: "package", targetId: meta.pkgId, space: meta.space, createdAt: "刚刚"
         });
-        saveStore(); renderAll();
-        showToast("已将资料包虚挂载至「我的收藏」（同步映射，不建副本）");
+        saveStore(); closeModal(); renderAll();
+        showToast(`已将「${meta.pkgName}」挂载为同步原文件夹`);
+        return;
       }
+      if (!meta.fileIds.length) { showToast("该文件夹下暂无文件可收藏"); return; }
+      let targetFolderId = document.getElementById("favPkgTargetSel")?.value || "";
+      if (targetFolderId === "__new") {
+        const name = (document.getElementById("favPkgNewName")?.value || "").trim();
+        if (!name) { showToast("请输入新收藏文件夹名称"); return; }
+        if (!Array.isArray(STORE.favFolders)) STORE.favFolders = [];
+        const nid = "ff-" + Date.now();
+        STORE.favFolders.push({ id: nid, userId: u.id, name, description: "" });
+        targetFolderId = nid;
+      }
+      meta.fileIds.forEach(fid => {
+        const src = STORE.files.find(x => x.id === fid);
+        if (!src) return;
+        const existFav = STORE.favorites.find(fav => fav.userId === u.id && fav.type === "file" && fav.targetId === fid);
+        if (existFav) existFav.favFolderId = targetFolderId;
+        else {
+          STORE.favorites.unshift({
+            id: "fav-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5),
+            userId: u.id, type: "file", targetId: fid, favFolderId: targetFolderId, space: meta.space, createdAt: "刚刚"
+          });
+          if (src.kbId !== "Personal_KB") src.favCount = (src.favCount || 0) + 1;
+        }
+      });
+      saveStore(); closeModal(); renderAll();
+      showToast(`已将 ${meta.fileIds.length} 份文件收藏至指定文件夹`);
     }
 
     function toggleFavoriteFile(fileId) {
@@ -4213,31 +4355,21 @@
         STORE.favorites.splice(idx, 1);
         if (src.kbId !== "Personal_KB" && src.favCount > 0) src.favCount--;
         saveStore(); renderAll();
-        showToast(`已从「我的收藏」移除：《${src.fileName}》（源地址文件不受影响）`);
+        showToast(`已取消收藏：《${src.fileName}》`);
         return;
       }
       const pkgId = src.kbId === "Personal_KB" ? src.categoryId : src.packageId;
       if (pkgId && isTargetFavorited("package", pkgId)) {
         const pkgIdx = STORE.favorites.findIndex(fav => fav.userId === u.id && fav.type === "package" && fav.targetId === pkgId);
-        if (pkgIdx >= 0 && window.confirm("该文件已随所属资料包虚挂载至「我的收藏」，是否取消该资料包的收藏？")) {
+        if (pkgIdx >= 0 && window.confirm("该文件已随所属原文件夹同步挂载在「我的收藏」，是否取消整个文件夹的收藏？")) {
           STORE.favorites.splice(pkgIdx, 1);
           if (UI.favOpenPkg && UI.favOpenPkg.targetId === pkgId) UI.favOpenPkg = null;
           saveStore(); renderAll();
-          showToast("已取消所属资料包收藏");
+          showToast("已取消所属文件夹收藏");
         }
         return;
       }
-      const newFavId = "fav-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5);
-      STORE.favorites.unshift({
-        id: newFavId,
-        userId: u.id, type: "file", targetId: fileId,
-        favFolderId: "",
-        space: src.kbId === "Personal_KB" ? "personal" : "org",
-        createdAt: "刚刚"
-      });
-      if (src.kbId !== "Personal_KB") src.favCount = (src.favCount || 0) + 1;
-      saveStore(); renderAll();
-      showToastHtml(`已收藏至「默认文件夹」<button class="btn btn-xs" style="margin-left:8px;background:#fff;color:#0f172a;" onclick="openChangeFavFolderModal('${newFavId}')">更改文件夹</button>`);
+      openFavoritePickerModal([fileId]);
     }
 
     function removeFavoriteById(favId) {
@@ -4258,38 +4390,7 @@
 
     function batchFavoritePersonal() {
       if (!UI.selPersonal.length) return;
-      const u = currentUser();
-      if (!Array.isArray(STORE.favorites)) STORE.favorites = [];
-      const catFiles = UI.categoryId !== "uncat" ? getPersonalFiles().filter(f => f.categoryId === UI.categoryId) : [];
-      const isWholeCat = catFiles.length > 0 && catFiles.every(cf => UI.selPersonal.includes(cf.id));
-
-      if (isWholeCat) {
-        if (!isTargetFavorited("package", UI.categoryId)) {
-          STORE.favorites.unshift({
-            id: "fav-pkg-" + Date.now(),
-            userId: u.id, type: "package", targetId: UI.categoryId, space: "personal", createdAt: "刚刚"
-          });
-        }
-        const catName = getUserCategories().find(c => c.id === UI.categoryId)?.name || "个人类目";
-        UI.selPersonal = [];
-        saveStore(); renderAll();
-        showToast(`已将整类目「${catName}」以资料包形式虚挂载至「我的收藏」`);
-        return;
-      }
-
-      let added = 0;
-      UI.selPersonal.forEach(fid => {
-        if (!isTargetFavorited("file", fid)) {
-          STORE.favorites.unshift({
-            id: "fav-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5),
-            userId: u.id, type: "file", targetId: fid, space: "personal", createdAt: "刚刚"
-          });
-          added++;
-        }
-      });
-      UI.selPersonal = [];
-      saveStore(); renderAll();
-      showToast(added ? `已将 ${added} 份文件虚挂载至「我的收藏」` : "所选文件均已在「我的收藏」中");
+      openFavoritePickerModal(UI.selPersonal, "personal");
     }
 
     function renderOrgKraftPackageCardHtml(pkg, fileCount, tags) {

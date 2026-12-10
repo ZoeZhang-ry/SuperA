@@ -2567,7 +2567,6 @@
             <label>全局复用权限（保存后将同步应用于该文件夹内全部文件，仍支持单文件微调）</label>
             <div style="display:flex;gap:16px;padding-top:4px;flex-wrap:wrap;">
               <label><input type="checkbox" id="admPkgDl" ${(!pkg || pkg.allowDownload !== false) ? 'checked' : ''} /> 允许前台下载</label>
-              <label><input type="checkbox" id="admPkgFav" ${(!pkg || pkg.allowFavorite !== false) ? 'checked' : ''} /> 允许前台收藏</label>
               <label><input type="checkbox" id="admPkgPub" ${(!pkg || pkg.published !== false) ? 'checked' : ''} /> 默认上架展示</label>
             </div>
           </div>
@@ -2583,21 +2582,20 @@
       if (!description) { showToast("请填写文件夹说明（作用/用途及使用方式）"); return; }
       const kbId = document.getElementById("admPkgKb")?.value || "Org_KB";
       const allowDownload = !!document.getElementById("admPkgDl")?.checked;
-      const allowFavorite = !!document.getElementById("admPkgFav")?.checked;
       const published = !!document.getElementById("admPkgPub")?.checked;
       const pkgs = ensureAdminPackages();
       if (pkgId) {
         const p = pkgs.find(x => x.id === pkgId);
         if (p) {
-          p.name = name; p.kbId = kbId; p.description = description; p.allowDownload = allowDownload; p.allowFavorite = allowFavorite; p.published = published;
+          p.name = name; p.kbId = kbId; p.description = description; p.allowDownload = allowDownload; p.allowFavorite = true; p.published = published;
           (STORE.files || []).forEach(f => {
             if (f.packageId === pkgId) {
-              f.allowDownload = allowDownload; f.allowFavorite = allowFavorite; f.published = published;
+              f.allowDownload = allowDownload; f.allowFavorite = true; f.published = published;
             }
           });
         }
       } else {
-        pkgs.unshift({ id: "pkg-" + Date.now(), name, kbId, description, allowDownload, allowFavorite, published });
+        pkgs.unshift({ id: "pkg-" + Date.now(), name, kbId, description, allowDownload, allowFavorite: true, published });
       }
       saveStore(); closeAdminModal(); renderContent();
       showToast(pkgId ? "文件夹已更新（文件夹内文件权限已全局同步）" : "组织文件夹已创建");
@@ -2625,7 +2623,6 @@
         `
           <div style="display:flex;flex-direction:column;gap:10px;padding:6px 0;">
             <label><input type="checkbox" id="batchPermDl" checked /> 允许前台下载</label>
-            <label><input type="checkbox" id="batchPermFav" checked /> 允许前台收藏</label>
           </div>
         `,
         `<button class="btn" onclick="closeAdminModal()">取消</button><button class="btn btn-primary" onclick="applyBatchPerm()">确认应用</button>`
@@ -2634,9 +2631,8 @@
 
     function applyBatchPerm() {
       const dl = !!document.getElementById("batchPermDl")?.checked;
-      const fav = !!document.getElementById("batchPermFav")?.checked;
       (STORE.files || []).forEach(f => {
-        if (ADM.selFiles.includes(f.id)) { f.allowDownload = dl; f.allowFavorite = fav; }
+        if (ADM.selFiles.includes(f.id)) { f.allowDownload = dl; f.allowFavorite = true; }
       });
       ADM.selFiles = [];
       saveStore(); closeAdminModal(); renderContent();
@@ -2816,7 +2812,7 @@
                         <td style="max-width:230px;font-size:12px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${escHtml(p.description || '')}">${escHtml(p.description || "—")}</td>
                         <td style="font-size:12px;white-space:nowrap;"><span class="tag amber">${pFiles.length} 份</span> <span style="color:var(--text-muted);margin-left:4px;">⭐${sumFav} ⬇${sumDl}</span></td>
                         <td style="white-space:nowrap;">${pkgParseHtml}</td>
-                        <td style="font-size:11.5px;color:var(--text-secondary);white-space:nowrap;">${pub ? `<span class="tag green">已上架</span>` : `<span class="tag">已下架</span>`} · ${p.allowDownload !== false ? "可下载" : "禁下载"} · ${p.allowFavorite !== false ? "可收藏" : "禁收藏"}</td>
+                        <td style="font-size:11.5px;color:var(--text-secondary);white-space:nowrap;">${pub ? `<span class="tag green">已上架</span>` : `<span class="tag">已下架</span>`} · ${p.allowDownload !== false ? "可下载" : "仅在线预览"}</td>
                         <td class="col-sticky-op">
                           <div class="op-links">
                             <button class="op-link" onclick="ADM.corpusOpenPkgId='${p.id}';ADM.selFiles=[];ADM.pageNum.kb=1;renderContent()">进入</button>
@@ -2861,7 +2857,7 @@
                         <td><span class="tag blue">${escHtml(getKbName(f.kbId))}</span></td>
                         <td>${(f.tags || []).map(t => `<span class="chip">#${escHtml(t)}</span>`).join("") || "-"}</td>
                         <td>${parseTag}</td>
-                        <td style="font-size:11.5px;color:var(--text-secondary);white-space:nowrap;">${f.allowDownload ? "可下载" : "禁下载"} · ${f.allowFavorite ? "可收藏" : "禁收藏"}</td>
+                        <td style="font-size:11.5px;color:var(--text-secondary);white-space:nowrap;">${f.allowDownload ? "可下载" : "仅在线预览"}</td>
                         <td style="font-size:12px;white-space:nowrap;">⭐ ${f.favCount || 0} / ⬇ ${f.downloadCount || 0}</td>
                         <td>${pub ? `<span class="tag green">已上架</span>` : `<span class="tag">已下架</span>`}</td>
                         <td class="col-sticky-op">
@@ -3571,7 +3567,6 @@
               <label>默认权限控制</label>
               <div style="display:flex;gap:14px;padding-top:6px;">
                 <label><input type="checkbox" ${ADM.upAllowDl ? 'checked' : ''} onchange="ADM.upAllowDl=this.checked" /> 允许前台下载</label>
-                <label><input type="checkbox" ${ADM.upAllowFav ? 'checked' : ''} onchange="ADM.upAllowFav=this.checked" /> 允许前台收藏</label>
               </div>
             </div>
           </div>
@@ -3750,10 +3745,9 @@
             <input class="input" id="edCorpRem" value="${escHtml(f.remark || '')}" />
           </div>
           <div class="modal-section">
-            <div class="modal-section-title">前台下载与收藏权限控制（唯一配置处）</div>
+            <div class="modal-section-title">前台下载权限控制</div>
             <div style="display:flex;gap:20px;">
               <label><input type="checkbox" id="edCorpDl" ${f.allowDownload ? 'checked' : ''} /> 允许前台用户下载原件</label>
-              <label><input type="checkbox" id="edCorpFav" ${f.allowFavorite ? 'checked' : ''} /> 允许前台用户收藏入个人库</label>
             </div>
           </div>
           <div class="form-field">
@@ -3785,7 +3779,7 @@
       f.tags = (document.getElementById("edCorpTags").value || "").split(/[,，]/).map(x => x.trim()).filter(Boolean);
       f.remark = document.getElementById("edCorpRem").value;
       f.allowDownload = document.getElementById("edCorpDl").checked;
-      f.allowFavorite = document.getElementById("edCorpFav").checked;
+      f.allowFavorite = true;
       const fileInp = document.getElementById("edCorpNewFile");
       if (fileInp && fileInp.files && fileInp.files[0]) {
         f.sizeBytes = fileInp.files[0].size || f.sizeBytes;
