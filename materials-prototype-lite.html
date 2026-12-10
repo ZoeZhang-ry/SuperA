@@ -6,34 +6,37 @@
   <title>资料库 · 个人资料与组织资料</title>
   <style>
     :root {
-      --bg-app: #ffffff;
-      --bg-panel: #ffffff;
-      --bg-subtle: #f5f6f7;
-      --border: #e5e7eb;
-      --border-strong: #d0d5dd;
-      --text-main: #1f2329;
-      --text-secondary: #4e5969;
-      --text-muted: #86909c;
-      --primary: #1664ff;
-      --primary-hover: #0e4fd8;
-      --primary-soft: #eff4ff;
-      --primary-border: #bfd4ff;
-      --success: #15803d;
-      --success-soft: #f0fdf4;
-      --warning: #b45309;
-      --warning-soft: #fffbeb;
-      --danger: #cb2634;
-      --danger-soft: #fff2f0;
+      /* 万境空间 Design Tokens v1.0 */
+      --bg-app: #F5F7FB;
+      --bg-panel: #FFFFFF;
+      --bg-subtle: #EDF0F6;
+      --border: #E1E6EF;
+      --border-strong: #CBD2DE;
+      --text-main: #0E1A33;
+      --text-secondary: #535C70;
+      --text-muted: #626B7E;
+      --primary: #2457D6;
+      --primary-hover: #1D46B2;
+      --primary-soft: #EEF3FE;
+      --primary-border: #BACDFA;
+      --agent-accent: #FE581A;
+      --agent-soft: #FFF4EE;
+      --success: #157A41;
+      --success-soft: #EAF7EF;
+      --warning: #8A6100;
+      --warning-soft: #FFF7E0;
+      --danger: #B42318;
+      --danger-soft: #FEEFEE;
       --radius-sm: 6px;
       --radius-md: 8px;
-      --radius-lg: 10px;
-      --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04);
-      --shadow-modal: 0 16px 40px rgba(15, 23, 42, 0.18);
+      --radius-lg: 12px;
+      --shadow-card: 0 1px 2px rgba(20,39,78,.06), 0 0 0 1px rgba(20,39,78,.04);
+      --shadow-modal: 0 16px 40px rgba(11,22,49,.16), 0 2px 8px rgba(11,22,49,.08);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
-      background: var(--bg-app);
+      font-family: "PingFang SC","Source Han Sans SC","Noto Sans CJK SC","HarmonyOS Sans SC","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif;
+      background: #FFFFFF;
       color: var(--text-main);
       height: 100vh;
       overflow: hidden;
@@ -44,23 +47,23 @@
     button, input, select, textarea { font: inherit; color: inherit; }
     button { cursor: pointer; }
 
-    /* 最左全局导航栏（对齐真实 App 深海蓝风格） */
+    /* 最左全局导航栏（万境空间 Navy-900 #14274E） */
     .global-rail {
       width: 64px;
-      background: #0e2a47;
-      border-right: 1px solid #1b3b5c;
+      background: #14274E;
+      border-right: 1px solid #1C3461;
       display: flex;
       flex-direction: column;
       align-items: center;
       padding: 12px 0;
       gap: 6px;
       flex-shrink: 0;
-      color: #cbd5e1;
+      color: #AEBDD9;
       z-index: 25;
     }
     .rail-logo {
       width: 36px; height: 36px; border-radius: 9px;
-      background: #1664ff;
+      background: #2457D6;
       color: #fff; font-weight: 800; font-size: 14px;
       display: flex; align-items: center; justify-content: center;
       margin-bottom: 10px;
@@ -68,25 +71,25 @@
     .rail-btn {
       width: 52px; padding: 8px 2px; border-radius: 8px;
       border: 1px solid transparent; background: transparent;
-      color: #a8bed4; display: flex; flex-direction: column;
+      color: #AEBDD9; display: flex; flex-direction: column;
       align-items: center; gap: 4px; font-size: 11px; font-weight: 500;
-      text-decoration: none; position: relative; transition: all 0.14s;
+      text-decoration: none; position: relative; transition: all 0.12s;
     }
     .rail-btn:hover { background: rgba(255,255,255,0.08); color: #fff; }
-    .rail-btn.active { background: #245280; color: #fff; }
+    .rail-btn.active { background: rgba(255,255,255,0.12); color: #fff; }
     .rail-icon { display: inline-flex; align-items: center; justify-content: center; line-height: 1; }
     .rail-badge {
       position: absolute; top: 3px; right: 4px;
-      background: #ef4444; color: #fff; font-size: 9px;
+      background: #D92D20; color: #fff; font-size: 9px;
       padding: 0 4px; border-radius: 99px; font-weight: 700;
     }
     .rail-spacer { flex: 1; }
 
-    /* 二级侧栏（严格对齐用户指定层级，去除多余解释标题与多余加号文案） */
+    /* 二级侧栏（248px 万境空间标准） */
     .sub-sidebar {
-      width: 228px;
-      background: #f7f8fa;
-      border-right: 1px solid #eef0f3;
+      width: 248px;
+      background: #FAFBFD;
+      border-right: 1px solid var(--border);
       display: flex;
       flex-direction: column;
       flex-shrink: 0;
@@ -255,6 +258,118 @@
       padding: 10px 12px; background: #fff; border-top: 1px solid var(--border);
       font-size: 11.5px; color: var(--text-secondary);
     }
+
+    /* 手风琴单开展开区（极简克制 + 定高内滚） */
+    .acc-header {
+      width: 100%; border: none; background: transparent;
+      padding: 7px 10px; border-radius: 6px;
+      display: flex; align-items: center; justify-content: space-between;
+      color: var(--text-secondary); font-size: 13px; font-weight: 500;
+      text-align: left; margin-bottom: 2px; cursor: pointer;
+      transition: background 0.12s, color 0.12s;
+    }
+    .acc-header:hover { background: var(--bg-subtle); color: var(--text-main); }
+    .acc-header.active { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+    .acc-arrow { font-size: 10px; color: var(--text-muted); width: 12px; display: inline-block; text-align: center; }
+    .acc-list {
+      max-height: 264px; overflow-y: auto;
+      margin: 2px 0 6px 15px; padding: 4px 0 4px 8px;
+      border-left: 1.5px solid #D3DCEC;
+      background: rgba(244,247,251,0.55); border-radius: 0 6px 6px 0;
+    }
+    .acc-list::-webkit-scrollbar { width: 4px; }
+    .acc-list::-webkit-scrollbar-thumb { background: #CBD2DE; border-radius: 4px; }
+    .acc-item {
+      width: 100%; height: 32px; border: none; background: transparent;
+      padding: 0 8px; border-radius: 6px;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      color: var(--text-secondary); font-size: 13px; font-weight: 500;
+      cursor: pointer; text-align: left; margin-bottom: 1px;
+    }
+    .acc-item:hover { background: var(--bg-subtle); color: var(--text-main); }
+    .acc-item.active { background: #DCE6FD; color: var(--primary); font-weight: 600; }
+    .acc-item-label {
+      display: inline-flex; align-items: center; gap: 7px; min-width: 0;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1;
+    }
+    .acc-item .cat-ops { display: none; align-items: center; gap: 2px; flex-shrink: 0; }
+    .acc-item:hover .cat-ops { display: inline-flex; }
+    .quota-box { padding: 8px 10px; background: #fff; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; }
+    .quota-bar-track { height: 5px; border-radius: 99px; background: var(--bg-subtle); overflow: hidden; margin-top: 5px; }
+    .quota-bar-fill { height: 100%; border-radius: 99px; background: var(--primary); transition: width 0.25s; }
+    .quota-bar-fill.warn { background: #E0A100; }
+    .quota-bar-fill.danger { background: #D92D20; }
+
+    /* 统一视图切换 & 文件夹说明横幅 */
+    .view-toggle {
+      display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; background: #fff;
+    }
+    .view-toggle button {
+      border: none; background: transparent; padding: 4px 9px; font-size: 12px; color: var(--text-secondary); cursor: pointer;
+    }
+    .view-toggle button.active { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+    .folder-desc-banner {
+      padding: 10px 14px; background: #FAFBFD; border: 1px solid var(--border); border-left: 3px solid var(--border-strong);
+      border-radius: 8px; margin-bottom: 12px; font-size: 12.5px; color: var(--text-secondary); line-height: 1.55;
+    }
+    .folder-desc-banner.org-highlight {
+      padding: 12px 16px; background: #EEF3FE; border: 1px solid #BACDFA; border-left: 4px solid #2457D6;
+      color: #0E1A33; font-size: 13px; box-shadow: 0 1px 3px rgba(36, 87, 214, 0.08);
+    }
+    /* 通知中心右侧抽屉（万境空间 420px + 单层分段器） */
+    .right-drawer.notif-wide.open { width: 420px; }
+    .notif-seg {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+      background: #EDF0F6; padding: 3px; border-radius: 8px; margin-bottom: 12px;
+    }
+    .notif-seg button {
+      border: none; background: transparent; padding: 5px 4px; border-radius: 6px;
+      font-size: 12px; font-weight: 500; color: var(--text-secondary); cursor: pointer; white-space: nowrap;
+    }
+    .notif-seg button.active {
+      background: #fff; color: var(--primary); font-weight: 600; box-shadow: 0 1px 2px rgba(20,39,78,0.08);
+    }
+    .notif-quota-line {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 10px; background: #FFF7E0; border: 1px solid #FCD34D; border-radius: 8px;
+      font-size: 12px; color: #8A6100; margin-bottom: 10px;
+    }
+    .notif-card {
+      padding: 10px 12px; background: #fff; border: 1px solid var(--border); border-radius: 8px;
+      margin-bottom: 8px; transition: border-color 0.12s;
+    }
+    .notif-card:hover { border-color: var(--border-strong); }
+    /* 方案1：铃铛正下方极简通知气泡 */
+    .bell-pop-wrap { position: relative; display: inline-block; }
+    .bell-popover {
+      position: absolute; top: calc(100% + 8px); right: 0; width: 360px; z-index: 60;
+      background: #fff; border: 1px solid var(--border); border-radius: 10px;
+      box-shadow: var(--shadow-modal); overflow: hidden;
+    }
+    .bell-pop-head {
+      padding: 10px 14px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 13px; font-weight: 600; color: var(--text-main);
+    }
+    .bell-pop-list { max-height: 340px; overflow-y: auto; }
+    .bell-pop-item {
+      padding: 10px 14px; border-bottom: 1px solid #F1F4F9; cursor: pointer;
+      display: flex; align-items: flex-start; gap: 10px; transition: background 0.12s;
+    }
+    .bell-pop-item:last-child { border-bottom: none; }
+    .bell-pop-item:hover { background: #F5F7FB; }
+    .bell-pop-item.read { opacity: 0.6; }
+    .batch-more-wrap { position: relative; display: inline-block; }
+    .batch-more-pop {
+      position: absolute; top: calc(100% + 4px); right: 0; min-width: 140px; z-index: 40;
+      background: #fff; border: 1px solid var(--border-strong); border-radius: 6px; box-shadow: var(--shadow-modal); padding: 4px;
+      display: flex; flex-direction: column; gap: 2px;
+    }
+    .batch-more-pop button {
+      border: none; background: transparent; text-align: left; padding: 6px 10px; font-size: 12px; border-radius: 4px; cursor: pointer; color: var(--text-main);
+    }
+    .batch-more-pop button:hover { background: #f1f5f9; }
+    .batch-more-pop button.danger { color: var(--danger); }
 
     /* 主工作区（飞书级纯白通透画布） */
     .workspace { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; background: #fff; }
@@ -867,9 +982,16 @@
         },
         lastTagGovUndo: null,
         categories: [
-          { id: "cat-sz", userId: "u-lin", name: "深圳政务立项规范" },
-          { id: "cat-budget", userId: "u-lin", name: "算力与造价测算" },
-          { id: "cat-notes", userId: "u-lin", name: "项目调研与复盘沉淀" }
+          { id: "cat-sz", userId: "u-lin", name: "深圳政务立项规范", description: "市级政务立项与合规申报模板" },
+          { id: "cat-budget", userId: "u-lin", name: "算力与造价测算", description: "智算租赁与软件功能点测算底稿" },
+          { id: "cat-notes", userId: "u-lin", name: "项目调研与复盘沉淀", description: "区县调研纪要与复盘总结" },
+          { id: "cat-sec", userId: "u-lin", name: "密评等保迎检底稿", description: "国密改造与三级等保评测资料" },
+          { id: "cat-data", userId: "u-lin", name: "数据要素与编目规范", description: "公共数据分类分级与共享目录" },
+          { id: "cat-cloud", userId: "u-lin", name: "政务云容灾方案集", description: "双活架构与灾备演练方案" },
+          { id: "cat-bid", userId: "u-lin", name: "投标资质与案例库", description: "近三年标杆项目业绩与资质" },
+          { id: "cat-fin", userId: "u-lin", name: "财政评审汇报材料", description: "初审答辩 PPT 与专家意见回复" },
+          { id: "cat-ai", userId: "u-lin", name: "AI智能体评测集", description: "溯源率与幻觉压降测试集" },
+          { id: "cat-arc", userId: "u-lin", name: "历史归档与参考", description: "往期参考文档归档" }
         ],
         files: [
           {
@@ -1365,13 +1487,55 @@
             const kbMenu = parsed.menus.find(m => m.id === "m-admin-kb");
             if (kbMenu && kbMenu.name === "语料库治理") kbMenu.name = "资料管理";
           }
-          if (!Array.isArray(parsed.adminPackages)) {
-            parsed.adminPackages = def.adminPackages;
-            const szIds = ["f-org-policy", "f-org-crypto", "f-org-template"];
-            const dgIds = ["f-dg-budget", "f-dg-checklist"];
-            (parsed.files || []).forEach(f => {
-              if (szIds.includes(f.id) && f.packageId === undefined) f.packageId = "pkg-sz";
-              if (dgIds.includes(f.id) && f.packageId === undefined) f.packageId = "pkg-dg";
+          if (!Array.isArray(parsed.adminPackages) || !parsed.adminPackages.length) {
+            parsed.adminPackages = [];
+          }
+          const fullOrgPkgs = [
+            { id: "pkg-sz", name: "深圳政务立项规范", kbId: "Org_KB", description: "收录市级政务信息化项目管理办法、密评安全基线及标准可研模板。适用于项目立项申报与方案评审阶段参考引用。", allowDownload: true, allowFavorite: true, published: true },
+            { id: "pkg-dg", name: "数字政府算力测算", kbId: "Org_KB_dept-dg", description: "汇总数字政府产品部算力租赁测算细则、交付物核对清单与智能问答评测规范。用于部门内部立项核价与上线验收自查。", allowDownload: true, allowFavorite: true, published: true },
+            { id: "pkg-sec", name: "等保与密码安全专项", kbId: "Org_KB_dept-sec", description: "用于信息安全部开展国密四层与三级等保迎检自查，包含上线前核查底表。", allowDownload: true, allowFavorite: true, published: true },
+            { id: "pkg-other", name: "专项评审与数据治理", kbId: "Org_KB_dept-ai", description: "汇集智能体提示词规范、数据目录编目与造价参考资料，供各专项组协同查阅。", allowDownload: true, allowFavorite: true, published: true },
+            { id: "pkg-cloud", name: "政务云与灾备架构标准", kbId: "Org_KB", description: "集团政务云双活容灾、网络隔离与云资源统采规范，适用于新建及扩容项目架构设计。", allowDownload: true, allowFavorite: true, published: true },
+            { id: "pkg-data", name: "公共数据授权与分级", kbId: "Org_KB", description: "公共数据分类分级、出域审批及脱敏合规指引，供数据运营及合规团队对照执行。", allowDownload: true, allowFavorite: true, published: true },
+            { id: "pkg-bid", name: "政企项目可研与标书模板", kbId: "Org_KB", description: "集团统一信息化项目可研报告标准章节模板与投标合规自查清单。", allowDownload: true, allowFavorite: true, published: true },
+            { id: "pkg-gov-ai", name: "政务大模型评测与溯源", kbId: "Org_KB_dept-dg", description: "面向政务办文与智能问答场景的溯源率、幻觉压降与拒答兜底评测标准。", allowDownload: true, allowFavorite: true, published: true }
+          ];
+          fullOrgPkgs.forEach(fp => {
+            if (!parsed.adminPackages.some(p => p.id === fp.id)) parsed.adminPackages.push(fp);
+          });
+          const descDefaults = {};
+          fullOrgPkgs.forEach(fp => { descDefaults[fp.id] = fp.description; });
+          parsed.adminPackages.forEach(p => {
+            if (!p.description) p.description = descDefaults[p.id] || `用于统一归档和管理「${p.name}」相关组织规范与业务参考资料。`;
+          });
+          const kbPkgFallback = {};
+          parsed.adminPackages.forEach(p => { if (!kbPkgFallback[p.kbId]) kbPkgFallback[p.kbId] = p.id; });
+          const fileToPkg = {
+            "f-org-policy": "pkg-sz", "f-org-crypto": "pkg-sz", "f-org-secbase": "pkg-cloud", "f-org-data": "pkg-data", "f-org-tpl": "pkg-bid",
+            "f-dg-budget": "pkg-dg", "f-dg-checklist": "pkg-dg", "f-dg-rag": "pkg-gov-ai", "f-dg-netscan": "pkg-dg",
+            "f-sec-checklist": "pkg-sec",
+            "f-ai-prompt": "pkg-other", "f-inv-broken": "pkg-other", "f-data-catalog": "pkg-other"
+          };
+          (parsed.files || []).forEach(f => {
+            if (f.kbId !== "Personal_KB" && !f.packageId) {
+              f.packageId = fileToPkg[f.id] || kbPkgFallback[f.kbId] || parsed.adminPackages[0].id;
+            }
+          });
+          if (!Array.isArray(parsed.favFolders)) {
+            parsed.favFolders = [{ id: "ff-default-work", userId: "u-lin", name: "本周投标常用", description: "个人高频参考的密评与算力测算参考资料" }];
+          }
+          if (Array.isArray(parsed.categories)) {
+            const extraCats = [
+              { id: "cat-sec", userId: "u-lin", name: "密评等保迎检底稿", description: "国密改造与三级等保评测资料" },
+              { id: "cat-data", userId: "u-lin", name: "数据要素与编目规范", description: "公共数据分类分级与共享目录" },
+              { id: "cat-cloud", userId: "u-lin", name: "政务云容灾方案集", description: "双活架构与灾备演练方案" },
+              { id: "cat-bid", userId: "u-lin", name: "投标资质与案例库", description: "近三年标杆项目业绩与资质" },
+              { id: "cat-fin", userId: "u-lin", name: "财政评审汇报材料", description: "初审答辩 PPT 与专家意见回复" },
+              { id: "cat-ai", userId: "u-lin", name: "AI智能体评测集", description: "溯源率与幻觉压降测试集" },
+              { id: "cat-arc", userId: "u-lin", name: "历史归档与参考", description: "往期参考文档归档" }
+            ];
+            extraCats.forEach(ec => {
+              if (!parsed.categories.some(c => c.id === ec.id)) parsed.categories.push(ec);
             });
           }
           if (Array.isArray(parsed.aiGovernanceTasks)) {
@@ -1404,12 +1568,19 @@
 
     const UI = {
       module: "kb",
-      nav: "home",          // 'home' | 'personal' | 'org' | 'favorites' | 'audits' | 'trash'
-      previousNav: "home",
+      nav: "personal",      // 'personal' | 'org' | 'favorites' | 'audits' | 'trash'
+      previousNav: "personal",
       sidebarCollapsed: false,
-      personalMode: "classified", // 'classified' | 'uncat'
+      accOpen: "personal",  // 'personal' | 'org' | 'favorites' | null (可点击收起)
+      viewMode: "list",     // 'list' | 'grid'
+      favFolderId: "default", // 'default' | favFolder.id | 'pkg:' + favId
+      favQuery: "",
+      batchMoreOpen: false,
+      selOrg: [],
+      selFav: [],
+      personalMode: "uncat", // 'classified' | 'uncat'
       personalFolderQuery: "",
-      categoryId: null,     // null (已归类文件夹平铺态) | 'uncat' | catId
+      categoryId: "uncat",  // 'uncat' | catId
       activeTags: [],
       homeQuery: "",
       homeSearchScope: "all",       // 'all' | 'personal' | 'org'
@@ -1566,6 +1737,12 @@
       el.textContent = msg; el.classList.add("show");
       clearTimeout(window.__frontToast);
       window.__frontToast = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+    function showToastHtml(html, ms = 4200) {
+      const el = document.getElementById("toastEl");
+      el.innerHTML = html; el.classList.add("show");
+      clearTimeout(window.__frontToast);
+      window.__frontToast = setTimeout(() => el.classList.remove("show"), ms);
     }
     function openModal(title, bodyHtml, footHtml, wide = false) {
       document.getElementById("commonModalCard").className = wide ? "modal-card wide" : "modal-card";
@@ -1907,12 +2084,18 @@
     }
 
     function renderGlobalRail() {
+      const avatarCount = ((STORE.avatarContext && STORE.avatarContext.files) || []).length;
       const wbCount = ((STORE.workbenchContext && STORE.workbenchContext.files) || []).length;
       const taskCount = ((STORE.taskContext && STORE.taskContext.linkedFiles) || []).length;
       const hasAdmin = (currentRole().manageMenuIds || []).some(id => id.startsWith("m-admin-"));
 
       document.getElementById("globalRail").innerHTML = `
-        <div class="rail-logo" title="组织智能体门户">智</div>
+        <div class="rail-logo" title="万境空间">智</div>
+        <button class="rail-btn ${UI.module === 'avatar' ? 'active' : ''}" onclick="switchGlobalModule('avatar')">
+          <span class="rail-icon">${ico('chat', 18)}</span>
+          <span>分身</span>
+          ${avatarCount ? `<span class="rail-badge">${avatarCount}</span>` : ""}
+        </button>
         <button class="rail-btn ${UI.module === 'workbench' ? 'active' : ''}" onclick="switchGlobalModule('workbench')">
           <span class="rail-icon">${ico('workbench', 18)}</span>
           <span>工作台</span>
@@ -1958,6 +2141,26 @@
       return (STORE.favorites || []).filter(fav => fav.userId === u.id);
     }
 
+    function getUserFavFolders() {
+      const u = currentUser();
+      if (!Array.isArray(STORE.favFolders)) STORE.favFolders = [];
+      return STORE.favFolders.filter(ff => ff.userId === u.id);
+    }
+
+    function getVisibleOrgPackages() {
+      const visibleKbs = getVisibleOrgKbIds();
+      return (STORE.adminPackages || []).filter(p => p.published !== false && visibleKbs.includes(p.kbId));
+    }
+
+    function renderViewToggleHtml() {
+      return `
+        <div class="view-toggle" title="切换展示视图">
+          <button type="button" class="${UI.viewMode !== 'grid' ? 'active' : ''}" onclick="UI.viewMode='list';renderMainBody()">☰ 列表</button>
+          <button type="button" class="${UI.viewMode === 'grid' ? 'active' : ''}" onclick="UI.viewMode='grid';renderMainBody()">⊞ 平铺</button>
+        </div>
+      `;
+    }
+
     function getPendingAiGovTasks() {
       const curUid = currentUser().id;
       return (STORE.aiGovernanceTasks || []).filter(g => {
@@ -1968,74 +2171,173 @@
       });
     }
 
+    const PERSONAL_QUOTA_BYTES = Math.round(8.5 * 1024 * 1024); // 个人空间配额上限 8.5 MB
+    function getPersonalQuotaInfo() {
+      const files = getPersonalFiles();
+      const usedBytes = files.reduce((s, f) => s + Number(f.sizeBytes || 0), 0);
+      const pct = Math.min(100, Math.round((usedBytes / PERSONAL_QUOTA_BYTES) * 100));
+      return { usedBytes, limitBytes: PERSONAL_QUOTA_BYTES, pct, isWarn: pct >= 80, isDanger: pct >= 95 };
+    }
+
+    function toggleAccordionNav(section) {
+      UI.module = "kb";
+      UI.openFileId = null;
+      UI.drawerMode = null;
+      UI.batchMoreOpen = false;
+      if (UI.nav === section && UI.accOpen === section) {
+        UI.accOpen = null;
+        renderSidebar();
+        return;
+      }
+      UI.accOpen = section;
+      if (section === "personal") {
+        if (!UI.categoryId) UI.categoryId = "uncat";
+        UI.personalMode = UI.categoryId === "uncat" ? "uncat" : "classified";
+      } else if (section === "org") {
+        UI.orgOpenPkg = null;
+      } else if (section === "favorites") {
+        UI.favOpenPkg = null;
+        if (!UI.favFolderId) UI.favFolderId = "default";
+      }
+      UI.nav = section;
+      renderAll();
+    }
+
     function renderSidebar() {
       const sb = document.getElementById("subSidebar");
       if (sb) sb.classList.toggle("collapsed", !!UI.sidebarCollapsed);
       const u = currentUser();
       const menuIds = currentRole().manageMenuIds || ["m-home", "m-personal", "m-org"];
-      const pFiles = getPersonalFiles();
-      const oFiles = getVisibleOrgFiles();
       const favList = getUserFavorites();
       const cats = getUserCategories();
+      const orgPkgs = getVisibleOrgPackages();
+      const favFolders = getUserFavFolders();
+      const favPkgs = favList.filter(fav => fav.type === "package");
       const myAudits = (STORE.auditOrders || []).filter(a => a.applicantUserId === u.id).length;
       const trashCnt = (STORE.trashFiles || []).filter(t => t.userId === u.id).length;
-      const top8Tags = getTop8HighFreqTags(UI.nav === "org" ? "org" : "personal");
+      const quota = getPersonalQuotaInfo();
 
       let html = "";
-      if (menuIds.includes("m-home")) {
-        html += `
-          <button class="nav-item ${!UI.openFileId && UI.nav === 'home' ? 'active' : ''}" onclick="goNav('home')">
-            <span style="display:inline-flex;align-items:center;gap:8px;">${ico('home')} 首页</span>
-          </button>
-        `;
-      }
 
       if (menuIds.includes("m-personal")) {
-        const uncatCnt = pFiles.filter(f => !f.categoryId).length;
-        const isClsActive = !UI.openFileId && UI.nav === "personal" && UI.personalMode !== "uncat" && UI.categoryId !== "uncat";
-        const isUncatActive = !UI.openFileId && UI.nav === "personal" && (UI.personalMode === "uncat" || UI.categoryId === "uncat");
+        const isPersonalActive = !UI.openFileId && UI.nav === "personal";
+        const isPersonalOpen = UI.accOpen === "personal";
+        const curCatId = UI.categoryId || "uncat";
         html += `
-          <div class="personal-group-row">
-            <span>个人资料</span>
+          <div class="acc-header ${isPersonalActive ? 'active' : ''}" onclick="toggleAccordionNav('personal')">
+            <span style="display:inline-flex;align-items:center;gap:6px;"><span class="acc-arrow">${isPersonalOpen ? '▾' : '▸'}</span>${ico('folder')} 个人资料</span>
+            <span style="display:inline-flex;align-items:center;gap:4px;" onclick="event.stopPropagation()">
+              <button class="sym-btn" title="新建个人文件夹" onclick="openCategoryModal('')">${ico('plus', 13)}</button>
+            </span>
           </div>
-          <div class="cat-flat-item ${isClsActive ? 'active' : ''}" onclick="goPersonalMode('classified')">
-            <span style="display:inline-flex;align-items:center;gap:8px;">${ico('folderOpen')} 已归类资料</span>
-            <span class="count-pill">${cats.length}</span>
-          </div>
-          <div class="cat-flat-item ${isUncatActive ? 'active' : ''}" onclick="goPersonalMode('uncat')">
-            <span style="display:inline-flex;align-items:center;gap:8px;">${ico('file')} 未归类资料</span>
-            <span class="count-pill">${uncatCnt}</span>
-          </div>
+          ${isPersonalOpen ? `
+            <div class="acc-list">
+              <div class="acc-item ${isPersonalActive && curCatId === 'uncat' && !UI.activeTags.length ? 'active' : ''}" onclick="UI.accOpen='personal';goPersonalFolder('uncat')">
+                <span class="acc-item-label">${ico('file', 13)} 默认文件夹</span>
+              </div>
+              ${cats.map(c => `
+                <div class="acc-item ${isPersonalActive && curCatId === c.id && !UI.activeTags.length ? 'active' : ''}" onclick="UI.accOpen='personal';goPersonalFolder('${c.id}')" title="${esc(c.description || c.name)}">
+                  <span class="acc-item-label">${ico('folderOpen', 13)} ${esc(c.name)}</span>
+                  <span class="cat-ops" onclick="event.stopPropagation()">
+                    <button class="sym-btn" title="编辑文件夹" onclick="openCategoryModal('${c.id}')">✎</button>
+                    <button class="sym-btn del" title="删除文件夹" onclick="deleteCategory('${c.id}')">×</button>
+                  </span>
+                </div>
+              `).join("")}
+            </div>
+          ` : ""}
         `;
       }
 
       if (menuIds.includes("m-org")) {
+        const isOrgActive = !UI.openFileId && UI.nav === "org";
+        const isOrgOpen = UI.accOpen === "org";
         html += `
-          <button class="nav-item ${!UI.openFileId && UI.nav === 'org' ? 'active' : ''}" style="margin-top:8px;" onclick="goNav('org')">
-            <span style="display:inline-flex;align-items:center;gap:8px;">${ico('org')} 组织资料</span>
-            <span class="count-pill">${oFiles.length}</span>
-          </button>
+          <div class="acc-header ${isOrgActive ? 'active' : ''}" onclick="toggleAccordionNav('org')">
+            <span style="display:inline-flex;align-items:center;gap:6px;"><span class="acc-arrow">${isOrgOpen ? '▾' : '▸'}</span>${ico('org')} 组织资料</span>
+          </div>
+          ${isOrgOpen ? `
+            <div class="acc-list">
+              <div class="acc-item ${isOrgActive && !UI.orgOpenPkg ? 'active' : ''}" onclick="UI.accOpen='org';UI.orgOpenPkg=null;UI.orgPage=1;UI.nav='org';renderAll()">
+                <span class="acc-item-label">${ico('folder', 13)} 全部组织资料</span>
+              </div>
+              ${orgPkgs.map(p => `
+                <div class="acc-item ${isOrgActive && UI.orgOpenPkg && UI.orgOpenPkg.id === p.id ? 'active' : ''}" onclick="UI.accOpen='org';openOrgFolderById('${p.id}')" title="${esc(p.description || p.name)}">
+                  <span class="acc-item-label">${ico('folderOpen', 13)} ${esc(p.name)}</span>
+                </div>
+              `).join("")}
+            </div>
+          ` : ""}
         `;
       }
 
+      const isFavActive = !UI.openFileId && UI.nav === "favorites";
+      const isFavOpen = UI.accOpen === "favorites";
       html += `
-        <button class="nav-item ${!UI.openFileId && UI.nav === 'favorites' ? 'active' : ''}" style="margin-top:4px;" onclick="UI.favOpenPkg=null;goNav('favorites')">
-          <span style="display:inline-flex;align-items:center;gap:8px;">${ico('star')} 我的收藏</span>
-          <span class="count-pill">${favList.length}</span>
+        <div class="acc-header ${isFavActive ? 'active' : ''}" onclick="toggleAccordionNav('favorites')">
+          <span style="display:inline-flex;align-items:center;gap:6px;"><span class="acc-arrow">${isFavOpen ? '▾' : '▸'}</span>${ico('star')} 我的收藏</span>
+          <span style="display:inline-flex;align-items:center;gap:4px;" onclick="event.stopPropagation()">
+            <button class="sym-btn" title="新建收藏文件夹" onclick="openFavFolderModal('')">${ico('plus', 13)}</button>
+          </span>
+        </div>
+        ${isFavOpen ? `
+          <div class="acc-list">
+            <div class="acc-item ${isFavActive && UI.favFolderId === 'default' && !UI.favOpenPkg ? 'active' : ''}" onclick="UI.accOpen='favorites';UI.favFolderId='default';UI.favOpenPkg=null;UI.favPage=1;UI.nav='favorites';renderAll()">
+              <span class="acc-item-label">${ico('file', 13)} 默认文件夹</span>
+            </div>
+            ${favFolders.map(ff => `
+              <div class="acc-item ${isFavActive && UI.favFolderId === ff.id && !UI.favOpenPkg ? 'active' : ''}" onclick="UI.accOpen='favorites';UI.favFolderId='${ff.id}';UI.favOpenPkg=null;UI.favPage=1;UI.nav='favorites';renderAll()" title="${esc(ff.description || ff.name)}">
+                <span class="acc-item-label">${ico('folderOpen', 13)} ${esc(ff.name)}</span>
+                <span class="cat-ops" onclick="event.stopPropagation()">
+                  <button class="sym-btn" title="编辑收藏文件夹" onclick="openFavFolderModal('${ff.id}')">✎</button>
+                  <button class="sym-btn del" title="删除收藏文件夹" onclick="deleteFavFolder('${ff.id}')">×</button>
+                </span>
+              </div>
+            `).join("")}
+            ${favPkgs.map(fav => {
+              const title = fav.space === "personal"
+                ? (cats.find(c => c.id === fav.targetId)?.name || "个人文件夹")
+                : ((STORE.adminPackages || []).find(p => p.id === fav.targetId)?.name || "组织文件夹");
+              const isAct = isFavActive && UI.favOpenPkg && UI.favOpenPkg.favId === fav.id;
+              return `
+                <div class="acc-item ${isAct ? 'active' : ''}" onclick="UI.accOpen='favorites';openFavSourcePkg('${fav.id}')" title="同步原文件夹（不占空间）">
+                  <span class="acc-item-label">🔗 ${esc(title)}</span>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        ` : ""}
+      `;
+
+      // 流转与回收（保持上方文件夹展开状态独立，不强制收起）
+      html += `
+        <div class="sec-divider-title">流转与回收</div>
+        <button class="acc-header ${!UI.openFileId && UI.nav === 'audits' ? 'active' : ''}" onclick="goNav('audits')">
+          <span style="display:inline-flex;align-items:center;gap:8px;">${ico('audit', 14)} 贡献审批进度</span>
+          ${myAudits ? `<span style="font-size:11px;color:var(--text-muted);">${myAudits}</span>` : ""}
+        </button>
+        <button class="acc-header ${!UI.openFileId && UI.nav === 'trash' ? 'active' : ''}" onclick="goNav('trash')">
+          <span style="display:inline-flex;align-items:center;gap:8px;">${ico('trash', 14)} 个人回收站</span>
+          ${trashCnt ? `<span style="font-size:11px;color:var(--text-muted);">${trashCnt}</span>` : ""}
         </button>
       `;
 
       document.getElementById("sidebarScroll").innerHTML = html;
+      const qFillCls = quota.isDanger ? "danger" : (quota.isWarn ? "warn" : "");
       document.getElementById("sidebarFoot").innerHTML = `
-        <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid #eef0f3;">
-          <button class="sym-btn" style="width:auto;padding:4px 8px;gap:5px;font-size:12px;${!UI.openFileId && UI.nav === 'audits' ? 'color:var(--primary);background:#e8f0fe;' : ''}" onclick="goNav('audits')" title="贡献审批进度">
-            ${ico('audit', 14)} <span>审批 ${myAudits}</span>
-          </button>
-          <button class="sym-btn" style="width:auto;padding:4px 8px;gap:5px;font-size:12px;${!UI.openFileId && UI.nav === 'trash' ? 'color:var(--primary);background:#e8f0fe;' : ''}" onclick="goNav('trash')" title="个人回收站">
-            ${ico('trash', 14)} <span>回收站 ${trashCnt}</span>
-          </button>
-          <button class="sym-btn" style="width:auto;padding:4px 6px;font-size:12px;" onclick="resetDemoStore()" title="重置演示数据">↻</button>
+        <div class="quota-box">
+          <div style="display:flex;align-items:center;justify-content:space-between;font-size:11px;">
+            <span style="color:var(--text-secondary);font-weight:600;">个人空间</span>
+            <span style="color:${quota.isDanger ? '#B42318' : (quota.isWarn ? '#8A6100' : 'var(--text-muted)')};font-weight:700;">${fmtSize(quota.usedBytes)} / ${fmtSize(quota.limitBytes)} (${quota.pct}%)</span>
+          </div>
+          <div class="quota-bar-track"><div class="quota-bar-fill ${qFillCls}" style="width:${quota.pct}%"></div></div>
+          ${quota.isWarn ? `<div style="margin-top:4px;font-size:10.5px;color:#8A6100;cursor:pointer;" onclick="openAiGovModal('quota')">⚠️ 已超 80%，点击查看 AI 清理建议 →</div>` : ""}
         </div>
+        <div style="padding-top:6px;border-top:1px dashed var(--border);">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+            <span style="font-size:10.5px;color:var(--text-muted);">演示专用（正式版无此栏）</span>
+            <button class="btn btn-xs" onclick="resetDemoStore()" title="重置演示数据">↻ 重置</button>
+          </div>
         ${(() => {
           const getRoleBadge = (usr) => {
             const roleObj = usr ? (STORE.roles || []).find(r => r.id === usr.roleId) : null;
@@ -2076,36 +2378,124 @@
 
     function goNav(nav) {
       UI.module = "kb";
-      if (nav === "personal") {
-        UI.personalMode = "classified";
-        UI.categoryId = null;
+      if (nav === "personal" && !UI.categoryId) {
+        UI.personalMode = "uncat";
+        UI.categoryId = "uncat";
       }
       UI.nav = nav;
       UI.openFileId = null;
       UI.drawerMode = null;
+      UI.batchMoreOpen = false;
       renderAll();
     }
     function goPersonalMode(mode) {
+      goPersonalFolder(mode === "uncat" ? "uncat" : (getUserCategories()[0]?.id || "uncat"));
+    }
+    function goPersonalFolder(catId) {
       UI.module = "kb";
       UI.nav = "personal";
-      UI.personalMode = mode;
-      UI.categoryId = mode === "uncat" ? "uncat" : null;
+      UI.personalMode = catId === "uncat" ? "uncat" : "classified";
+      UI.categoryId = catId || "uncat";
       UI.activeTags = [];
       UI.listQuery = "";
       UI.openFileId = null;
       UI.selPersonal = [];
       UI.drawerMode = null;
+      UI.batchMoreOpen = false;
       renderAll();
     }
     function goPersonalCategory(catId) {
+      goPersonalFolder(catId);
+    }
+    function openOrgFolderById(pkgId) {
+      const p = (STORE.adminPackages || []).find(x => x.id === pkgId);
+      if (!p) return;
       UI.module = "kb";
-      UI.nav = "personal";
-      UI.personalMode = catId === "uncat" ? "uncat" : "classified";
-      UI.categoryId = catId;
+      UI.nav = "org";
+      UI.orgOpenPkg = p;
+      UI.orgPage = 1;
       UI.openFileId = null;
-      UI.selPersonal = [];
       UI.drawerMode = null;
       renderAll();
+    }
+    function openFavFolderModal(ffId = "") {
+      const ff = ffId ? getUserFavFolders().find(x => x.id === ffId) : null;
+      openModal(
+        ff ? "编辑收藏文件夹" : "新建收藏文件夹",
+        `
+          <div class="form-row"><label>文件夹名称 <span style="color:var(--danger);">*</span></label><input class="input" id="favFolderNameInput" style="width:100%;" value="${esc(ff ? ff.name : '')}" placeholder="例如：本周投标常用" /></div>
+          <div class="form-row"><label>文件夹说明（选填）</label><textarea class="textarea" id="favFolderDescInput" rows="3" style="width:100%;" placeholder="说明该收藏夹用于归集哪些常用资料...">${esc(ff ? (ff.description || '') : '')}</textarea></div>
+        `,
+        `<button class="btn" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="saveFavFolderModal('${ffId}')">保存</button>`
+      );
+    }
+    function saveFavFolderModal(ffId) {
+      const name = (document.getElementById("favFolderNameInput")?.value || "").trim();
+      const description = (document.getElementById("favFolderDescInput")?.value || "").trim();
+      if (!name) { showToast("请输入文件夹名称"); return; }
+      if (!Array.isArray(STORE.favFolders)) STORE.favFolders = [];
+      if (ffId) {
+        const ff = STORE.favFolders.find(x => x.id === ffId);
+        if (ff) { ff.name = name; ff.description = description; }
+      } else {
+        const nid = "ff-" + Date.now();
+        STORE.favFolders.push({ id: nid, userId: currentUser().id, name, description });
+        UI.nav = "favorites";
+        UI.favFolderId = nid;
+        UI.favOpenPkg = null;
+      }
+      saveStore(); closeModal(); renderAll();
+      showToast("收藏文件夹已保存");
+    }
+    function deleteFavFolder(ffId) {
+      if (!window.confirm("删除该收藏文件夹后，内部已收藏的文件将自动移回「默认文件夹」，确认删除吗？")) return;
+      STORE.favFolders = (STORE.favFolders || []).filter(x => x.id !== ffId);
+      (STORE.favorites || []).forEach(fav => {
+        if (fav.userId === currentUser().id && fav.favFolderId === ffId) fav.favFolderId = "";
+      });
+      if (UI.favFolderId === ffId) UI.favFolderId = "default";
+      saveStore(); renderAll();
+      showToast("已删除收藏文件夹，内部收藏已移入「默认文件夹」");
+    }
+    function openFavSourcePkg(favId) {
+      const fav = getUserFavorites().find(x => x.id === favId && x.type === "package");
+      if (!fav) return;
+      const cats = getUserCategories();
+      const title = fav.space === "personal"
+        ? (cats.find(c => c.id === fav.targetId)?.name || "个人文件夹")
+        : ((STORE.adminPackages || []).find(p => p.id === fav.targetId)?.name || "组织文件夹");
+      UI.module = "kb";
+      UI.nav = "favorites";
+      UI.favOpenPkg = { favId: fav.id, space: fav.space, targetId: fav.targetId, title };
+      UI.favPage = 1;
+      UI.openFileId = null;
+      renderAll();
+    }
+    function openChangeFavFolderModal(favId) {
+      const fav = getUserFavorites().find(x => x.id === favId);
+      if (!fav) return;
+      const ffs = getUserFavFolders();
+      openModal(
+        "移动收藏至文件夹",
+        `
+          <div class="form-row">
+            <label>选择目标收藏文件夹</label>
+            <select class="select" id="changeFavFolderSel" style="width:100%;">
+              <option value="" ${!fav.favFolderId ? 'selected' : ''}>📂 默认文件夹</option>
+              ${ffs.map(ff => `<option value="${ff.id}" ${fav.favFolderId === ff.id ? 'selected' : ''}>📁 ${esc(ff.name)}</option>`).join("")}
+            </select>
+          </div>
+        `,
+        `<button class="btn" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="applyChangeFavFolder('${favId}')">确认移动</button>`
+      );
+    }
+    function applyChangeFavFolder(favId) {
+      const fav = getUserFavorites().find(x => x.id === favId);
+      if (!fav) return;
+      const val = document.getElementById("changeFavFolderSel")?.value || "";
+      fav.favFolderId = val;
+      saveStore(); closeModal(); renderAll();
+      showToast("已更新收藏所在文件夹");
     }
     function toggleSidebarTag(tag) {
       if (UI.openFileId) UI.openFileId = null;
@@ -2167,6 +2557,7 @@
               <button class="btn btn-sm" onclick="downloadSingleFile('${f.id}')">⬇ 下载</button>
             ` : `<span class="badge badge-amber">受控仅在线预览</span>`}
             <button class="btn btn-sm" onclick="jumpToTasks(['${f.id}'])">📋 去事项</button>
+            <button class="btn btn-sm" onclick="jumpToAvatar(['${f.id}'], '')">🤖 去分身</button>
             <button class="btn btn-sm" onclick="jumpToWorkbench(['${f.id}'], '')">⊞ 去工作台</button>
             <button class="btn btn-sm" onclick="jumpToNotesState3('${f.id}')">✎ 去做笔记</button>
             <button class="btn btn-ai btn-sm" onclick="toggleFileAiDrawer()">✦ AI 助手</button>
@@ -2189,7 +2580,48 @@
       else if (UI.nav === "audits") title = "贡献审批进度";
       else if (UI.nav === "trash") title = "个人回收站";
 
-      const govPendingCount = getPendingAiGovTasks().length;
+      const quota = getPersonalQuotaInfo();
+      const curU = currentUser();
+      const auditNotifs = [];
+      (STORE.auditOrders || []).forEach(o => {
+        if (o.applicantUserId === curU.id) {
+          o.items.forEach(it => {
+            if (it.auditStatus === "approved" || it.auditStatus === "rejected") {
+              auditNotifs.push({ order: o, item: it });
+            }
+          });
+        }
+      });
+      const totalNotifCount = (quota.isWarn ? 1 : 0) + auditNotifs.length;
+      const showBellDot = !UI.bellReadAll && totalNotifCount > 0;
+      const popItemsHtml = [
+        quota.isWarn ? `
+          <div class="bell-pop-item ${UI.bellReadAll ? 'read' : ''}" onclick="UI.bellPopOpen=false;renderTopbar();openAiGovModal('quota')">
+            <span style="font-size:15px;line-height:1.2;">⚠️</span>
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:12.5px;font-weight:600;color:#8A6100;">个人空间已使用 ${quota.pct}%，建议清理</div>
+              <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">点击查看可清理的大文件或初稿 · 刚刚</div>
+            </div>
+          </div>
+        ` : "",
+        ...auditNotifs.map(({ order: o, item: it }) => {
+          const isRej = it.auditStatus === "rejected";
+          const ctxNote = `【贡献审批单 ${o.auditNo}】\n个人上传说明：${o.reason || "无"}${isRej ? `\n退回批注：${it.rejectRemark || "无"}` : ""}`;
+          const clickAction = isRej
+            ? `UI.bellPopOpen=false;renderTopbar();jumpToWorkbench(['${it.copyFileId}'], ${JSON.stringify(ctxNote).replace(/"/g, '&quot;')})`
+            : `UI.bellPopOpen=false;renderTopbar();goNav('audits')`;
+          return `
+            <div class="bell-pop-item ${UI.bellReadAll ? 'read' : ''}" onclick="${clickAction}">
+              <span style="font-size:14px;line-height:1.2;">${isRej ? '❌' : '✅'}</span>
+              <div style="flex:1;min-width:0;">
+                <div style="font-size:12.5px;font-weight:600;color:var(--text-main);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">《${esc(it.fileName)}》${isRej ? '被退回' : '已审批通过'}</div>
+                <div style="font-size:11.5px;color:${isRej ? 'var(--danger)' : 'var(--text-muted)'};margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${isRej ? '点击带批注去工作台修改' : '已发布至组织资料'} · ${esc(o.submittedAt || '刚刚')}</div>
+              </div>
+            </div>
+          `;
+        })
+      ].filter(Boolean).join("");
+
       topEl.innerHTML = `
         <div class="topbar-left">
           ${UI.sidebarCollapsed ? `<button class="btn btn-sm" onclick="toggleSidebarCollapse()" title="展开资料库侧栏">☰ 展开侧栏</button>` : ""}
@@ -2198,9 +2630,22 @@
           ${UI.activeTags.length > 1 ? `<button class="btn btn-xs" onclick="UI.activeTags=[];renderAll()">清空标签</button>` : ""}
         </div>
         <div class="topbar-right">
-          <button class="bell-btn" onclick="openAiGovModal()" title="AI 治理结果待确认">
-            ${ico('bell', 16)}${govPendingCount > 0 ? `<span class="bell-dot"></span>` : ""}
-          </button>
+          <div class="bell-pop-wrap" onclick="event.stopPropagation()">
+            <button class="bell-btn" onclick="openAiGovModal('all')" title="通知">
+              ${ico('bell', 16)}${showBellDot ? `<span class="bell-dot"></span>` : ""}
+            </button>
+            ${UI.bellPopOpen ? `
+              <div class="bell-popover">
+                <div class="bell-pop-head">
+                  <span>通知</span>
+                  ${totalNotifCount ? `<button class="op-txt" style="font-size:11.5px;font-weight:500;" onclick="UI.bellReadAll=true;renderTopbar()">全部已读</button>` : ""}
+                </div>
+                <div class="bell-pop-list">
+                  ${popItemsHtml || `<div style="padding:28px 16px;text-align:center;color:var(--text-muted);font-size:12.5px;">暂无新通知</div>`}
+                </div>
+              </div>
+            ` : ""}
+          </div>
         </div>
       `;
     }
@@ -2217,6 +2662,7 @@
 
     function renderMainBody() {
       const bodyEl = document.getElementById("mainBody");
+      if (UI.module === "avatar") { bodyEl.innerHTML = renderAvatarVisualFlow(); return; }
       if (UI.module === "workbench") { bodyEl.innerHTML = renderWorkbenchVisualFlow(); return; }
       if (UI.module === "tasks") { bodyEl.innerHTML = renderTasksVisualFlow(); return; }
       if (UI.module === "chat") { bodyEl.innerHTML = renderChatWireframe(); return; }
@@ -2227,7 +2673,7 @@
         return;
       }
 
-      if (UI.nav === "home") bodyEl.innerHTML = renderHomeView();
+      if (UI.nav === "home" || UI.nav === "personal") bodyEl.innerHTML = renderPersonalView();
       else if (UI.nav === "personal") bodyEl.innerHTML = renderPersonalView();
       else if (UI.nav === "org") bodyEl.innerHTML = renderOrgMarketplaceView();
       else if (UI.nav === "favorites") bodyEl.innerHTML = renderFavoritesView();
@@ -2517,12 +2963,209 @@
         </div>
       `;
     }
-    function openAiGovModal() {
-      UI.govModalOpen = true;
-      renderAiGovModalContent();
+    function openAiGovModal(mode = "all") {
+      if (mode === "quota") {
+        const quota = getPersonalQuotaInfo();
+        const quotaSuggestFiles = getPersonalFiles()
+          .slice()
+          .sort((a, b) => {
+            const score = (x) => ((x.parseStatus === "failed" ? 3 : 0) + (/初稿|待清理|旧|扫描/.test(x.fileName) ? 2 : 0)) * 10000000 + Number(x.sizeBytes || 0);
+            return score(b) - score(a);
+          })
+          .slice(0, 4);
+        const quotaHtml = quota.isWarn ? `
+          <div style="background:#FFF7E0;border:1px solid #FCD34D;border-radius:8px;padding:10px 12px;margin-bottom:10px;">
+            <strong style="color:#8A6100;font-size:12.5px;">⚠️ 个人空间已使用 ${quota.pct}%（${fmtSize(quota.usedBytes)} / ${fmtSize(quota.limitBytes)}）</strong>
+            <div style="font-size:12px;color:#78350F;margin-top:3px;">建议清理以下大体积、历史初稿或解析失败文件以释放个人配额：</div>
+          </div>
+          ${quotaSuggestFiles.map(sf => `
+            <div class="notif-card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+              <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;">📄 <strong>${esc(sf.fileName)}</strong> <span style="color:var(--text-muted);font-size:11.5px;">(${fmtSize(sf.sizeBytes)}${sf.parseStatus === 'failed' ? ' · 解析失败' : ''})</span></span>
+              <span class="op-flat" style="flex-shrink:0;">
+                <button class="op-txt" onclick="closeModal();openFileDetail('${sf.id}')">查看</button>
+                <button class="op-txt danger" onclick="moveSingleToTrash('${sf.id}');openAiGovModal('quota')">移入回收站</button>
+              </span>
+            </div>
+          `).join("")}
+        ` : `<div style="padding:20px;text-align:center;color:var(--success);background:var(--success-soft);border-radius:8px;">✓ 个人空间使用率 ${quota.pct}%，处于健康区间，暂无清理建议。</div>`;
+        openModal("个人空间清理建议", quotaHtml, `<button class="btn btn-primary" onclick="closeModal()">关闭</button>`, true);
+        return;
+      }
+      UI.bellPopOpen = !UI.bellPopOpen;
+      renderTopbar();
+    }
+
+    function renderNotifDrawerHtml() {
+      const personalPendingGov = getPendingAiGovTasks();
+      const cntCls = personalPendingGov.filter(g => g.type === "classify").length;
+      const quota = getPersonalQuotaInfo();
+      const curU = currentUser();
+      const auditNotifs = [];
+      (STORE.auditOrders || []).forEach(o => {
+        if (o.applicantUserId === curU.id) {
+          o.items.forEach(it => {
+            if (it.auditStatus === "approved" || it.auditStatus === "rejected") {
+              auditNotifs.push({ order: o, item: it });
+            }
+          });
+        }
+      });
+      const tab = UI.bellTab || "all";
+      const quotaSuggestFiles = quota.isWarn
+        ? getPersonalFiles()
+            .slice()
+            .sort((a, b) => {
+              const score = (x) => ((x.parseStatus === "failed" ? 3 : 0) + (/初稿|待清理|旧|扫描/.test(x.fileName) ? 2 : 0)) * 10000000 + Number(x.sizeBytes || 0);
+              return score(b) - score(a);
+            })
+            .slice(0, 4)
+        : [];
+
+      const renderGovCards = () => {
+        if (!personalPendingGov.length) return "";
+        return personalPendingGov.map(g => {
+          const file = STORE.files.find(f => f.id === g.fileId);
+          if (!file) return "";
+          if (g.type === "classify") {
+            return `
+              <div class="notif-card">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px;">
+                  <strong style="font-size:12.5px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" onclick="UI.drawerMode=null;openFileDetail('${file.id}', 0)">📄 ${esc(file.fileName)}</strong>
+                  <span class="badge badge-green" style="flex-shrink:0;">归类建议</span>
+                </div>
+                <div style="font-size:12px;color:var(--text-secondary);margin-bottom:6px;">${esc(g.reason)}</div>
+                <div class="op-flat">
+                  <button class="op-txt" onclick="adoptGovernance('${g.id}')">采纳</button>
+                  <button class="op-txt" onclick="openEditMetaModal('${file.id}', '${g.id}')">编辑</button>
+                  <button class="op-txt danger" onclick="ignoreGovernance('${g.id}')">忽略</button>
+                </div>
+              </div>
+            `;
+          } else if (g.type === "sim_dup") {
+            return `
+              <div class="notif-card">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px;">
+                  <strong style="font-size:12.5px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" onclick="openDiffDrawer('${g.id}')">📄 ${esc(file.fileName)}</strong>
+                  <span class="badge badge-blue" style="flex-shrink:0;">相似 ${esc(g.similarity || '高')}</span>
+                </div>
+                <div style="font-size:12px;color:var(--text-secondary);margin-bottom:6px;">${esc(g.reason)}</div>
+                <div class="op-flat">
+                  <button class="op-txt warn" onclick="openDiffDrawer('${g.id}')">比对差异并留删</button>
+                  <button class="op-txt" onclick="ignoreGovernance('${g.id}')">均保留</button>
+                </div>
+              </div>
+            `;
+          } else {
+            return `
+              <div class="notif-card">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px;">
+                  <strong style="font-size:12.5px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" onclick="openDiffDrawer('${g.id}')">📄 ${esc(file.fileName)}</strong>
+                  <span class="badge badge-red" style="flex-shrink:0;">口径冲突</span>
+                </div>
+                <div style="font-size:12px;color:var(--text-secondary);margin-bottom:6px;">${esc(g.conflictDetail || g.reason)}</div>
+                <div class="op-flat">
+                  <button class="op-txt warn" onclick="openDiffDrawer('${g.id}')">查看冲突比对</button>
+                  <button class="op-txt" onclick="ignoreGovernance('${g.id}')">已知悉</button>
+                </div>
+              </div>
+            `;
+          }
+        }).join("");
+      };
+
+      const renderQuotaSection = () => {
+        if (!quota.isWarn) {
+          return `<div style="padding:20px;text-align:center;color:var(--success);background:var(--success-soft);border-radius:8px;font-size:12.5px;">✓ 个人空间使用率 ${quota.pct}%（${fmtSize(quota.usedBytes)} / ${fmtSize(quota.limitBytes)}），处于健康区间</div>`;
+        }
+        return `
+          <div style="background:#FFF7E0;border:1px solid #FCD34D;border-radius:8px;padding:10px 12px;margin-bottom:10px;">
+            <strong style="color:#8A6100;font-size:12.5px;">⚠️ 个人空间已使用 ${quota.pct}%（${fmtSize(quota.usedBytes)} / ${fmtSize(quota.limitBytes)}）</strong>
+            <div style="font-size:11.5px;color:#78350F;margin-top:3px;">建议清理大体积、历史初稿或解析失败文件，或贡献至组织资料释放空间：</div>
+          </div>
+          ${quotaSuggestFiles.map(sf => `
+            <div class="notif-card">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px;">
+                <strong style="font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">📄 ${esc(sf.fileName)}</strong>
+                <span style="font-size:11px;color:var(--text-muted);flex-shrink:0;">${fmtSize(sf.sizeBytes)}</span>
+              </div>
+              <div class="op-flat">
+                <button class="op-txt" onclick="UI.drawerMode=null;renderRightDrawer();openContributeModal(['${sf.id}'])">贡献共享</button>
+                <button class="op-txt danger" onclick="moveSingleToTrash('${sf.id}');renderRightDrawer()">移入回收站</button>
+              </div>
+            </div>
+          `).join("")}
+        `;
+      };
+
+      const renderAuditCards = () => {
+        if (!auditNotifs.length) return "";
+        return auditNotifs.map(({ order: o, item: it }) => {
+          const isRej = it.auditStatus === "rejected";
+          const ctxNote = `【贡献审批单 ${o.auditNo}】\n个人上传说明：${o.reason || "无"}${isRej ? `\n退回批注：${it.rejectRemark || "无"}` : ""}`;
+          return `
+            <div class="notif-card">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px;">
+                <strong style="font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">📄 ${esc(it.fileName)}</strong>
+                <span class="badge ${isRej ? 'badge-red' : 'badge-green'}" style="flex-shrink:0;">${isRej ? '被退回' : '已入库'}</span>
+              </div>
+              <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:4px;">${esc(o.auditNo)} · ${esc(o.submittedAt || "-")}</div>
+              ${isRej ? `<div style="font-size:12px;color:var(--danger);margin-bottom:6px;">${esc(it.rejectRemark || "")}</div>` : ""}
+              <div class="op-flat">
+                <button class="op-txt" onclick="UI.drawerMode=null;goNav('audits')">查看进度</button>
+                ${isRej ? `<button class="op-txt" onclick="UI.drawerMode=null;jumpToAvatar(['${it.copyFileId}'], ${JSON.stringify(ctxNote).replace(/"/g, '&quot;')})">去分身修改</button>` : ""}
+              </div>
+            </div>
+          `;
+        }).join("");
+      };
+
+      let listHtml = "";
+      if (tab === "all") {
+        listHtml = `
+          ${quota.isWarn ? `
+            <div class="notif-quota-line">
+              <span>⚠️ 个人空间已达 <strong>${quota.pct}%</strong>，有 ${quotaSuggestFiles.length} 份可清理</span>
+              <button class="op-txt" style="color:#8A6100;font-weight:700;" onclick="UI.bellTab='quota';renderRightDrawer()">去处理 →</button>
+            </div>
+          ` : ""}
+          ${cntCls > 0 ? `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><span style="font-size:12px;color:var(--text-muted);">共 ${personalPendingGov.length + auditNotifs.length} 条通知</span><button class="btn btn-xs btn-primary" onclick="batchAdoptClassifyGov()">一键采纳归类 (${cntCls})</button></div>` : ""}
+          ${renderGovCards()}
+          ${renderAuditCards()}
+          ${(!personalPendingGov.length && !auditNotifs.length && !quota.isWarn) ? `<div style="padding:32px;text-align:center;color:var(--text-muted);font-size:12.5px;">暂无待处理通知</div>` : ""}
+        `;
+      } else if (tab === "gov") {
+        listHtml = `
+          ${cntCls > 0 ? `<div style="display:flex;justify-content:flex-end;margin-bottom:8px;"><button class="btn btn-xs btn-primary" onclick="batchAdoptClassifyGov()">一键采纳归类 (${cntCls})</button></div>` : ""}
+          ${renderGovCards() || `<div style="padding:32px;text-align:center;color:var(--text-muted);font-size:12.5px;">暂无待确认的 AI 治理建议</div>`}
+        `;
+      } else if (tab === "quota") {
+        listHtml = renderQuotaSection();
+      } else if (tab === "audit") {
+        listHtml = renderAuditCards() || `<div style="padding:32px;text-align:center;color:var(--text-muted);font-size:12.5px;">暂无审批动态通知</div>`;
+      }
+
+      return `
+        <div class="drawer-head">
+          <div>
+            <strong>通知中心</strong>
+            <div style="font-size:11px;color:var(--text-muted);font-weight:400;">定期巡检个人资料与审批动态</div>
+          </div>
+          <button class="btn btn-xs" onclick="UI.drawerMode=null;renderRightDrawer()">✕</button>
+        </div>
+        <div class="drawer-scroll">
+          <div class="notif-seg">
+            <button type="button" class="${tab === 'all' ? 'active' : ''}" onclick="UI.bellTab='all';renderRightDrawer()">全部</button>
+            <button type="button" class="${tab === 'gov' ? 'active' : ''}" onclick="UI.bellTab='gov';renderRightDrawer()">AI 治理 (${personalPendingGov.length})</button>
+            <button type="button" class="${tab === 'quota' ? 'active' : ''}" onclick="UI.bellTab='quota';renderRightDrawer()">空间${quota.isWarn ? ' ⚠' : ''}</button>
+            <button type="button" class="${tab === 'audit' ? 'active' : ''}" onclick="UI.bellTab='audit';renderRightDrawer()">审批 (${auditNotifs.length})</button>
+          </div>
+          ${listHtml}
+        </div>
+      `;
     }
 
     function renderAiGovModalContent() {
+      if (UI.drawerMode === "notifications") { renderRightDrawer(); return; }
       const personalPendingGov = getPendingAiGovTasks();
       const cntCls = personalPendingGov.filter(g => g.type === "classify").length;
       const cntSim = personalPendingGov.filter(g => g.type === "sim_dup").length;
@@ -2537,8 +3180,83 @@
       const govStart = (UI.govPage - 1) * govPageSize;
       const pagedGov = filteredGov.slice(govStart, govStart + govPageSize);
 
-      const bodyHtml = `
-        <div style="font-size:12px;color:var(--primary);background:var(--primary-soft);border:1px solid #bfdbfe;border-radius:8px;padding:8px 12px;margin-bottom:12px;">
+      const quota = getPersonalQuotaInfo();
+      const quotaSuggestFiles = quota.isWarn
+        ? getPersonalFiles()
+            .slice()
+            .sort((a, b) => {
+              const score = (x) => ((x.parseStatus === "failed" ? 3 : 0) + (/初稿|待清理|旧|扫描/.test(x.fileName) ? 2 : 0)) * 10000000 + Number(x.sizeBytes || 0);
+              return score(b) - score(a);
+            })
+            .slice(0, 4)
+        : [];
+      const quotaBannerHtml = quota.isWarn ? `
+        <div style="background:#FFF7E0;border:1px solid #FCD34D;border-radius:8px;padding:12px 14px;margin-bottom:12px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+            <strong style="color:#8A6100;font-size:13px;">⚠️ 个人空间已使用 ${quota.pct}%（${fmtSize(quota.usedBytes)} / ${fmtSize(quota.limitBytes)}），已超 80% 预警线</strong>
+          </div>
+          <div style="font-size:12px;color:#78350F;margin-bottom:8px;">AI 清理建议：优先清理以下大体积、历史初稿或解析失败文件，或将优质成果贡献至组织资料以释放个人配额：</div>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            ${quotaSuggestFiles.map(sf => `
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border:1px solid #FDE68A;border-radius:6px;padding:7px 10px;font-size:12px;">
+                <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">📄 <strong>${esc(sf.fileName)}</strong> <span style="color:var(--text-muted);">(${fmtSize(sf.sizeBytes)}${sf.parseStatus === 'failed' ? ' · 解析失败' : ''})</span></span>
+                <span style="display:inline-flex;gap:8px;flex-shrink:0;">
+                  <button class="op-txt" onclick="closeModal();openContributeModal(['${sf.id}'])">贡献共享</button>
+                  <button class="op-txt danger" onclick="moveSingleToTrash('${sf.id}');renderAiGovModalContent()">移入回收站</button>
+                </span>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      ` : `<div style="padding:20px;text-align:center;color:var(--success);background:var(--success-soft);border-radius:8px;">✓ 当前个人空间使用率 ${quota.pct}%，处于健康区间，暂无清理建议。</div>`;
+
+      if (UI.govModalMode === "quota") {
+        openModal(
+          "AI 空间清理建议（个人空间预警）",
+          quotaBannerHtml,
+          `<button class="btn btn-primary" onclick="closeModal()">我知道了</button>`,
+          true
+        );
+        return;
+      }
+
+      const u = currentUser();
+      const auditNotifs = [];
+      (STORE.auditOrders || []).forEach(o => {
+        if (o.applicantUserId === u.id) {
+          o.items.forEach(it => {
+            if (it.auditStatus === "approved" || it.auditStatus === "rejected") {
+              auditNotifs.push({ order: o, item: it });
+            }
+          });
+        }
+      });
+      const bellSection = UI.bellSection || "gov"; // 'gov' | 'audit'
+
+      const auditNotifHtml = auditNotifs.length ? auditNotifs.map(({ order: o, item: it }) => {
+        const isRej = it.auditStatus === "rejected";
+        const ctxNote = `【贡献审批单 ${o.auditNo}】\n个人上传说明：${o.reason || "无"}${isRej ? `\n退回批注：${it.rejectRemark || "无"}` : ""}`;
+        return `
+          <div class="gov-item" style="align-items:flex-start;">
+            <div style="flex:1;min-width:0;">
+              <div style="font-weight:700;margin-bottom:4px;">
+                📄 ${esc(it.fileName)}
+                <span class="badge ${isRej ? 'badge-red' : 'badge-green'}" style="margin-left:6px;">${isRej ? '审批被退回' : '已审批通过并入库'}</span>
+              </div>
+              <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:4px;">单号：${esc(o.auditNo)} · 提交时间：${esc(o.submittedAt || "-")}</div>
+              ${isRej ? `<div style="font-size:12px;color:var(--danger);background:var(--danger-soft);padding:6px 8px;border-radius:6px;">退回批注：${esc(it.rejectRemark || "无")}</div>` : `<div style="font-size:12px;color:var(--text-secondary);">已发布至组织资料，全员可见。</div>`}
+            </div>
+            <div class="op-flat" style="flex-shrink:0;">
+              <button class="op-txt" onclick="closeModal();goNav('audits')">查看进度</button>
+              ${isRej ? `<button class="op-txt" onclick="closeModal();jumpToAvatar(['${it.copyFileId}'], ${JSON.stringify(ctxNote).replace(/"/g, '&quot;')})">去分身修改</button>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("") : `<div style="padding:28px;text-align:center;color:var(--text-muted);">暂无审批通过或退回通知</div>`;
+
+      const govBodyHtml = `
+        ${quota.isWarn ? quotaBannerHtml : ""}
+        <div style="font-size:12px;color:var(--primary);background:var(--primary-soft);border:1px solid #BACDFA;border-radius:8px;padding:8px 12px;margin-bottom:12px;">
           💡 <strong>AI 治理说明：</strong>系统后台会定期自动巡检您的「个人资料」，识别未归类文件、高相似文件与多份文件间的口径冲突，并将待确认报告同步推送至分身晨报与此处通知。
         </div>
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
@@ -2607,8 +3325,16 @@
         ` : ""}
       `;
 
+      const bodyHtml = `
+        <div style="display:flex;gap:8px;margin-bottom:12px;border-bottom:1px solid var(--border);padding-bottom:8px;">
+          <button class="btn btn-sm ${bellSection === 'gov' ? 'btn-primary' : ''}" onclick="UI.bellSection='gov';renderAiGovModalContent()">✦ AI 治理与空间 (${personalPendingGov.length + (quota.isWarn ? 1 : 0)})</button>
+          <button class="btn btn-sm ${bellSection === 'audit' ? 'btn-primary' : ''}" onclick="UI.bellSection='audit';renderAiGovModalContent()">📋 审批动态 (${auditNotifs.length})</button>
+        </div>
+        ${bellSection === "audit" ? auditNotifHtml : govBodyHtml}
+      `;
+
       openModal(
-        `✦ AI 治理结果待确认 (${personalPendingGov.length} · 仅针对个人资料)`,
+        bellSection === "audit" ? `📋 审批动态通知 (${auditNotifs.length})` : `✦ AI 治理结果待确认 (${personalPendingGov.length} · 仅针对个人资料)`,
         bodyHtml,
         `<button class="btn btn-primary" onclick="UI.govModalOpen=false;closeModal()">关闭</button>`,
         true
@@ -2690,68 +3416,20 @@
       showToast(deleteFileId ? "已删除冗余文件并保留选定版本" : "已保留两份相似文件");
     }
 
-    // ==================== 2. 个人资料（已归类文件夹平铺 + 未归类直达列表 + 文件夹内复用原列表态） ====================
+    // ==================== 2. 个人资料（左侧手风琴直达文件夹 + 右侧统一列表/平铺视图） ====================
     function renderPersonalView() {
       const cats = getUserCategories();
       const allPersonalFiles = getPersonalFiles();
-
-      // 方案2：已归类资料顶层 -> 右侧文件夹平铺展示 + 搜索，点击进列表
-      if (!UI.activeTags.length && UI.personalMode !== "uncat" && (!UI.categoryId || (UI.categoryId !== "uncat" && !cats.some(c => c.id === UI.categoryId)))) {
-        UI.categoryId = null;
-        const fq = (UI.personalFolderQuery || "").trim().toLowerCase();
-        const filteredCats = fq ? cats.filter(c => {
-          if (c.name.toLowerCase().includes(fq)) return true;
-          return allPersonalFiles.some(f => f.categoryId === c.id && (f.fileName || "").toLowerCase().includes(fq));
-        }) : cats;
-        return `
-          <div class="filter-toolbar">
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-              <strong>已归类资料（${cats.length} 个集合）</strong>
-              <input class="input" style="width:240px;" value="${esc(UI.personalFolderQuery)}" placeholder="搜索集合名称或集合内文件名..." oninput="UI.personalFolderQuery=this.value;renderMainBody()" />
-              ${fq ? `<button class="btn btn-sm" onclick="UI.personalFolderQuery='';renderMainBody()">清空</button>` : ""}
-            </div>
-            <button class="btn btn-primary btn-sm" onclick="openCategoryModal('')">${ico('plus', 14)} 新建集合</button>
-          </div>
-
-          ${filteredCats.length ? `
-            <div class="book-grid">
-              ${filteredCats.map(c => {
-                const cFiles = allPersonalFiles.filter(f => f.categoryId === c.id);
-                const matchedInCat = fq ? cFiles.filter(f => (f.fileName || "").toLowerCase().includes(fq)) : [];
-                const cTags = Array.from(new Set(cFiles.flatMap(x => x.tags || []))).slice(0, 3);
-                const isFav = isTargetFavorited("package", c.id);
-                return `
-                  <div class="personal-folder-card" onclick="goPersonalCategory('${c.id}')">
-                    <div class="personal-folder-top">
-                      ${ico('folderOpen', 42)}
-                    </div>
-                    <div class="book-body">
-                      <div class="book-title" title="${esc(c.name)}">${esc(c.name)}</div>
-                      <div class="book-meta-line"><span>${cFiles.length} 份文件</span></div>
-                      ${matchedInCat.length ? `<div style="font-size:11px;color:var(--primary);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${esc(matchedInCat.map(x=>x.fileName).join('、'))}">命中文件：${esc(matchedInCat[0].fileName)}${matchedInCat.length > 1 ? ` 等${matchedInCat.length}份` : ''}</div>` : ""}
-                      <div style="margin-top:auto;">${cTags.slice(0, 2).map(t => `<span class="tag-chip">${esc(t)}</span>`).join("")}</div>
-                    </div>
-                    <div class="book-foot card-hover-ops" onclick="event.stopPropagation()">
-                      <span style="display:flex;gap:8px;">
-                        <button class="op-txt" onclick="openCategoryModal('${c.id}')">重命名</button>
-                        <button class="op-txt" onclick="toggleFavoritePackage('${c.id}','personal')">${isFav ? '已收藏' : '收藏'}</button>
-                        <button class="op-txt danger" onclick="deleteCategory('${c.id}')">删除</button>
-                      </span>
-                      <span style="color:var(--primary);font-weight:600;cursor:pointer;" onclick="goPersonalCategory('${c.id}')">打开 →</span>
-                    </div>
-                  </div>
-                `;
-              }).join("")}
-            </div>
-          ` : `<div class="panel"><div class="panel-body" style="text-align:center;color:var(--text-muted);padding:32px;">暂无匹配的集合或文件</div></div>`}
-        `;
+      if (!UI.categoryId || (UI.categoryId !== "uncat" && !cats.some(c => c.id === UI.categoryId))) {
+        UI.categoryId = "uncat";
       }
+      const isDefaultFolder = UI.categoryId === "uncat";
+      const curCatObj = isDefaultFolder ? null : cats.find(c => c.id === UI.categoryId);
 
-      let catBaseFiles = allPersonalFiles;
-      if (UI.categoryId === "uncat" || UI.personalMode === "uncat") catBaseFiles = catBaseFiles.filter(f => !f.categoryId);
-      else catBaseFiles = catBaseFiles.filter(f => f.categoryId === UI.categoryId);
+      let catBaseFiles = isDefaultFolder
+        ? allPersonalFiles.filter(f => !f.categoryId)
+        : allPersonalFiles.filter(f => f.categoryId === UI.categoryId);
 
-      // 高频标签筛选（支持多选）：在个人空间时跨个人资料所有文件匹配，而非仅限单类目
       let list = UI.activeTags.length
         ? allPersonalFiles.filter(f => UI.activeTags.every(t => (f.tags || []).includes(t)))
         : catBaseFiles;
@@ -2778,22 +3456,29 @@
       const allChecked = list.length > 0 && list.every(f => UI.selPersonal.includes(f.id));
       const curCatName = UI.activeTags.length
         ? `跨全部个人资料标签筛选`
-        : ((UI.categoryId === "uncat" || UI.personalMode === "uncat") ? "未归类资料" : (cats.find(c => c.id === UI.categoryId)?.name || ""));
-      const showBackToFolders = !UI.activeTags.length && UI.categoryId && UI.categoryId !== "uncat";
+        : (isDefaultFolder ? "默认文件夹" : (curCatObj?.name || "默认文件夹"));
+      const curPkgFav = !isDefaultFolder && !UI.activeTags.length && isTargetFavorited("package", UI.categoryId);
 
       return `
+        ${(!UI.activeTags.length && curCatObj && curCatObj.description) ? `
+          <div class="folder-desc-banner">
+            <strong>ℹ️ 文件夹说明：</strong>${esc(curCatObj.description)}
+          </div>
+        ` : ""}
         <div class="panel">
           <div class="panel-head">
             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-              ${showBackToFolders ? `<button class="btn btn-sm" onclick="goPersonalMode('classified')">← 返回已归类资料</button>` : ""}
-              <strong id="frontListCount">${esc(curCatName)}（${list.length}）</strong>
+              <strong id="frontListCount">${isDefaultFolder ? '📂' : '📁'} ${esc(curCatName)}（${list.length}）</strong>
+              ${(!isDefaultFolder && !UI.activeTags.length) ? `<button class="btn btn-xs" onclick="toggleFavoritePackage('${UI.categoryId}','personal')">${curPkgFav ? '★ 已收藏文件夹' : '☆ 收藏文件夹'}</button>` : ""}
             </div>
-            <div style="display:flex;align-items:center;gap:8px;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
               <div style="position:relative;display:inline-flex;align-items:center;">
-                <input class="input" id="frontListSearchInput" style="width:230px;padding-right:26px;" value="${esc(UI.listQuery)}" placeholder="搜索文件名、正文或 #标签..." oncompositionstart="window.__imeComposing=true" oncompositionend="window.__imeComposing=false;onFrontListSearch(this.value)" oninput="if(!window.__imeComposing)onFrontListSearch(this.value)" />
+                <input class="input" id="frontListSearchInput" style="width:200px;padding-right:26px;" value="${esc(UI.listQuery)}" placeholder="搜索文件名、正文或 #标签..." oncompositionstart="window.__imeComposing=true" oncompositionend="window.__imeComposing=false;onFrontListSearch(this.value)" oninput="if(!window.__imeComposing)onFrontListSearch(this.value)" />
                 ${(UI.listQuery || UI.activeTags.length) ? `<button type="button" onclick="UI.listQuery='';UI.activeTags=[];renderAll()" title="清空筛选" style="position:absolute;right:6px;border:none;background:transparent;color:var(--text-muted);cursor:pointer;font-size:13px;padding:2px;">✕</button>` : ""}
               </div>
-              <button class="btn btn-primary btn-sm" onclick="openUploadModal()">${ico('upload', 14)} ${showBackToFolders ? '上传到当前集合' : '上传文件'}</button>
+              ${renderFrontTagComboWidget(allPersonalFiles)}
+              ${renderViewToggleHtml()}
+              <button class="btn btn-primary btn-sm" onclick="openUploadModal()">${ico('upload', 14)} ${!isDefaultFolder && !UI.activeTags.length ? '上传到当前文件夹' : '上传文件'}</button>
             </div>
           </div>
 
@@ -2802,75 +3487,99 @@
             <div class="batch-bar">
               <strong>已勾选 ${UI.selPersonal.length} 份文件</strong>
               <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-                <button class="btn btn-primary btn-sm" onclick="openContributeModal(UI.selPersonal)">贡献至组织资料</button>
-                <button class="btn btn-sm" onclick="batchFavoritePersonal()">⭐ 收藏</button>
-                <button class="btn btn-sm" onclick="jumpToWorkbench(UI.selPersonal, '')">作为上下文去工作台</button>
-                <button class="btn btn-sm" onclick="jumpToTasks(UI.selPersonal)">作为上下文去事项</button>
-                <select class="select" style="padding:3px 8px;font-size:12px;" onchange="if(this.value){batchMovePersonalCategory(this.value);this.value='';}">
-                  <option value="">移动到集合...</option>
+                <button class="btn btn-primary btn-sm" onclick="jumpToWorkbench(UI.selPersonal, '')">作为上下文去工作台</button>
+                <button class="btn btn-sm" onclick="jumpToAvatar(UI.selPersonal, '')">作为上下文去分身</button>
+                <select class="select" style="padding:4px 8px;font-size:12px;" onchange="if(this.value){batchMovePersonalCategory(this.value);this.value='';}">
+                  <option value="">移动到文件夹...</option>
+                  <option value="__uncat">默认文件夹</option>
                   ${cats.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join("")}
-                  <option value="__uncat">未归类资料</option>
                 </select>
-                <button class="btn btn-sm" onclick="batchDownloadPersonal()">批量下载</button>
-                <button class="btn btn-danger btn-sm" onclick="batchDeletePersonal()">批量删除</button>
-                <button class="btn btn-sm" onclick="UI.selPersonal=[];renderMainBody()">取消</button>
+                <button class="btn btn-sm" onclick="openContributeModal(UI.selPersonal)">贡献至组织资料</button>
+                <div class="batch-more-wrap">
+                  <button type="button" class="btn btn-sm" onclick="UI.batchMoreOpen=!UI.batchMoreOpen;renderMainBody()">更多 ···</button>
+                  ${UI.batchMoreOpen ? `
+                    <div class="batch-more-pop" onclick="UI.batchMoreOpen=false">
+                      <button type="button" onclick="batchFavoritePersonal()">⭐ 批量收藏</button>
+                      <button type="button" onclick="jumpToTasks(UI.selPersonal)">作为上下文去事项</button>
+                      <button type="button" onclick="batchDownloadPersonal()">⬇ 批量下载</button>
+                      <button type="button" class="danger" onclick="batchDeletePersonal()">🗑 批量删除</button>
+                    </div>
+                  ` : ""}
+                </div>
+                <button class="btn btn-sm" onclick="UI.selPersonal=[];UI.batchMoreOpen=false;renderMainBody()">取消</button>
               </div>
             </div>
           ` : ""}
 
-          <div class="table-scroll">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th style="width:36px;"><input type="checkbox" ${allChecked ? 'checked' : ''} onchange="toggleSelectAllPersonal(this.checked)" /></th>
-                  <th style="width:50px;">序号</th>
-                  <th>文件名称</th>
-                  <th style="width:110px;">来源</th>
-                  <th style="width:100px;">解析状态</th>
-                  <th>标签</th>
-                  <th style="width:110px;">更新时间</th>
-                  <th class="col-sticky-op" style="width:155px;">操作</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${list.length ? list.map((f, idx) => {
-                  const hitInfo = personalHitMap[f.id];
-                  const hitTags = hitInfo ? hitInfo.hitTags : [];
-                  const chunkHits = hitInfo ? hitInfo.chunkHits.slice(0, 2) : [];
-                  const firstHitIdx = chunkHits.length ? chunkHits[0].idx : null;
-                  const stMeta = getParseStatusMeta(f.parseStatus || "ready");
-                  return `
+          ${UI.viewMode === "grid" ? `
+            ${list.length ? `<div style="padding:16px;"><div class="book-grid">${list.map(f => renderBookCardHtml(f)).join("")}</div></div>` : `
+              <div style="padding:40px 24px;text-align:center;color:var(--text-muted);">
+                <div style="font-size:13.5px;margin-bottom:10px;">该文件夹下暂无文件</div>
+                <button class="btn btn-primary btn-sm" onclick="openUploadModal()">＋ 上传文件到此文件夹</button>
+              </div>
+            `}
+          ` : `
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
                   <tr>
-                    <td><input type="checkbox" ${UI.selPersonal.includes(f.id) ? 'checked' : ''} onchange="toggleFrontSel('selPersonal','${f.id}',this.checked)" /></td>
-                    <td><span class="seq-num">#${idx + 1}</span></td>
-                    <td>
-                      <span class="file-link" onclick="openFileDetail('${f.id}', ${firstHitIdx})">📄 ${isListSearching ? highlightSearchTerms(f.fileName, parsedListQuery.allExpandTerms) : esc(f.fileName)}</span>
-                      ${chunkHits.length ? `
-                        <div class="search-hit-list" style="margin-top:6px;">
-                          ${chunkHits.map(h => `
-                            <div class="search-hit-row" onclick="openSearchPreviewDrawer('${f.id}', ${h.idx})" title="点击定位原文">
-                              <strong>第 ${h.idx + 1} 节：</strong>${highlightSearchTerms(h.text, parsedListQuery.allExpandTerms)}
-                            </div>
-                          `).join("")}
-                        </div>
-                      ` : ""}
-                    </td>
-                    <td style="color:var(--text-secondary);white-space:nowrap;">${esc(getBelongLabel(f))}</td>
-                    <td style="white-space:nowrap;"><span class="badge ${stMeta.cls}">${stMeta.label}</span></td>
-                    <td>${(f.tags || []).map(t => `<span class="${hitTags.includes(t) ? 'badge badge-blue' : 'tag-chip'}" style="margin-right:4px;">${hitTags.includes(t) ? '命中 #' : '# '}${isListSearching ? highlightSearchTerms(t, parsedListQuery.allExpandTerms) : esc(t)}</span>`).join("") || `<span style="color:var(--text-muted)">-</span>`}</td>
-                    <td style="color:var(--text-muted);white-space:nowrap;">${esc(f.updatedAt || "")}</td>
-                    <td class="col-sticky-op">
-                      <div class="op-flat">
-                        <button class="op-txt" onclick="openEditMetaModal('${f.id}')">编辑</button>
-                        ${f.belongType !== "fav_org" ? `<button class="op-txt" onclick="openContributeModal(['${f.id}'])">贡献</button>` : ""}
-                        <button class="op-txt danger" onclick="moveSingleToTrash('${f.id}')">${f.belongType === "fav_org" ? "取消收藏" : "删除"}</button>
-                      </div>
-                    </td>
+                    <th style="width:36px;"><input type="checkbox" ${allChecked ? 'checked' : ''} onchange="toggleSelectAllPersonal(this.checked)" /></th>
+                    <th style="width:50px;">序号</th>
+                    <th>文件名称</th>
+                    <th style="width:110px;">来源</th>
+                    <th style="width:100px;">解析状态</th>
+                    <th style="width:100px;">更新时间</th>
+                    <th class="col-sticky-op" style="width:155px;">操作</th>
                   </tr>
-                `;}).join("") : `<tr><td colspan="7" style="padding:28px;text-align:center;color:var(--text-muted);">该类目下暂无文件，可点击左上角「上传文件」。</td></tr>`}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  ${list.length ? list.map((f, idx) => {
+                    const hitInfo = personalHitMap[f.id];
+                    const hitTags = hitInfo ? hitInfo.hitTags : [];
+                    const chunkHits = hitInfo ? hitInfo.chunkHits.slice(0, 2) : [];
+                    const firstHitIdx = chunkHits.length ? chunkHits[0].idx : null;
+                    const stMeta = getParseStatusMeta(f.parseStatus || "ready");
+                    return `
+                    <tr>
+                      <td><input type="checkbox" ${UI.selPersonal.includes(f.id) ? 'checked' : ''} onchange="toggleFrontSel('selPersonal','${f.id}',this.checked)" /></td>
+                      <td><span class="seq-num">#${idx + 1}</span></td>
+                      <td>
+                        <span class="file-link" onclick="openFileDetail('${f.id}', ${firstHitIdx})">📄 ${isListSearching ? highlightSearchTerms(f.fileName, parsedListQuery.allExpandTerms) : esc(f.fileName)}</span>
+                        ${hitTags.length ? `<div style="margin-top:3px;font-size:11px;color:var(--primary);">命中标签：${hitTags.map(t => `#${esc(t)}`).join(" ")}</div>` : ""}
+                        ${chunkHits.length ? `
+                          <div class="search-hit-list" style="margin-top:6px;">
+                            ${chunkHits.map(h => `
+                              <div class="search-hit-row" onclick="openSearchPreviewDrawer('${f.id}', ${h.idx})" title="点击定位原文">
+                                <strong>第 ${h.idx + 1} 节：</strong>${highlightSearchTerms(h.text, parsedListQuery.allExpandTerms)}
+                              </div>
+                            `).join("")}
+                          </div>
+                        ` : ""}
+                      </td>
+                      <td style="color:var(--text-secondary);white-space:nowrap;">${esc(getBelongLabel(f))}</td>
+                      <td style="white-space:nowrap;">
+                        <span class="badge ${stMeta.cls}">${stMeta.label}</span>
+                        ${(f.parseStatus === 'failed') ? `<button class="op-txt" style="margin-left:4px;font-size:11.5px;" onclick="retryPersonalParse('${f.id}')">↻ 重试</button>` : ""}
+                      </td>
+                      <td style="color:var(--text-muted);white-space:nowrap;">${esc(f.updatedAt || "")}</td>
+                      <td class="col-sticky-op">
+                        <div class="op-flat">
+                          <button class="op-txt" onclick="openEditMetaModal('${f.id}')">编辑</button>
+                          <button class="op-txt" onclick="openContributeModal(['${f.id}'])">贡献</button>
+                          <button class="op-txt danger" onclick="moveSingleToTrash('${f.id}')">删除</button>
+                        </div>
+                      </td>
+                    </tr>
+                  `;}).join("") : `
+                    <tr><td colspan="7" style="padding:36px;text-align:center;color:var(--text-muted);">
+                      <div style="margin-bottom:10px;">该文件夹下暂无文件</div>
+                      <button class="btn btn-primary btn-sm" onclick="openUploadModal()">＋ 上传文件到此文件夹</button>
+                    </td></tr>
+                  `}
+                </tbody>
+              </table>
+            </div>
+          `}
           </div>
         </div>
       `;
@@ -2915,34 +3624,39 @@
       showToast("已批量将 " + n + " 份文件移入回收站");
     }
 
-    // 类目新建/重命名/删除
+    // 文件夹新建/编辑/删除
     function openCategoryModal(catId = "") {
       const cat = catId ? STORE.categories.find(c => c.id === catId) : null;
       openModal(
-        cat ? "重命名类目" : "新建类目",
-        `<div class="form-row"><label>类目名称</label><input class="input" id="catNameInput" style="width:100%;" value="${esc(cat ? cat.name : '')}" placeholder="输入类目名称..." /></div>`,
+        cat ? "编辑文件夹" : "新建文件夹",
+        `
+          <div class="form-row"><label>文件夹名称 <span style="color:var(--danger);">*</span></label><input class="input" id="catNameInput" style="width:100%;" value="${esc(cat ? cat.name : '')}" placeholder="输入文件夹名称..." /></div>
+          <div class="form-row"><label>文件夹说明（选填）</label><textarea class="textarea" id="catDescInput" rows="3" style="width:100%;" placeholder="选填：说明该文件夹的用途或整理规则...">${esc(cat ? (cat.description || '') : '')}</textarea></div>
+        `,
         `<button class="btn" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="saveCategoryModal('${catId}')">保存</button>`
       );
     }
     function saveCategoryModal(catId) {
       const val = (document.getElementById("catNameInput").value || "").trim();
-      if (!val) { showToast("请输入类目名称"); return; }
+      const desc = (document.getElementById("catDescInput")?.value || "").trim();
+      if (!val) { showToast("请输入文件夹名称"); return; }
       if (catId) {
         const cat = STORE.categories.find(c => c.id === catId);
-        if (cat) cat.name = val;
+        if (cat) { cat.name = val; cat.description = desc; }
       } else {
         const newId = "cat-" + Date.now();
-        STORE.categories.push({ id: newId, userId: currentUser().id, name: val });
+        STORE.categories.push({ id: newId, userId: currentUser().id, name: val, description: desc });
         UI.nav = "personal";
         UI.categoryId = newId;
       }
-      saveStore(); closeModal(); renderAll(); showToast("类目已保存");
+      saveStore(); closeModal(); renderAll(); showToast("文件夹已保存");
     }
     function deleteCategory(catId) {
+      if (!window.confirm("删除该文件夹后，下属文件将自动移入「默认文件夹」，确认删除吗？")) return;
       STORE.categories = STORE.categories.filter(c => c.id !== catId);
       STORE.files.forEach(f => { if (f.categoryId === catId) f.categoryId = null; });
       if (UI.categoryId === catId) UI.categoryId = "uncat";
-      saveStore(); renderAll(); showToast("类目已删除，下属文件已归入「未归类资料」");
+      saveStore(); renderAll(); showToast("文件夹已删除，下属文件已移入「默认文件夹」");
     }
 
     // 批注8：编辑标签弹窗补齐「✦ AI 生成标签」按钮（仅解析完成态展示 AI 生成标签与推荐标签）
@@ -2950,6 +3664,25 @@
       if (status === "parsing") return { label: "⏳ 解析中", cls: "badge-amber" };
       if (status === "failed") return { label: "✕ 解析失败", cls: "badge-red" };
       return { label: "✓ 解析完成", cls: "badge-green" };
+    }
+
+    function retryPersonalParse(fileId) {
+      const f = STORE.files.find(x => x.id === fileId);
+      if (!f) return;
+      f.parseStatus = "parsing";
+      saveStore();
+      renderMainBody();
+      showToast(`正在重新解析《${f.fileName}》...`);
+      setTimeout(() => {
+        const target = (STORE.files || []).find(x => x.id === fileId);
+        if (target && target.parseStatus === "parsing") {
+          target.parseStatus = "ready";
+          enqueuePersonalAiGovPrompt(target);
+          saveStore();
+          renderMainBody();
+          showToast(`《${target.fileName}》重新解析完成`);
+        }
+      }, 1600);
     }
 
     function setMetaModalParseStatus(fileId, govId, newStatus) {
@@ -3051,6 +3784,114 @@
     }
 
     // ==================== 3. 组织资料（支持类目资料包 + 独立单文件混排，8个一页分页） ====================
+    function toggleOrgSelAll(ids, checked) {
+      UI.selOrg = checked ? Array.from(new Set([...UI.selOrg, ...ids])) : UI.selOrg.filter(id => !ids.includes(id));
+      renderMainBody();
+    }
+    function batchFavoriteOrg() {
+      if (!UI.selOrg.length) return;
+      let added = 0;
+      UI.selOrg.forEach(fid => {
+        if (!isTargetFavorited("file", fid)) {
+          const src = STORE.files.find(x => x.id === fid);
+          if (src) {
+            STORE.favorites.unshift({
+              id: "fav-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5),
+              userId: currentUser().id, type: "file", targetId: fid, favFolderId: "", space: "org", createdAt: "刚刚"
+            });
+            src.favCount = (src.favCount || 0) + 1;
+            added++;
+          }
+        }
+      });
+      UI.selOrg = [];
+      saveStore(); renderAll();
+      showToast(added ? `已将 ${added} 份组织资料收藏至「默认文件夹」` : "所选资料均已收藏");
+    }
+    function batchDownloadOrg() {
+      if (!UI.selOrg.length) return;
+      const n = UI.selOrg.length;
+      UI.selOrg.forEach(fid => {
+        const f = STORE.files.find(x => x.id === fid);
+        if (f) f.downloadCount = (f.downloadCount || 0) + 1;
+      });
+      UI.selOrg = [];
+      saveStore(); renderMainBody();
+      showToast(`已开始批量下载 ${n} 份组织资料`);
+    }
+    function renderOrgBatchBarHtml() {
+      if (!UI.selOrg.length) return "";
+      return `
+        <div class="batch-bar">
+          <strong>已勾选 ${UI.selOrg.length} 份组织资料</strong>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <button class="btn btn-primary btn-sm" onclick="jumpToWorkbench(UI.selOrg, '')">作为上下文去工作台</button>
+            <button class="btn btn-sm" onclick="jumpToAvatar(UI.selOrg, '')">作为上下文去分身</button>
+            <button class="btn btn-sm" onclick="batchFavoriteOrg()">⭐ 批量收藏</button>
+            <div class="batch-more-wrap">
+              <button type="button" class="btn btn-sm" onclick="UI.batchMoreOpen=!UI.batchMoreOpen;renderMainBody()">更多 ···</button>
+              ${UI.batchMoreOpen ? `
+                <div class="batch-more-pop" onclick="UI.batchMoreOpen=false">
+                  <button type="button" onclick="jumpToTasks(UI.selOrg)">作为上下文去事项</button>
+                  <button type="button" onclick="batchDownloadOrg()">⬇ 批量下载</button>
+                </div>
+              ` : ""}
+            </div>
+            <button class="btn btn-sm" onclick="UI.selOrg=[];UI.batchMoreOpen=false;renderMainBody()">取消</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderOrgFileTableHtml(list) {
+      if (!list.length) {
+        return `<div class="panel-body" style="text-align:center;color:var(--text-muted);padding:32px;">暂无匹配的组织资料</div>`;
+      }
+      const ids = list.map(f => f.id);
+      const allChecked = ids.length > 0 && ids.every(id => UI.selOrg.includes(id));
+      return `
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width:36px;"><input type="checkbox" ${allChecked ? 'checked' : ''} onchange="toggleOrgSelAll(${JSON.stringify(ids).replace(/"/g,"'")}, this.checked)" /></th>
+                <th style="width:50px;">序号</th>
+                <th>文件名称</th>
+                <th style="width:130px;">所属文件夹</th>
+                <th style="width:110px;">收藏 / 下载</th>
+                <th class="col-sticky-op" style="width:130px;">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${list.map((f, idx) => {
+                const pkg = (STORE.adminPackages || []).find(p => p.id === f.packageId);
+                const hitTags = UI.listQuery.trim() ? getMatchedTagsForQuery(f, UI.listQuery) : [];
+                const fav = isFileEffectivelyFavorited(f);
+                return `
+                  <tr>
+                    <td><input type="checkbox" ${UI.selOrg.includes(f.id) ? 'checked' : ''} onchange="toggleFrontSel('selOrg','${f.id}',this.checked)" /></td>
+                    <td><span class="seq-num">#${idx + 1}</span></td>
+                    <td>
+                      <span class="file-link" onclick="openFileDetail('${f.id}')">📄 ${esc(f.fileName)}</span>
+                      ${hitTags.length ? `<div style="margin-top:3px;font-size:11px;color:var(--primary);">命中标签：${hitTags.map(t => `#${esc(t)}`).join(" ")}</div>` : ""}
+                    </td>
+                    <td style="color:var(--text-secondary);white-space:nowrap;">${pkg ? `📁 ${esc(pkg.name)}` : "-"}</td>
+                    <td style="font-size:12px;color:var(--text-muted);white-space:nowrap;">⭐ ${f.favCount || 0} · ⬇ ${f.downloadCount || 0}</td>
+                    <td class="col-sticky-op">
+                      <div class="op-flat">
+                        <button class="op-txt" onclick="openFileDetail('${f.id}')">查看</button>
+                        <button class="op-txt" onclick="toggleFavoriteFile('${f.id}')">${fav ? '已收藏' : '收藏'}</button>
+                      </div>
+                    </td>
+                  </tr>
+                `;
+              }).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
     function renderOrgMarketplaceView() {
       const visibleKbs = getVisibleOrgKbIds();
       let scopeFiles = getVisibleOrgFiles();
@@ -3071,79 +3912,85 @@
         const pkgFav = isTargetFavorited("package", pkg.id);
 
         return `
-          <div class="filter-toolbar">
-            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-              <button class="btn btn-sm" onclick="UI.orgOpenPkg=null;UI.orgPage=1;renderAll()">← 返回组织资料</button>
-              <strong>📁 ${esc(pkg.name)}（${pkgFiles.length} 份文件）</strong>
-              <span class="badge badge-blue">${esc(getKbName(pkg.kbId))}</span>
-            </div>
-            <button class="btn btn-sm ${pkgFav ? 'btn-primary' : ''}" onclick="toggleFavoritePackage('${pkg.id}', 'org')">${pkgFav ? '已收藏集合' : '收藏整个集合'}</button>
+          <div class="folder-desc-banner org-highlight">
+            <div style="font-weight:700;color:#1D46B2;margin-bottom:3px;font-size:12.5px;">📌 组织使用指引 · 文件夹说明</div>
+            <div>${esc(pkg.description || "该组织文件夹由管理员维护，用于统一查阅与引用相关规范资料。")}</div>
           </div>
+          <div class="panel">
+            <div class="panel-head">
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <button class="btn btn-sm" onclick="UI.orgOpenPkg=null;UI.orgPage=1;renderAll()">← 全部组织资料</button>
+                <strong>📁 ${esc(pkg.name)}（${pkgFiles.length}）</strong>
+                <button class="btn btn-xs ${pkgFav ? 'btn-primary' : ''}" onclick="toggleFavoritePackage('${pkg.id}', 'org')">${pkgFav ? '★ 已收藏文件夹' : '☆ 收藏文件夹'}</button>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <input class="input" id="frontListSearchInput" style="width:200px;" value="${esc(UI.listQuery)}" placeholder="搜索文件名或标签..." oncompositionstart="window.__imeComposing=true" oncompositionend="window.__imeComposing=false;onFrontListSearch(this.value)" oninput="if(!window.__imeComposing)onFrontListSearch(this.value)" />
+                ${renderViewToggleHtml()}
+              </div>
+            </div>
+            <div id="frontResultsRegion">
+              ${renderOrgBatchBarHtml()}
+              ${UI.viewMode === "grid"
+                ? (pagedList.length ? `<div style="padding:16px;"><div class="book-grid">${pagedList.map(f => renderBookCardHtml(f)).join("")}</div></div>` : `<div class="panel-body" style="text-align:center;color:var(--text-muted);padding:32px;">该文件夹内暂无匹配文件</div>`)
+                : renderOrgFileTableHtml(pagedList)}
+              ${pkgFiles.length > pageSize ? `
+                <div class="pager-bar" style="padding:10px 16px;">
+                  <span>每页 ${pageSize} 条 · 共 ${pkgFiles.length} 份</span>
+                  <button class="btn btn-xs" ${UI.orgPage <= 1 ? 'disabled' : ''} onclick="UI.orgPage--;renderMainBody()">上一页</button>
+                  <span>第 <strong>${UI.orgPage}</strong> / ${totalPages} 页</span>
+                  <button class="btn btn-xs" ${UI.orgPage >= totalPages ? 'disabled' : ''} onclick="UI.orgPage++;renderMainBody()">下一页</button>
+                </div>
+              ` : ""}
+            </div>
+          </div>
+        `;
+      }
+
+      let list = scopeFiles;
+      if (UI.orgExtFilter !== "all") list = list.filter(f => f.ext === UI.orgExtFilter);
+      if (UI.activeTags.length) list = list.filter(f => (f.tags || []).some(t => UI.activeTags.includes(t)));
+      if (UI.listQuery.trim()) list = list.filter(f => matchSearchQuery(f, UI.listQuery));
+
+      const pageSize = 8;
+      const totalPages = Math.max(1, Math.ceil(list.length / pageSize));
+      if (UI.orgPage > totalPages) UI.orgPage = totalPages;
+      const start = (UI.orgPage - 1) * pageSize;
+      const pagedList = list.slice(start, start + pageSize);
+
+      return `
+        <div class="panel">
+          <div class="panel-head">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <input class="input" id="frontListSearchInput" style="width:220px;" value="${esc(UI.listQuery)}" placeholder="搜索文件名、正文或 #标签..." oncompositionstart="window.__imeComposing=true" oncompositionend="window.__imeComposing=false;onFrontListSearch(this.value)" oninput="if(!window.__imeComposing)onFrontListSearch(this.value)" />
+              ${renderFrontTagComboWidget(scopeFiles)}
+              <select class="select" onchange="UI.orgExtFilter=this.value;UI.orgPage=1;renderMainBody()">
+                <option value="all" ${UI.orgExtFilter === 'all' ? 'selected' : ''}>全部格式</option>
+                <option value="PDF" ${UI.orgExtFilter === 'PDF' ? 'selected' : ''}>PDF</option>
+                <option value="Word" ${UI.orgExtFilter === 'Word' ? 'selected' : ''}>Word</option>
+                <option value="表格" ${UI.orgExtFilter === '表格' ? 'selected' : ''}>表格</option>
+              </select>
+              ${(UI.listQuery || UI.orgExtFilter !== 'all' || UI.activeTags.length) ? `<button class="btn btn-sm" onclick="UI.listQuery='';UI.orgExtFilter='all';UI.activeTags=[];UI.orgPage=1;renderAll()">重置</button>` : ""}
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span id="frontListCount" style="font-size:12px;color:var(--text-muted);">共 ${list.length} 份组织资料</span>
+              ${renderViewToggleHtml()}
+            </div>
+          </div>
+
           <div id="frontResultsRegion">
-          ${pagedList.length ? `<div class="book-grid">${pagedList.map(f => renderBookCardHtml(f)).join("")}</div>` : `<div class="panel"><div class="panel-body" style="text-align:center;color:var(--text-muted);padding:32px;">该资料包内暂无匹配文件</div></div>`}
-          ${pkgFiles.length > pageSize ? `
-            <div class="pager-bar" style="margin-top:12px;">
-              <span>每页 ${pageSize} 条 · 共 ${pkgFiles.length} 份</span>
+          ${renderOrgBatchBarHtml()}
+          ${UI.viewMode === "grid"
+            ? (pagedList.length ? `<div style="padding:16px;"><div class="book-grid">${pagedList.map(f => renderBookCardHtml(f)).join("")}</div></div>` : `<div class="panel-body" style="text-align:center;color:var(--text-muted);padding:32px;">暂无匹配的组织资料</div>`)
+            : renderOrgFileTableHtml(pagedList)}
+          ${list.length > pageSize ? `
+            <div class="pager-bar" style="padding:10px 16px;">
+              <span>每页 ${pageSize} 条 · 共 ${list.length} 份</span>
               <button class="btn btn-xs" ${UI.orgPage <= 1 ? 'disabled' : ''} onclick="UI.orgPage--;renderMainBody()">上一页</button>
               <span>第 <strong>${UI.orgPage}</strong> / ${totalPages} 页</span>
               <button class="btn btn-xs" ${UI.orgPage >= totalPages ? 'disabled' : ''} onclick="UI.orgPage++;renderMainBody()">下一页</button>
             </div>
           ` : ""}
           </div>
-        `;
-      }
-
-      const hasFilter = !!(UI.listQuery.trim() || UI.activeTags.length || UI.orgExtFilter !== "all");
-      let cards = [];
-      if (!hasFilter) {
-        const orgPkgs = (STORE.adminPackages || []).filter(p => p.published !== false && visibleKbs.includes(p.kbId) && (UI.orgKbFilter === "all" || p.kbId === UI.orgKbFilter));
-        orgPkgs.forEach(p => {
-          const pFiles = scopeFiles.filter(f => f.packageId === p.id);
-          const pkgTags = Array.from(new Set(pFiles.flatMap(x => x.tags || [])));
-          cards.push(renderOrgKraftPackageCardHtml(p, pFiles.length, pkgTags));
-        });
-        const uncatOrgFiles = scopeFiles.filter(f => !f.packageId);
-        uncatOrgFiles.forEach(f => cards.push(renderBookCardHtml(f)));
-      } else {
-        let list = scopeFiles;
-        if (UI.orgExtFilter !== "all") list = list.filter(f => f.ext === UI.orgExtFilter);
-        if (UI.activeTags.length) list = list.filter(f => (f.tags || []).some(t => UI.activeTags.includes(t)));
-        if (UI.listQuery.trim()) list = list.filter(f => matchSearchQuery(f, UI.listQuery));
-        cards = list.map(f => renderBookCardHtml(f));
-      }
-
-      const pageSize = 8;
-      const totalPages = Math.max(1, Math.ceil(cards.length / pageSize));
-      if (UI.orgPage > totalPages) UI.orgPage = totalPages;
-      const start = (UI.orgPage - 1) * pageSize;
-      const pagedCards = cards.slice(start, start + pageSize);
-
-      return `
-        <div class="filter-toolbar">
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <input class="input" id="frontListSearchInput" style="width:225px;" value="${esc(UI.listQuery)}" placeholder="搜索文件名、正文或 #标签..." oncompositionstart="window.__imeComposing=true" oncompositionend="window.__imeComposing=false;onFrontListSearch(this.value)" oninput="if(!window.__imeComposing)onFrontListSearch(this.value)" />
-            ${renderFrontTagComboWidget(scopeFiles)}
-            <select class="select" onchange="UI.orgExtFilter=this.value;UI.orgPage=1;renderMainBody()">
-              <option value="all" ${UI.orgExtFilter === 'all' ? 'selected' : ''}>全部格式</option>
-              <option value="PDF" ${UI.orgExtFilter === 'PDF' ? 'selected' : ''}>PDF</option>
-              <option value="Word" ${UI.orgExtFilter === 'Word' ? 'selected' : ''}>Word</option>
-              <option value="表格" ${UI.orgExtFilter === '表格' ? 'selected' : ''}>表格</option>
-            </select>
-            ${(UI.listQuery || UI.orgExtFilter !== 'all' || UI.activeTags.length) ? `<button class="btn btn-sm" onclick="UI.listQuery='';UI.orgExtFilter='all';UI.activeTags=[];UI.orgPage=1;renderAll()">重置</button>` : ""}
-          </div>
-          <span id="frontListCount" style="font-size:12px;color:var(--text-muted);">共 ${cards.length} 项组织资料</span>
-        </div>
-
-        <div id="frontResultsRegion">
-        ${pagedCards.length ? `<div class="book-grid">${pagedCards.join("")}</div>` : `<div class="panel"><div class="panel-body" style="text-align:center;color:var(--text-muted);padding:32px;">暂无匹配的组织资料</div></div>`}
-        ${cards.length > pageSize ? `
-          <div class="pager-bar" style="margin-top:12px;">
-            <span>每页 ${pageSize} 条 · 共 ${cards.length} 项</span>
-            <button class="btn btn-xs" ${UI.orgPage <= 1 ? 'disabled' : ''} onclick="UI.orgPage--;renderMainBody()">上一页</button>
-            <span>第 <strong>${UI.orgPage}</strong> / ${totalPages} 页</span>
-            <button class="btn btn-xs" ${UI.orgPage >= totalPages ? 'disabled' : ''} onclick="UI.orgPage++;renderMainBody()">下一页</button>
-          </div>
-        ` : ""}
         </div>
       `;
     }
@@ -3179,7 +4026,7 @@
               <span>${esc(getKbName(f.kbId))}</span>
               ${alreadyFav ? `<span style="color:var(--primary);font-weight:600;">· 已收藏</span>` : ""}
             </div>
-            <div style="margin-top:auto;">${sortedTags.map(t => `<span class="${(hitTags.includes(t) || activeSet.includes(t)) ? 'badge badge-blue' : 'tag-chip'}">${hitTags.includes(t) ? '命中 #' : ''}${esc(t)}</span>`).join("")}</div>
+            ${hitTags.length ? `<div style="margin-top:auto;">${hitTags.slice(0, 2).map(t => `<span class="badge badge-blue">命中 #${esc(t)}</span>`).join(" ")}</div>` : ""}
           </div>
           <div class="book-foot">
             <span>${esc(f.updatedAt || "")}</span>
@@ -3230,7 +4077,7 @@
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             ${(isPersonal && UI.previousNav !== "favorites") ? `
               <button class="btn btn-sm" onclick="openOverwriteFileModal('${f.id}')">↻ 上传新文件覆盖</button>
-              <button class="btn btn-sm" onclick="openEditMetaModal('${f.id}')">标签 / 集合</button>
+              <button class="btn btn-sm" onclick="openEditMetaModal('${f.id}')">标签 / 文件夹</button>
               <button class="btn btn-sm" onclick="openContributeModal(['${f.id}'])">贡献至组织资料</button>
             ` : (UI.previousNav === "favorites" ? `<span class="badge badge-blue">⭐ 我的收藏 · 快速查看（虚挂载）</span>` : "")}
             <button class="btn btn-warn btn-sm" onclick="openAnomalyReportModal('${f.id}')">⚠ 反馈解析异常</button>
@@ -3380,15 +4227,17 @@
         }
         return;
       }
+      const newFavId = "fav-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5);
       STORE.favorites.unshift({
-        id: "fav-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5),
+        id: newFavId,
         userId: u.id, type: "file", targetId: fileId,
+        favFolderId: "",
         space: src.kbId === "Personal_KB" ? "personal" : "org",
         createdAt: "刚刚"
       });
       if (src.kbId !== "Personal_KB") src.favCount = (src.favCount || 0) + 1;
       saveStore(); renderAll();
-      showToast(`已虚挂载至「我的收藏」：《${src.fileName}》（不创建副本，源更新实时同步）`);
+      showToastHtml(`已收藏至「默认文件夹」<button class="btn btn-xs" style="margin-left:8px;background:#fff;color:#0f172a;" onclick="openChangeFavFolderModal('${newFavId}')">更改文件夹</button>`);
     }
 
     function removeFavoriteById(favId) {
@@ -3492,14 +4341,128 @@
       `;
     }
 
+    function toggleFavSelAll(ids, checked) {
+      UI.selFav = checked ? Array.from(new Set([...UI.selFav, ...ids])) : UI.selFav.filter(id => !ids.includes(id));
+      renderMainBody();
+    }
+    function batchMoveFavFolder(targetFolderId) {
+      if (!UI.selFav.length) return;
+      const u = currentUser();
+      const ffId = targetFolderId === "__default" ? "" : targetFolderId;
+      (STORE.favorites || []).forEach(fav => {
+        if (fav.userId === u.id && fav.type === "file" && UI.selFav.includes(fav.targetId)) {
+          fav.favFolderId = ffId;
+        }
+      });
+      UI.selFav = [];
+      saveStore(); renderAll();
+      showToast("已批量移动所选收藏文件");
+    }
+    function batchRemoveFav() {
+      if (!UI.selFav.length) return;
+      const u = currentUser();
+      const n = UI.selFav.length;
+      STORE.favorites = (STORE.favorites || []).filter(fav => {
+        if (fav.userId === u.id && fav.type === "file" && UI.selFav.includes(fav.targetId)) {
+          const src = STORE.files.find(x => x.id === fav.targetId);
+          if (src && src.kbId !== "Personal_KB" && src.favCount > 0) src.favCount--;
+          return false;
+        }
+        return true;
+      });
+      UI.selFav = [];
+      saveStore(); renderAll();
+      showToast(`已取消收藏 ${n} 份文件`);
+    }
+    function renderFavBatchBarHtml(allowMove) {
+      if (!UI.selFav.length) return "";
+      const ffs = getUserFavFolders();
+      return `
+        <div class="batch-bar">
+          <strong>已勾选 ${UI.selFav.length} 份收藏文件</strong>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <button class="btn btn-primary btn-sm" onclick="jumpToWorkbench(UI.selFav, '')">作为上下文去工作台</button>
+            <button class="btn btn-sm" onclick="jumpToAvatar(UI.selFav, '')">作为上下文去分身</button>
+            ${allowMove ? `
+              <select class="select" style="padding:4px 8px;font-size:12px;" onchange="if(this.value){batchMoveFavFolder(this.value);this.value='';}">
+                <option value="">移动到收藏文件夹...</option>
+                <option value="__default">默认文件夹</option>
+                ${ffs.map(ff => `<option value="${ff.id}">${esc(ff.name)}</option>`).join("")}
+              </select>
+            ` : ""}
+            <div class="batch-more-wrap">
+              <button type="button" class="btn btn-sm" onclick="UI.batchMoreOpen=!UI.batchMoreOpen;renderMainBody()">更多 ···</button>
+              ${UI.batchMoreOpen ? `
+                <div class="batch-more-pop" onclick="UI.batchMoreOpen=false">
+                  <button type="button" onclick="jumpToTasks(UI.selFav)">作为上下文去事项</button>
+                  ${allowMove ? `<button type="button" class="danger" onclick="batchRemoveFav()">✕ 批量取消收藏</button>` : ""}
+                </div>
+              ` : ""}
+            </div>
+            <button class="btn btn-sm" onclick="UI.selFav=[];UI.batchMoreOpen=false;renderMainBody()">取消</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderFavFileTableHtml(items) {
+      if (!items.length) {
+        return `<div class="panel-body" style="text-align:center;color:var(--text-muted);padding:32px;">该收藏文件夹下暂无内容，可在「个人资料」或「组织资料」中收藏常用文件。</div>`;
+      }
+      const ids = items.map(x => x.f.id);
+      const allChecked = ids.length > 0 && ids.every(id => UI.selFav.includes(id));
+      return `
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width:36px;"><input type="checkbox" ${allChecked ? 'checked' : ''} onchange="toggleFavSelAll(${JSON.stringify(ids).replace(/"/g,"'")}, this.checked)" /></th>
+                <th style="width:50px;">序号</th>
+                <th>文件名称</th>
+                <th style="width:120px;">来源空间</th>
+                <th class="col-sticky-op" style="width:170px;">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${items.map(({ fav, f }, idx) => {
+                const hitTags = UI.listQuery.trim() ? getMatchedTagsForQuery(f, UI.listQuery) : [];
+                return `
+                  <tr>
+                    <td><input type="checkbox" ${UI.selFav.includes(f.id) ? 'checked' : ''} onchange="toggleFrontSel('selFav','${f.id}',this.checked)" /></td>
+                    <td><span class="seq-num">#${idx + 1}</span></td>
+                    <td>
+                      <span class="file-link" onclick="openFileDetail('${f.id}')">📄 ${esc(f.fileName)}</span>
+                      ${hitTags.length ? `<div style="margin-top:3px;font-size:11px;color:var(--primary);">命中标签：${hitTags.map(t => `#${esc(t)}`).join(" ")}</div>` : ""}
+                    </td>
+                    <td style="color:var(--text-secondary);white-space:nowrap;">${esc(getBelongLabel(f))}</td>
+                    <td class="col-sticky-op">
+                      <div class="op-flat">
+                        <button class="op-txt" onclick="openFileDetail('${f.id}')">查看</button>
+                        ${fav ? `<button class="op-txt" onclick="openChangeFavFolderModal('${fav.id}')">移动</button>` : ""}
+                        ${fav ? `<button class="op-txt danger" onclick="removeFavoriteById('${fav.id}')">取消收藏</button>` : ""}
+                      </div>
+                    </td>
+                  </tr>
+                `;
+              }).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
     function renderFavoritesView() {
       const favs = getUserFavorites();
+      const favFolders = getUserFavFolders();
 
       if (UI.favOpenPkg) {
         const pkg = UI.favOpenPkg;
         const pkgFiles = pkg.space === "personal"
           ? getPersonalFiles().filter(f => f.categoryId === pkg.targetId)
           : getVisibleOrgFiles().filter(f => f.packageId === pkg.targetId);
+        const srcDesc = pkg.space === "personal"
+          ? (getUserCategories().find(c => c.id === pkg.targetId)?.description || "")
+          : ((STORE.adminPackages || []).find(p => p.id === pkg.targetId)?.description || "");
         const pageSize = 8;
         const totalPages = Math.max(1, Math.ceil(pkgFiles.length / pageSize));
         if (UI.favPage > totalPages) UI.favPage = totalPages;
@@ -3507,70 +4470,85 @@
         const paged = pkgFiles.slice(start, start + pageSize);
 
         return `
-          <div class="filter-toolbar">
-            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-              <button class="btn btn-sm" onclick="UI.favOpenPkg=null;UI.favPage=1;renderAll()">← 返回我的收藏</button>
-              <strong>📁 ${esc(pkg.title)}（${pkgFiles.length} 份 · 源地址实时同步）</strong>
+          ${srcDesc ? `<div class="folder-desc-banner"><strong>ℹ️ 原文件夹说明：</strong>${esc(srcDesc)}</div>` : ""}
+          <div class="panel">
+            <div class="panel-head">
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <strong>🔗 ${esc(pkg.title)}（${pkgFiles.length} · 同步原文件夹，不占空间）</strong>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                ${renderViewToggleHtml()}
+                <button class="btn btn-sm" onclick="removeFavoriteById('${pkg.favId}')">取消收藏此文件夹</button>
+              </div>
             </div>
-            <button class="btn btn-sm" onclick="removeFavoriteById('${pkg.favId}')">取消收藏此资料包</button>
+            ${renderFavBatchBarHtml(false)}
+            ${UI.viewMode === "grid"
+              ? (paged.length ? `<div style="padding:16px;"><div class="book-grid">${paged.map(f => renderBookCardHtml(f)).join("")}</div></div>` : `<div class="panel-body" style="text-align:center;color:var(--text-muted);padding:32px;">该文件夹内暂无文件</div>`)
+              : renderFavFileTableHtml(paged.map(f => ({ fav: null, f })))}
+            ${pkgFiles.length > pageSize ? `
+              <div class="pager-bar" style="padding:10px 16px;">
+                <span>每页 ${pageSize} 条 · 共 ${pkgFiles.length} 份</span>
+                <button class="btn btn-xs" ${UI.favPage <= 1 ? 'disabled' : ''} onclick="UI.favPage--;renderMainBody()">上一页</button>
+                <span>第 <strong>${UI.favPage}</strong> / ${totalPages} 页</span>
+                <button class="btn btn-xs" ${UI.favPage >= totalPages ? 'disabled' : ''} onclick="UI.favPage++;renderMainBody()">下一页</button>
+              </div>
+            ` : ""}
           </div>
-          ${paged.length ? `<div class="book-grid">${paged.map(f => renderBookCardHtml(f)).join("")}</div>` : `<div class="panel"><div class="panel-body" style="text-align:center;color:var(--text-muted);padding:32px;">该资料包内暂无文件</div></div>`}
-          ${pkgFiles.length > pageSize ? `
-            <div class="pager-bar" style="margin-top:12px;">
-              <span>每页 8 条 · 共 ${pkgFiles.length} 份</span>
+        `;
+      }
+
+      const curFolderId = UI.favFolderId || "default";
+      const curFavFolder = curFolderId !== "default" ? favFolders.find(x => x.id === curFolderId) : null;
+      const folderTitle = curFavFolder ? curFavFolder.name : "默认文件夹";
+
+      const allFolderItems = favs
+        .filter(fav => fav.type === "file")
+        .filter(fav => curFolderId === "default" ? !fav.favFolderId : fav.favFolderId === curFolderId)
+        .map(fav => {
+          const f = STORE.files.find(x => x.id === fav.targetId);
+          if (!f) return null;
+          if (f.kbId !== "Personal_KB" && (f.published === false || f.parseStatus === "failed")) return null;
+          return { fav, f };
+        })
+        .filter(Boolean);
+
+      let items = allFolderItems;
+      if (UI.activeTags.length) items = items.filter(x => (x.f.tags || []).some(t => UI.activeTags.includes(t)));
+      if (UI.listQuery.trim()) items = items.filter(x => matchSearchQuery(x.f, UI.listQuery));
+
+      const pageSize = 8;
+      const totalPages = Math.max(1, Math.ceil(items.length / pageSize));
+      if (UI.favPage > totalPages) UI.favPage = totalPages;
+      const start = (UI.favPage - 1) * pageSize;
+      const pagedItems = items.slice(start, start + pageSize);
+
+      return `
+        ${(curFavFolder && curFavFolder.description) ? `<div class="folder-desc-banner"><strong>ℹ️ 文件夹说明：</strong>${esc(curFavFolder.description)}</div>` : ""}
+        <div class="panel">
+          <div class="panel-head">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <strong>${curFavFolder ? '📁' : '📂'} ${esc(folderTitle)}（${items.length}）</strong>
+              <span style="font-size:12px;color:var(--text-muted);">同步原文件，不占空间</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <input class="input" id="frontListSearchInput" style="width:190px;" value="${esc(UI.listQuery)}" placeholder="搜索文件名或 #标签..." oncompositionstart="window.__imeComposing=true" oncompositionend="window.__imeComposing=false;onFrontListSearch(this.value)" oninput="if(!window.__imeComposing)onFrontListSearch(this.value)" />
+              ${renderFrontTagComboWidget(allFolderItems.map(x => x.f))}
+              ${renderViewToggleHtml()}
+            </div>
+          </div>
+          ${renderFavBatchBarHtml(true)}
+          ${UI.viewMode === "grid"
+            ? (pagedItems.length ? `<div style="padding:16px;"><div class="book-grid">${pagedItems.map(x => renderBookCardHtml(x.f)).join("")}</div></div>` : `<div class="panel-body" style="text-align:center;color:var(--text-muted);padding:32px;">该收藏文件夹下暂无内容，可在「个人资料」或「组织资料」中收藏常用文件。</div>`)
+            : renderFavFileTableHtml(pagedItems)}
+          ${items.length > pageSize ? `
+            <div class="pager-bar" style="padding:10px 16px;">
+              <span>每页 ${pageSize} 条 · 共 ${items.length} 项</span>
               <button class="btn btn-xs" ${UI.favPage <= 1 ? 'disabled' : ''} onclick="UI.favPage--;renderMainBody()">上一页</button>
               <span>第 <strong>${UI.favPage}</strong> / ${totalPages} 页</span>
               <button class="btn btn-xs" ${UI.favPage >= totalPages ? 'disabled' : ''} onclick="UI.favPage++;renderMainBody()">下一页</button>
             </div>
           ` : ""}
-        `;
-      }
-
-      const cards = favs.map(fav => {
-        if (fav.type === "package") {
-          if (fav.space === "org") {
-            const orgPkg = (STORE.adminPackages || []).find(p => p.id === fav.targetId);
-            if (orgPkg && orgPkg.published === false) return "";
-          }
-          const pkgFiles = fav.space === "personal"
-            ? getPersonalFiles().filter(f => f.categoryId === fav.targetId)
-            : getVisibleOrgFiles().filter(f => f.packageId === fav.targetId);
-          const pkgTitle = fav.space === "personal"
-            ? (getUserCategories().find(c => c.id === fav.targetId)?.name || "个人类目包")
-            : ((STORE.adminPackages || []).find(p => p.id === fav.targetId)?.name || getKbName(fav.targetId));
-          const spaceLabel = fav.space === "personal" ? "个人资料类目包" : "组织资料包";
-          const pkgTags = Array.from(new Set(pkgFiles.flatMap(x => x.tags || [])));
-          return renderKraftPackageCardHtml(fav, pkgTitle, spaceLabel, pkgFiles.length, pkgTags);
-        } else {
-          const f = STORE.files.find(x => x.id === fav.targetId);
-          if (!f) return "";
-          if (f.kbId !== "Personal_KB" && (f.published === false || f.parseStatus === "failed")) return "";
-          return renderBookCardHtml(f);
-        }
-      }).filter(Boolean);
-
-      const pageSize = 8;
-      const totalPages = Math.max(1, Math.ceil(cards.length / pageSize));
-      if (UI.favPage > totalPages) UI.favPage = totalPages;
-      const start = (UI.favPage - 1) * pageSize;
-      const pagedCards = cards.slice(start, start + pageSize);
-
-      return `
-        <div class="filter-toolbar">
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <strong>我的收藏（${cards.length}）</strong>
-          </div>
-          <span style="font-size:12px;color:var(--text-muted);">虚挂载映射 · 源地址更新自动同步</span>
         </div>
-        ${pagedCards.length ? `<div class="book-grid">${pagedCards.join("")}</div>` : `<div class="panel"><div class="panel-body" style="text-align:center;color:var(--text-muted);padding:32px;">暂无收藏内容，可在「个人资料」或「组织资料」中收藏常用文件或资料包。</div></div>`}
-        ${cards.length > pageSize ? `
-          <div class="pager-bar" style="margin-top:12px;">
-            <span>每页 8 条 · 共 ${cards.length} 项</span>
-            <button class="btn btn-xs" ${UI.favPage <= 1 ? 'disabled' : ''} onclick="UI.favPage--;renderMainBody()">上一页</button>
-            <span>第 <strong>${UI.favPage}</strong> / ${totalPages} 页</span>
-            <button class="btn btn-xs" ${UI.favPage >= totalPages ? 'disabled' : ''} onclick="UI.favPage++;renderMainBody()">下一页</button>
-          </div>
-        ` : ""}
       `;
     }
 
@@ -3708,9 +4686,19 @@
     // ==================== 5. 右侧抽屉（批注7：单文件问答采用标准聊天流布局，提问框固定在最下面） ====================
     function toggleFileAiDrawer() { UI.drawerMode = UI.drawerMode === "ai" ? null : "ai"; renderRightDrawer(); }
 
+    document.addEventListener("click", () => {
+      if (UI.bellPopOpen) { UI.bellPopOpen = false; renderTopbar(); }
+    });
+
     function renderRightDrawer() {
       const dr = document.getElementById("rightDrawer");
       if (!UI.drawerMode) { dr.className = "right-drawer"; dr.innerHTML = ""; return; }
+
+      if (UI.drawerMode === "notifications") {
+        dr.className = "right-drawer notif-wide open";
+        dr.innerHTML = renderNotifDrawerHtml();
+        return;
+      }
 
       if (UI.drawerMode === "diff" && UI.diffGovId) {
         const g = STORE.aiGovernanceTasks.find(x => x.id === UI.diffGovId);
@@ -4017,19 +5005,19 @@
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
             <div>
               ${UI.uploadLockMode === "category" ? `
-                <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">归入个人集合（已锁定）</label>
+                <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">归入个人文件夹（已锁定）</label>
                 <div style="padding:7px 10px;background:#f8fafc;border:1px solid var(--border);border-radius:6px;font-size:12.5px;color:var(--text-main);font-weight:600;">
-                  📁 ${esc(cats.find(c=>c.id===UI.uploadCatId)?.name || '当前集合')}
-                  <span style="display:block;font-size:11px;font-weight:400;color:var(--text-muted);margin-top:2px;">已在当前集合内，上传文件夹将直接平铺提取文件归入此集合</span>
+                  📁 ${esc(cats.find(c=>c.id===UI.uploadCatId)?.name || '当前文件夹')}
+                  <span style="display:block;font-size:11px;font-weight:400;color:var(--text-muted);margin-top:2px;">已在当前文件夹内，上传本地文件夹将直接平铺提取文件归入此处</span>
                 </div>
               ` : `
-                <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">归入个人集合（可选，留空=未归类资料）</label>
+                <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">归入个人文件夹（可选，留空=默认文件夹）</label>
                 <div style="position:relative;">
-                  <input class="input" id="frontUpCatSearchInput" style="width:100%;" value="${esc(UI.uploadCatId ? (cats.find(c=>c.id===UI.uploadCatId)?.name || '') : '')}" placeholder="输入搜索集合或新名称（留空=未归类资料）..." onfocus="document.getElementById('frontUpCatDropdown').style.display='block'" oninput="filterFrontUploadCatDropdown(this.value)" />
+                  <input class="input" id="frontUpCatSearchInput" style="width:100%;" value="${esc(UI.uploadCatId ? (cats.find(c=>c.id===UI.uploadCatId)?.name || '') : '')}" placeholder="输入搜索文件夹或新名称（留空=默认文件夹）..." onfocus="document.getElementById('frontUpCatDropdown').style.display='block'" oninput="filterFrontUploadCatDropdown(this.value)" />
                   <div id="frontUpCatDropdown" style="display:none;position:absolute;top:100%;left:0;right:0;z-index:20;background:#fff;border:1px solid var(--border-strong);border-radius:6px;box-shadow:0 6px 18px rgba(15,23,42,0.12);max-height:170px;overflow-y:auto;margin-top:3px;padding:4px;">
-                    <div style="padding:6px 8px;cursor:pointer;font-size:12px;border-radius:4px;" onmousedown="UI.uploadCatId='';renderUploadModalContent()">📄 未归类资料</div>
+                    <div style="padding:6px 8px;cursor:pointer;font-size:12px;border-radius:4px;" onmousedown="UI.uploadCatId='';renderUploadModalContent()">📂 默认文件夹</div>
                     ${cats.map(c => `<div class="front-up-cat-opt" data-name="${esc(c.name.toLowerCase())}" style="padding:6px 8px;cursor:pointer;font-size:12px;border-radius:4px;${UI.uploadCatId===c.id?'background:#eff6ff;color:#1d4ed8;font-weight:700;':''}" onmousedown="UI.uploadCatId='${c.id}';renderUploadModalContent()">📁 ${esc(c.name)}</div>`).join("")}
-                    <div id="frontUpCatCreateOpt" style="padding:6px 8px;cursor:pointer;font-size:12px;border-radius:4px;color:#1d4ed8;font-weight:700;border-top:1px dashed var(--border);margin-top:3px;" onmousedown="createCatFromUploadSearch()">＋ 新建并选中此集合</div>
+                    <div id="frontUpCatCreateOpt" style="padding:6px 8px;cursor:pointer;font-size:12px;border-radius:4px;color:#1d4ed8;font-weight:700;border-top:1px dashed var(--border);margin-top:3px;" onmousedown="createCatFromUploadSearch()">＋ 新建并选中此文件夹</div>
                   </div>
                 </div>
               `}
@@ -4279,14 +5267,24 @@
 
     function renderAuditsView() {
       const u = currentUser();
-      const rows = [];
+      const allRows = [];
       (STORE.auditOrders || []).forEach(o => {
         if (o.applicantUserId === u.id || u.roleId === "role-super" || u.roleId === "role-sub") {
-          o.items.forEach((it, idx) => rows.push({ order: o, item: it, key: o.auditNo + "::" + idx }));
+          o.items.forEach((it, idx) => allRows.push({ order: o, item: it, key: o.auditNo + "::" + idx }));
         }
       });
-      const pendingKeys = rows.filter(r => r.item.auditStatus === "pending").map(r => r.key);
-      const allChecked = pendingKeys.length > 0 && pendingKeys.every(k => UI.selAudits.includes(k));
+      const aq = (UI.auditQuery || "").trim().toLowerCase();
+      const ast = UI.auditStatusFilter || "all";
+      const rows = allRows.filter(r => {
+        if (ast !== "all" && r.item.auditStatus !== ast) return false;
+        if (aq) {
+          const hay = [r.order.auditNo, r.item.fileName, r.order.reason, r.item.rejectRemark].join(" ").toLowerCase();
+          if (!hay.includes(aq)) return false;
+        }
+        return true;
+      });
+      const allKeys = rows.map(r => r.key);
+      const allChecked = allKeys.length > 0 && allKeys.every(k => UI.selAudits.includes(k));
       const statusBadge = {
         pending: `<span class="badge badge-amber">审批中</span>`,
         approved: `<span class="badge badge-green">已入组织库</span>`,
@@ -4296,13 +5294,25 @@
       return `
         <div class="panel">
           <div class="panel-head">
-            <strong>贡献审批进度（${rows.length}）</strong>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <strong>贡献审批进度（${rows.length}）</strong>
+              <input class="input" style="width:220px;" value="${esc(UI.auditQuery || '')}" placeholder="搜索单号、文件名、说明或批注..." oninput="UI.auditQuery=this.value;renderMainBody()" />
+              <select class="select" onchange="UI.auditStatusFilter=this.value;renderMainBody()">
+                <option value="all" ${ast === 'all' ? 'selected' : ''}>全部状态</option>
+                <option value="pending" ${ast === 'pending' ? 'selected' : ''}>审批中</option>
+                <option value="approved" ${ast === 'approved' ? 'selected' : ''}>已入组织库</option>
+                <option value="rejected" ${ast === 'rejected' ? 'selected' : ''}>被退回</option>
+              </select>
+              ${(aq || ast !== 'all') ? `<button class="btn btn-sm" onclick="UI.auditQuery='';UI.auditStatusFilter='all';renderMainBody()">重置</button>` : ""}
+            </div>
           </div>
           ${UI.selAudits.length ? `
             <div class="batch-bar">
-              <strong>已勾选 ${UI.selAudits.length} 笔待审申请</strong>
-              <div style="display:flex;gap:8px;">
-                <button class="btn btn-danger btn-sm" onclick="batchWithdrawAudits()">批量撤回申请</button>
+              <strong>已勾选 ${UI.selAudits.length} 条审批记录</strong>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <button class="btn btn-primary btn-sm" onclick="handoffAuditsContext('workbench')">作为上下文去工作台</button>
+                <button class="btn btn-sm" onclick="handoffAuditsContext('avatar')">作为上下文去分身</button>
+                <button class="btn btn-danger btn-sm" onclick="batchWithdrawAudits()">撤回待审申请</button>
                 <button class="btn btn-sm" onclick="UI.selAudits=[];renderMainBody()">取消</button>
               </div>
             </div>
@@ -4311,62 +5321,83 @@
             <table class="data-table">
               <thead>
                 <tr>
-                  <th style="width:36px;"><input type="checkbox" ${allChecked ? 'checked' : ''} onchange="UI.selAudits=this.checked?${JSON.stringify(pendingKeys).replace(/"/g,"'")}:[];renderMainBody()" /></th>
+                  <th style="width:36px;"><input type="checkbox" ${allChecked ? 'checked' : ''} onchange="UI.selAudits=this.checked?${JSON.stringify(allKeys).replace(/"/g,"'")}:[];renderMainBody()" /></th>
                   <th style="width:50px;">序号</th>
                   <th>审批单号</th>
                   <th>文件名称</th>
-                  <th>目标库</th>
                   <th>个人上传资料说明</th>
                   <th>状态</th>
                   <th>退回批注</th>
-                  <th class="col-sticky-op" style="width:90px;">操作</th>
+                  <th style="width:130px;">提交时间</th>
+                  <th class="col-sticky-op" style="width:105px;">操作</th>
                 </tr>
               </thead>
               <tbody>
                 ${rows.length ? rows.map((r, idx) => `
                   <tr>
-                    <td>${r.item.auditStatus === 'pending' ? `<input type="checkbox" ${UI.selAudits.includes(r.key) ? 'checked' : ''} onchange="toggleFrontSel('selAudits','${r.key}',this.checked)" />` : `-`}</td>
+                    <td><input type="checkbox" ${UI.selAudits.includes(r.key) ? 'checked' : ''} onchange="toggleFrontSel('selAudits','${r.key}',this.checked)" /></td>
                     <td><span class="seq-num">#${idx + 1}</span></td>
                     <td><code>${esc(r.order.auditNo)}</code></td>
                     <td><strong>📄 ${esc(r.item.fileName)}</strong></td>
-                    <td>${esc(getKbName(r.order.targetKbId))}</td>
-                    <td style="max-width:210px;font-size:12px;color:var(--text-secondary);">
-                      <div style="display:flex;align-items:center;gap:6px;">
-                        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;" title="${esc(r.order.reason || '')}">${esc(r.order.reason || '-')}</span>
-                        ${(r.order.reason || '').length > 18 ? `<button class="op-txt" style="font-size:11.5px;flex-shrink:0;" onclick="openAuditTextModal('${esc(r.order.auditNo)}', ${rows.indexOf(r)})">查看详情</button>` : ""}
-                      </div>
+                    <td style="max-width:220px;font-size:12px;color:var(--text-secondary);">
+                      <div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${esc(r.order.reason || '')}">${esc(r.order.reason || '-')}</div>
                     </td>
                     <td>${statusBadge[r.item.auditStatus] || r.item.auditStatus}</td>
-                    <td style="max-width:160px;color:var(--danger);font-size:12px;">
+                    <td style="max-width:180px;color:var(--danger);font-size:12px;">
                       ${r.item.auditStatus === 'rejected' ? `<div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${esc(r.item.rejectRemark || '')}">${esc(r.item.rejectRemark || '-')}</div>` : "-"}
                     </td>
+                    <td style="color:var(--text-muted);white-space:nowrap;font-size:12px;">${esc(r.order.submittedAt || "-")}</td>
                     <td class="col-sticky-op">
                       <div class="op-flat">
-                        <button class="op-txt" onclick="openAuditTextModal('${esc(r.order.auditNo)}', ${rows.indexOf(r)})">详情</button>
+                        <button class="op-txt" onclick="openAuditTextModal('${esc(r.order.auditNo)}')">详情</button>
                         ${r.item.auditStatus === 'pending' ? `<button class="op-txt danger" onclick="UI.selAudits=['${r.key}'];batchWithdrawAudits()">撤回</button>` : ""}
                       </div>
                     </td>
                   </tr>
-                `).join("") : `<tr><td colspan="9" style="text-align:center;padding:26px;color:var(--text-muted);">暂无贡献审批记录</td></tr>`}
+                `).join("") : `<tr><td colspan="9" style="text-align:center;padding:26px;color:var(--text-muted);">暂无匹配的贡献审批记录</td></tr>`}
               </tbody>
             </table>
           </div>
         </div>
       `;
     }
-    function openAuditTextModal(auditNo, rowIdx) {
+    function buildAuditContextQuote(ord, it) {
+      return `【贡献审批单 ${ord.auditNo}（提交时间：${ord.submittedAt || "-"}）】\n- 关联文件：${it.fileName || ""}\n- 个人上传资料说明：${ord.reason || "无"}${it.auditStatus === "rejected" ? `\n- 审核退回批注：${it.rejectRemark || "无"}` : ""}`;
+    }
+    function handoffAuditsContext(target) {
+      const fIds = [];
+      const quotes = [];
+      (STORE.auditOrders || []).forEach(o => {
+        o.items.forEach((it, idx) => {
+          if (UI.selAudits.includes(o.auditNo + "::" + idx)) {
+            if (it.copyFileId) fIds.push(it.copyFileId);
+            quotes.push(buildAuditContextQuote(o, it));
+          }
+        });
+      });
+      const qStr = quotes.join("\n\n");
+      if (target === "avatar") jumpToAvatar(fIds, qStr);
+      else jumpToWorkbench(fIds, qStr);
+    }
+    function openAuditTextModal(auditNo) {
       const ord = (STORE.auditOrders || []).find(o => o.auditNo === auditNo);
       if (!ord) return;
       const it = ord.items[0] || {};
+      const ctxQuote = buildAuditContextQuote(ord, it);
       openModal(
         `贡献审批详情 · ${ord.auditNo}`,
         `
-          <div class="form-row"><label>文件名称</label><div>${esc(it.fileName || "")}</div></div>
-          <div class="form-row"><label>目标库</label><div>${esc(getKbName(ord.targetKbId))}</div></div>
-          <div class="form-row"><label>个人上传资料说明</label><div style="padding:10px 12px;background:#f7f8fa;border:1px solid var(--border);border-radius:6px;line-height:1.6;">${esc(ord.reason || "无")}</div></div>
-          ${it.auditStatus === 'rejected' ? `<div class="form-row"><label>退回批注</label><div style="padding:10px 12px;background:#fff2f0;border:1px solid #ffccc7;border-radius:6px;color:var(--danger);line-height:1.6;">${esc(it.rejectRemark || "无")}</div></div>` : ""}
+          <div class="form-row"><label>文件名称</label><div>📄 ${esc(it.fileName || "")}</div></div>
+          <div class="form-row"><label>提交时间</label><div>${esc(ord.submittedAt || "-")}</div></div>
+          <div class="form-row"><label>个人上传资料说明</label><div style="padding:10px 12px;background:#FAFBFD;border:1px solid var(--border);border-radius:6px;line-height:1.6;">${esc(ord.reason || "无")}</div></div>
+          ${it.auditStatus === 'rejected' ? `<div class="form-row"><label>退回批注</label><div style="padding:10px 12px;background:var(--danger-soft);border:1px solid #fecaca;border-radius:6px;color:var(--danger);line-height:1.6;">${esc(it.rejectRemark || "无")}</div></div>` : ""}
         `,
-        `<button class="btn btn-primary" onclick="closeModal()">关闭</button>`
+        `
+          <button class="btn" onclick="closeModal();jumpToWorkbench(['${it.copyFileId || ''}'], ${JSON.stringify(ctxQuote).replace(/"/g, '&quot;')})">⊞ 去工作台修改处理</button>
+          <button class="btn" onclick="closeModal();jumpToAvatar(['${it.copyFileId || ''}'], ${JSON.stringify(ctxQuote).replace(/"/g, '&quot;')})">🤖 去分身咨询 / 分派</button>
+          <button class="btn btn-primary" onclick="closeModal()">关闭</button>
+        `,
+        true
       );
     }
 
@@ -4439,6 +5470,60 @@
     function batchHardDeleteTrash() {
       STORE.trashFiles = STORE.trashFiles.filter(f => !UI.selTrash.includes(f.id));
       UI.selTrash = []; saveStore(); renderAll(); showToast("已彻底删除选中文件");
+    }
+
+    function jumpToAvatar(fileIds, qaQuote = "") {
+      const carriedFiles = STORE.files.filter(f => (fileIds || []).includes(f.id));
+      const mdLines = ["# 分身携带上下文"];
+      carriedFiles.forEach(f => {
+        mdLines.push(`- **${f.fileName}**（${getBelongLabel(f)}）`);
+        if (f.chunksContent && f.chunksContent[0]) mdLines.push(`  > 摘录：${f.chunksContent[0]}`);
+      });
+      if (qaQuote) mdLines.push("", "## 附带说明 / 批注上下文", qaQuote);
+      STORE.avatarContext = {
+        files: carriedFiles.map(f => f.id),
+        contextMd: (qaQuote || carriedFiles.length) ? mdLines.join("\n") : "",
+        messages: [
+          { role: "assistant", text: `我是您的分身助手「贾维斯」，已接收 ${carriedFiles.length} 份资料${qaQuote ? "及说明/批注上下文" : ""}。您可以向我咨询相关政策口径，或让我帮您在组织内部转办、分派协同事项。` }
+        ]
+      };
+      saveStore();
+      UI.module = "avatar";
+      UI.openFileId = null;
+      UI.drawerMode = null;
+      renderAll();
+      showToast("已携带上下文跳转至「分身」！");
+    }
+
+    function renderAvatarVisualFlow() {
+      const ac = STORE.avatarContext || { files: [], contextMd: "", messages: [] };
+      const carried = STORE.files.filter(f => (ac.files || []).includes(f.id));
+      return `
+        <div class="panel" style="max-width:860px;margin:0 auto;">
+          <div class="panel-head">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <strong>🤖 分身（贾维斯） · 上下文协同</strong>
+              <span class="badge badge-blue">已挂载 ${carried.length} 份资料</span>
+            </div>
+            <button class="btn btn-sm" onclick="switchGlobalModule('kb')">← 返回资料库</button>
+          </div>
+          <div class="panel-body">
+            ${carried.length ? `
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+                ${carried.map(f => `<span class="badge badge-blue">📄 ${esc(f.fileName)}</span>`).join("")}
+              </div>
+            ` : ""}
+            ${ac.contextMd ? `<pre style="white-space:pre-wrap;background:#FAFBFD;border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:12px;color:var(--text-secondary);margin-bottom:12px;">${esc(ac.contextMd)}</pre>` : ""}
+            <div style="padding:12px;background:#EEF3FE;border-radius:8px;font-size:13px;color:var(--text-main);margin-bottom:12px;">
+              ${esc((ac.messages && ac.messages[0] && ac.messages[0].text) || "已就绪，请输入指令。")}
+            </div>
+            <div style="display:flex;gap:8px;">
+              <input class="input" id="avatarDemoInput" style="flex:1;" placeholder="例如：请根据这些资料解答口径疑问，或分派协同事项给相关负责人..." />
+              <button class="btn btn-primary" onclick="const v=document.getElementById('avatarDemoInput')?.value||'';showToast(v?'分身已接收指令：'+v:'请输入咨询或分派指令')">发送</button>
+            </div>
+          </div>
+        </div>
+      `;
     }
 
     // ==================== 8. 极简仿真工作台（单输入框 + 附件芯片 + 上下文.md文档）与事项流出 ====================
