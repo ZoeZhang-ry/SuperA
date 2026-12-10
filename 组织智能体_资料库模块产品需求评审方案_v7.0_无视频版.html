@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-export-id="v7-clean-20261210">
+<html lang="zh-CN" data-export-id="v7-20261210">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>组织智能体｜资料库模块产品需求评审方案 v7.0（因果推导 × 正交架构 × 标准泳道版）</title>
+  <title>组织智能体｜资料库模块产品需求评审方案 v7.0（因果推导 × AI治理独立拆章 × 标准泳道版）</title>
   <style>
     :root {
       --ink: #0f172a;
@@ -542,7 +542,7 @@
 </head>
 <body>
   <header>
-    <strong>组织智能体｜资料库模块产品需求评审方案 v7.0（因果推导 × 正交架构 × 标准泳道版）</strong>
+    <strong>组织智能体｜资料库模块产品需求评审方案 v7.0（因果推导 × AI治理独立拆章 × 标准泳道版）</strong>
     <button onclick="document.body.classList.toggle('hidden-nav')">目录显隐</button>
     <button id="btn-cue" onclick="toggleCue()">🔗 章节导引：开</button>
     <button id="btn-proto" onclick="toggleProto()">🎬 演示占位：开</button>
@@ -554,7 +554,7 @@
     <button onclick="exportHtml()">导出 HTML</button>
     <button onclick="window.print()">打印</button>
     <button onclick="restoreDefault()">恢复默认</button>
-    <button id="btn-rev-toggle" onclick="toggleReviewDrawer()">💬 评审批注 (0/12)</button>
+    <button id="btn-rev-toggle" onclick="toggleReviewDrawer()">💬 评审批注 (0/14)</button>
     <span id="status">阅读/投屏模式</span>
   </header>
 
@@ -573,14 +573,14 @@
           <button onclick="toggleReviewDrawer(false)" style="padding:3px 8px;font-size:12px">收起 ▸</button>
         </div>
       </div>
-      <div id="rdStatText" style="font-size:12px;color:#475569">模块已审 0/9 · 议题已拍板 0/3</div>
+      <div id="rdStatText" style="font-size:12px;color:#475569">模块已审 0/11 · 议题已拍板 0/3</div>
       <div class="rd-progress-bar">
         <div id="rdBarAdopted" class="rd-seg-adopted" style="width:0%"></div>
         <div id="rdBarPending" class="rd-seg-pending" style="width:0%"></div>
         <div id="rdBarRejected" class="rd-seg-rejected" style="width:0%"></div>
       </div>
       <div class="rd-filters" id="rdFilters">
-        <button type="button" class="rd-filter-btn active" onclick="setReviewFilter('all')">全部 (12)</button>
+        <button type="button" class="rd-filter-btn active" onclick="setReviewFilter('all')">全部 (14)</button>
         <button type="button" class="rd-filter-btn" onclick="setReviewFilter('unvoted')">待审</button>
         <button type="button" class="rd-filter-btn" onclick="setReviewFilter('adopted')">✅ 采纳</button>
         <button type="button" class="rd-filter-btn" onclick="setReviewFilter('pending')">⏳ 待定</button>
@@ -600,23 +600,22 @@
     </div>
 
     <section id="sourcePane">
-      <p style="font-size:12.5px;color:var(--muted);margin:0 0 8px">Markdown 源码模式（所有 SVG 架构图、标准网格泳道图与原型演示占位均完整保留）：</p>
+      <p style="font-size:12.5px;color:var(--muted);margin:0 0 8px">Markdown 源码模式（所有 SVG 架构图、标准网格泳道图与子模块演示占位均完整保留）：</p>
       <textarea id="source" spellcheck="false"></textarea>
     </section>
 
     <article id="doc" contenteditable="false"></article>
   </main>
 
-  <script id="initial-md" type="text/plain"># 组织智能体｜资料库模块产品需求评审方案（v7.0）
+  <script id="initial-md" type="text/plain"># 组织智能体｜资料库模块产品需求评审方案（v7.0 · 2026-12-10 定稿对齐）
 
-- **全篇推理主线**：**01 定位 ➔ 现实需求分析 ➔ 层层推导出空间、库、角色、前后台与 9 大模块** ➔ **02 在组织智能体里的位置与自身五层业务架构** ➔ **03 核心架构设计（库怎么建、集合聚合与全局规范）** ➔ **04 前台五大模块分步业务流** ➔ **05 后台四大管控模块标准泳道** ➔ **06 接口安全规则与现场讨论议题**。
-- **v7.0（2026-12-10）核心规范对齐**：① 前后台聚合容器统一命名为 **「集合」**（替代旧称“类目 / 资料包”）；② 上传弹窗不再预填 AI 标签或推荐高频标签，**`✦ AI 生成标签`** 解耦至文件 `解析完成` 后的编辑/属性弹窗中触发；③ 前台组织资料不暴露库筛选、新增同级 **「我的收藏」虚挂载**、AI 待确认收口至右上角 **通知铃铛**；④ 后台知识库管理关闭自动预建与库容/扩库机制（改为超管手动新建并关联组织/子组织），原“语料库治理”更名为 **「资料管理」**（集合/单文件双 Tab），审核管理移除自动敏感词/脱敏拦截改为全人工审校归档。
+- **全篇推理主线**：**01 定位 ➔ 现实需求分析 ➔ 层层推导出空间、库、角色、前后台与核心模块** ➔ **02 在组织智能体里的位置与五层业务架构** ➔ **03 核心架构设计（超管手动建库关联组织 &amp; 为什么严禁业务部门拆建多子库）** ➔ **04 前台五大模块分步业务流** ➔ **05 后台四大管控模块标准泳道** ➔ **06 前后台 AI 治理全分支流转机制（独立专项）** ➔ **07 接口安全规则与现场讨论议题**。
 
 ---
 
 # 01 模块定位、需求分析与模块推导（一步推出一个新概念）
 
-<div class="cue-bar"><strong>🔗 本章推理原则：</strong>不提前抛出任何未定义的系统角色或后台术语。从「一句话定位」与「现实单位里的四方需求」出发，一步扣一步推导出：<strong>两个空间 ➔ 三种库 ➔ 四类角色 ➔ 前台与后台 ➔ 4 个功能域与 9 个业务模块</strong>。</div>
+<div class="cue-bar"><strong>🔗 本章推理原则：</strong>不提前抛出任何未定义的系统角色或后台术语。从「一句话定位」与「现实单位里的四方需求」出发，一步扣一步推导出：<strong>两个空间 ➔ 三种库 ➔ 四类角色 ➔ 前台与后台 ➔ 4 个功能域与落地模块</strong>。</div>
 
 ## 1.1 一句话定位：资料库是什么、不是什么
 
@@ -638,17 +637,17 @@
 
 | 现实需求方 | 手里有什么资料 | 核心诉求（要解决什么问题） |
 | :--- | :--- | :--- |
-| **1. 员工个人** | 自己搜集的参考材料、写完的交付成品 | 随手存进来，按自己的个人习惯归类，找得快、读得懂；**自己没主动交出去之前，别人看不到** |
-| **2. 子组织/部门** | 本部门的业务规范、测算标准、标杆案例 | **默认只给本子组织/部门人员查看**；员工交上来的文件**必须有人把关**防违规；人员调动后部门资料仍完整留存、好维护 |
+| **1. 员工个人** | 自己搜集的参考材料、写完的交付成品 | 随手存进来，按个人「集合」或未归类整理，找得快、读得懂；**自己没主动交出去之前，别人看不到** |
+| **2. 子组织** | 本子组织的业务规范、测算标准、标杆案例 | **默认只给本子组织授权范围人员查看**；员工交上来的文件**须人工双栏审阅把关**；人员调动后组织资料仍完整留存、好维护 |
 | **3. 整个单位** | 全单位通用的红头制度与通用办法 | **统一权威发布，全员都能看**，同一份制度在全单位只有一个最新有效口径 |
 | **4. 分身 AI** | 本身不产资料，调用资料回答员工提问 | **严格只用提问员工有权看的资料作答**；同一份文件不能新旧多版本打架；每句关键结论必须能对应到原文出处 |
 
 > **关键设计前提**：把「分身 AI」与人并列为核心需求方，是后续所有库结构与标签机制坚持 **Agent 优先** 的根本来源。
 
-## 1.3 ~ 1.7 从需求一步步推导出：空间 ➔ 库 ➔ 角色 ➔ 前后台 ➔ 9 大模块
+## 1.3 ~ 1.7 从需求一步步推导出：空间 ➔ 库 ➔ 角色 ➔ 前后台 ➔ 落地模块
 
 <figure class="diagram">
-  <figcaption><span>图 1-1 从现实需求到系统 9 大模块的正交因果推导链路图</span><span>左右严格分列「个人侧 ➔ 前台」与「组织侧 ➔ 后台」双垂直主干，零交叉连线</span></figcaption>
+  <figcaption><span>图 1-1 从现实需求到系统核心模块的正交因果推导链路图</span><span>左右严格分列「个人侧 ➔ 前台」与「组织侧 ➔ 后台」双垂直主干，零交叉连线</span></figcaption>
   <svg viewBox="0 0 940 426" xmlns="http://www.w3.org/2000/svg">
     <defs>
       <marker id="m11" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#475569"/></marker>
@@ -664,47 +663,46 @@
     <rect x="252" y="22" width="216" height="44" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
     <text x="360" y="49" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">个人资料（仅本人可见可改）</text>
     <rect x="498" y="22" width="416" height="44" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
-    <text x="706" y="49" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">组织资料（子组织/部门与全单位受控共享，只读）</text>
+    <text x="706" y="49" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">组织资料（公共库与子组织库受控共享，隐藏按库筛选）</text>
 
     <!-- Orthogonal Connectors Row 1 -> Row 2 -->
     <line x1="360" y1="66" x2="360" y2="92" stroke="#475569" stroke-width="1.5" marker-end="url(#m11)"/>
-    <path d="M 706 66 L 706 79 L 598 79 L 598 92" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#m11)"/>
-    <path d="M 706 66 L 706 79 L 814 79 L 814 92" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#m11)"/>
+    <path d="M 706 66 L 706 79 L 591 79 L 591 92" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#m11)"/>
+    <path d="M 706 66 L 706 79 L 806 79 L 806 92" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#m11)"/>
 
     <!-- Row 2: 1.4 Three KBs (y=94..138) -->
     <text x="22" y="113" font-size="11" font-weight="700" fill="#475569">1.4 可见范围有 3 种</text>
-    <text x="22" y="129" font-size="11" font-weight="700" fill="#1d4ed8">➔ 推出【三种固定库】</text>
+    <text x="22" y="129" font-size="11" font-weight="700" fill="#1d4ed8">➔ 推出【三类知识库】</text>
     <rect x="252" y="94" width="216" height="44" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
     <text x="360" y="121" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">★ 个人库（每人 1 个）</text>
-    <rect x="498" y="94" width="200" height="44" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
-    <text x="598" y="121" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">★ 组织公共库（全单位 1 个）</text>
-    <rect x="714" y="94" width="200" height="44" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
-    <text x="814" y="121" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">★ 子组织/部门库（每部门1个）</text>
+    <rect x="498" y="94" width="186" height="44" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+    <text x="591" y="121" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">★ 组织公共库（关联顶层）</text>
+    <rect x="698" y="94" width="216" height="44" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+    <text x="806" y="121" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">★ 子组织库（超管手动建关联）</text>
 
-    <!-- Orthogonal Connectors Row 2 -> Row 3 (Zero Crossing) -->
+    <!-- Straight Connectors Row 2 -> Row 3 -->
     <line x1="360" y1="138" x2="360" y2="164" stroke="#475569" stroke-width="1.5" marker-end="url(#m11)"/>
     <line x1="564" y1="138" x2="564" y2="164" stroke="#475569" stroke-width="1.5" marker-end="url(#m11)"/>
-    <path d="M 744 138 L 744 151 L 706 151 L 706 164" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#m11)"/>
-    <line x1="848" y1="138" x2="848" y2="164" stroke="#475569" stroke-width="1.5" marker-end="url(#m11)"/>
+    <line x1="726" y1="138" x2="726" y2="164" stroke="#475569" stroke-width="1.5" marker-end="url(#m11)"/>
 
     <!-- Row 3: 1.5 Four Roles (y=166..216) -->
-    <text x="22" y="187" font-size="11" font-weight="700" fill="#475569">1.5 各库需专人把关</text>
+    <text x="22" y="187" font-size="11" font-weight="700" fill="#475569">1.5 各库与全局需专人管</text>
     <text x="22" y="203" font-size="11" font-weight="700" fill="#1d4ed8">➔ 推出【四类角色】</text>
     <rect x="252" y="166" width="216" height="50" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
-    <text x="360" y="188" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">普通员工</text>
-    <text x="360" y="205" text-anchor="middle" font-size="10" fill="#475569">自管本人个人库</text>
+    <text x="360" y="188" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">普通用户</text>
+    <text x="360" y="205" text-anchor="middle" font-size="10" fill="#475569">仅前后台阻断 · 管个人库</text>
 
     <rect x="498" y="166" width="132" height="50" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
     <text x="564" y="188" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">组织管理员</text>
-    <text x="564" y="205" text-anchor="middle" font-size="9.5" fill="#475569">管全单位公共库</text>
+    <text x="564" y="205" text-anchor="middle" font-size="9.5" fill="#475569">管公共库「资料管理」</text>
 
     <rect x="640" y="166" width="132" height="50" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
-    <text x="706" y="188" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">子组织/部门管理员</text>
-    <text x="706" y="205" text-anchor="middle" font-size="9.5" fill="#475569">管本部门库与投稿</text>
+    <text x="706" y="188" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">子组织管理员</text>
+    <text x="706" y="205" text-anchor="middle" font-size="9.5" fill="#475569">管本子组织库与审核</text>
 
-    <rect x="782" y="166" width="132" height="50" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
-    <text x="848" y="188" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">超级管理员</text>
-    <text x="848" y="205" text-anchor="middle" font-size="9.5" fill="#475569">配跨库权限/运维兜底</text>
+    <rect x="782" y="166" width="132" height="50" rx="6" fill="#f8fafc" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <text x="848" y="188" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">超级管理员</text>
+    <text x="848" y="205" text-anchor="middle" font-size="9.5" fill="#475569">唯一建库·配权·全局兜底</text>
 
     <!-- Straight Vertical Connectors Row 3 -> Row 4 -->
     <line x1="360" y1="216" x2="360" y2="242" stroke="#475569" stroke-width="1.5" marker-end="url(#m11)"/>
@@ -716,7 +714,7 @@
     <text x="22" y="261" font-size="11" font-weight="700" fill="#475569">1.6 使用与管控分离</text>
     <text x="22" y="277" font-size="11" font-weight="700" fill="#1d4ed8">➔ 推出【前台与后台】</text>
     <rect x="252" y="244" width="216" height="42" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
-    <text x="360" y="270" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">前台（日常存·查·读·用资料）</text>
+    <text x="360" y="270" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">前台（日常存·查·读·用·治资料）</text>
     <rect x="498" y="244" width="416" height="42" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
     <text x="706" y="270" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">后台（三类管理员配权限、审投稿、治标签与语料）</text>
 
@@ -724,42 +722,43 @@
     <line x1="360" y1="286" x2="360" y2="310" stroke="#2563eb" stroke-width="1.6" marker-end="url(#m11b)"/>
     <line x1="706" y1="286" x2="706" y2="310" stroke="#2563eb" stroke-width="1.6" marker-end="url(#m11b)"/>
 
-    <!-- Row 5: 1.7 Nine Modules (y=312..404) -->
+    <!-- Row 5: 1.7 Modules (y=312..404) -->
     <text x="22" y="352" font-size="11" font-weight="700" fill="#475569">1.7 按「存·管·流·用」</text>
-    <text x="22" y="368" font-size="11" font-weight="700" fill="#1d4ed8">➔ 确定【4 域 · 9 模块】</text>
+    <text x="22" y="368" font-size="11" font-weight="700" fill="#1d4ed8">➔ 落地前后台模块</text>
 
     <rect x="252" y="312" width="216" height="92" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
-    <text x="360" y="332" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">前台 5 个业务模块（第 04 章）</text>
-    <text x="360" y="351" text-anchor="middle" font-size="10" fill="#1e293b">【存】4.1 入库 ｜【管】4.2 个人管理</text>
-    <text x="360" y="369" text-anchor="middle" font-size="10" fill="#1e293b">【流】4.4 组织资料与收藏/贡献</text>
-    <text x="360" y="387" text-anchor="middle" font-size="10" fill="#1e293b">【用】4.3 阅读唯一AI ｜ 4.5 全局搜</text>
+    <text x="360" y="332" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">前台 5 模块 + 6.1 铃铛AI治理</text>
+    <text x="360" y="351" text-anchor="middle" font-size="10" fill="#1e293b">【存】4.1 场景上传 ｜【管】4.2 个人集合</text>
+    <text x="360" y="369" text-anchor="middle" font-size="10" fill="#1e293b">【流】4.4 组织资料与虚挂载我的收藏</text>
+    <text x="360" y="387" text-anchor="middle" font-size="10" fill="#1e293b">【用】4.3 阅读 ｜ 4.5 搜 ｜ 6.1 🔔治理</text>
 
     <rect x="498" y="312" width="416" height="92" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
-    <text x="706" y="332" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">后台 4 个管控模块（第 05 章）</text>
-    <text x="706" y="351" text-anchor="middle" font-size="10.5" fill="#1e293b">【管】5.3 子组织/部门标签自治与后台分页 AI 治理</text>
-    <text x="706" y="369" text-anchor="middle" font-size="10.5" fill="#1e293b">【流】5.1 三级角色权限配置 ｜ 5.2 子组织/部门库单级审批</text>
-    <text x="706" y="387" text-anchor="middle" font-size="10.5" fill="#1e293b">【用】5.4 文档解析异常重解析修复与业务同义词词典</text>
+    <text x="706" y="332" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">后台 4 模块 + 6.2 后台AI治理</text>
+    <text x="706" y="351" text-anchor="middle" font-size="10.5" fill="#1e293b">【管】5.3 资料管理（集合/单文件与标签）｜ 6.2 后台巡检</text>
+    <text x="706" y="369" text-anchor="middle" font-size="10.5" fill="#1e293b">【流】5.1 超管建库×角色前后台同步 ｜ 5.2 人工双栏审批</text>
+    <text x="706" y="387" text-anchor="middle" font-size="10.5" fill="#1e293b">【用】5.4 解析异常三步纠错修复与业务同义词词典</text>
   </svg>
 </figure>
 
 ### 1.7.1 四大功能域模块映射与 P0 / P1 范围切分表
 
-| 功能域（由需求归纳） | 落地的具体模块（前台 + 后台共 9 个） | P0 本期必做（最小闭环） | P1 延后或明确不做 |
+| 功能域（由需求归纳） | 落地的具体模块（第 04 / 05 / 06 章） | P0 本期必做（最小闭环） | P1 延后或明确不做 |
 | :--- | :--- | :--- | :--- |
-| **1. 存**<br>*文件怎么进来* | • 前台 `4.1 文件进入个人资料`<br>• 后台直传（含于 `5.1 / 5.3`） | • **场景化单一上传入口**：已归类顶层仅保留 `＋ 新建集合`；进入集合内显示 `上传到当前集合`（锁定当前集合，文件夹直接平铺入当前集合不新建集合）；未归类区可归入集合或存单文件<br>• 工作台最终成品、事项归档、群聊正式文档右键存入<br>• **上传不预填 AI 标签**（仅留可选手动标签），新件入库先进入 `解析中`，解析完成后转为 `解析完成`<br>• **全途径同名文件一律弹窗确认直接覆盖** | • 不做历史版本 V1/V2<br>• 禁止文件夹子目录多层嵌套 |
-| **2. 管**<br>*文件怎么整理不乱* | • 前台 `4.2 个人资料管理`<br>• 后台 `5.3 资料管理（原语料库治理）与后台 AI` | • 个人资料一级下设 **「已归类资料」（集合平铺，搜集合名与集合内文件名）** 与 **「未归类资料」（单文件）**；个人高频标签支持多选跨全个人资料匹配<br>• 前台 AI 待确认收口至右上角 **通知铃铛**（仅含如“文件口径冲突”等，移除标签巡检与收藏原件更新分页）<br>• 后台 **「资料管理」** 设为「📁 集合（已归类）」/「📄 单文件（未归类）」双 Tab，集合顶层展示「解析状态」汇总列；仅 `解析完成` 后编辑弹窗开放 `✦ AI 生成标签`<br>• 后台本库维护（AI 巡检）改/合/删标签强预警弹窗（列出关联 `X` 份文件）与后台分页处理 | • **对话式「✦ AI 标签治理助手」**（自然语言批量合标/补标，归入 P1）<br>• 不做法规废止提醒 |
-| **3. 流**<br>*跨空间流转与谁能看* | • 前台 `4.4 组织资料与我的收藏/贡献`<br>• 后台 `5.1 角色与知识库管理`、`5.2 审核管理` | • 前后台共享 `currentUserId` 与角色权限双向同步（明标角色标签；普通用户进后台无权限）；前台仅全局左栏留 1 个后台入口，移除前台组织资料运维操作<br>• 组织资料**不暴露“库筛选”**，按组织与角色授权展示单文件及集合；新增同级 **「我的收藏」虚挂载**（不建副本，源更新同步映射，支持牛皮纸档案袋集合，禁用覆盖与贡献）<br>• 后台 **「知识库管理」** 关闭自动预建与库容/扩库机制，改为超管手动 `＋ 新建知识库` 并关联顶层组织或子组织<br>• **「审核管理」** 移除自动敏感词/脱敏拦截，全权交由人工审核并可归入指定组织知识库与集合 | • 不做个人对个人私下分享<br>• 延后跨子组织/部门自主共享授权<br>• 延后自动规则引擎拦截 |
-| **4. 用**<br>*怎么被查与被 AI 用* | • 前台 `4.3 单文件阅读与唯一 AI`、`4.5 全局搜索`<br>• 后台 `5.4 解析修复与同义词` | • 单文件只读预览 + 全局唯一 AI 入口（速读与锁单文件问答直接匹配原文高亮）<br>• 携带文件/问答上下文去工作台、事项、笔记<br>• 首页全局同义词扩搜 + 后台解析报错重修<br>• 独立容器部署提供标准 API 与 MCP 接口 | • 不做库内在线编辑<br>• 不做多库选择/跨库混合问答（统一交由分身全局承接） |
+| **1. 存**<br>*文件怎么进来* | • 前台 `4.1 文件进入个人资料`<br>• 后台直传（含于 `5.1 / 5.3`） | • **场景化上传与标签解耦**：前后台已归类/集合顶层仅`＋新建集合`；具体集合内`上传到当前集合`并平铺提取单层文件夹；未归类区可选集合或留空<br>• **上传禁预填/推荐 AI 标签**（仅保留可选手动标签）；入库先进 `解析中(parsing)`，完成后才转为 `解析完成(ready)`<br>• 工作台/事项/群聊定稿右键存入；**全途径同名文件一律弹窗确认直接覆盖** | • 不做历史版本 V1/V2<br>• 不做多级子目录嵌套（路径深度 > 2 自动拦截） |
+| **2. 管**<br>*文件怎么整理不乱* | • 前台 `4.2 个人集合与未归类`<br>• 后台 `5.3 资料管理双Tab与标签`<br>• 专项 `06 前后台 AI 治理全分支` | • 个人资料设 **「已归类资料（集合）」**（顶层搜集合名+集合内文件名）与 **「未归类资料」**；高频多选标签跨全部个人资料匹配<br>• **仅 `解析完成(ready)` 后在编辑/属性弹窗开放 `✦ AI 生成标签`**<br>• **前台🔔通知铃铛 3 分支**（`classify / sim_dup / conflict`；已移除标签巡检与收藏更新）；**后台 3 分支**严格隔离（`≥5`高频护栏，改合删强制列 `X` 份文件） | • **对话式「✦ AI 标签治理助手」**（自然语言预览影响面，归入 P1）<br>• 不做组织库多级子目录<br>• 不做法规废止提醒 |
+| **3. 流**<br>*跨空间流转与谁能看* | • 前台 `4.4 组织资料与虚挂载收藏`<br>• 后台 `5.1 建库与角色`、`5.2 人工审核` | • 前台全局导轨留**唯一「后台」入口**，前后台共享 `currentUserId` 与角色标签双向同步（普通用户禁入后台）<br>• 仅超管可手动`＋新建知识库`并关联组织（关闭自动预建与库容分片机制）；组织资料**隐藏按库筛选**，按角色授权混排单文件与「集合」<br>• **「我的收藏」与个人/组织同级且采用虚挂载**（不建副本、不入向量、源更新实时穿透、禁覆盖与贡献）<br>• 向上贡献克隆新 ID 独立副本送**全人工双栏审批**（移除自动敏词拦截，右侧选归属集合） | • 不做个人对个人私下分享<br>• 关闭自动预建库与库容 5000/分片扩库（保留代码开关） |
+| **4. 用**<br>*怎么被查与被 AI 用* | • 前台 `4.3 单文件阅读与唯一 AI`、`4.5 全局搜索`<br>• 后台 `5.4 解析修复与同义词` | • 单文件只读预览 + 右侧锁单文件 AI 助手（仅 `ready` 态解锁 AI 问答与 `✦ AI 生成标签`；从收藏打开隐藏覆盖与贡献）<br>• 携带文件/问答上下文去工作台、事项、笔记；首页全局搜支持同义词扩展及`个人资料`范围识别<br>• 后台 `资料管理` `failed` 文件直跳 `5.4` 三步分块纠错 workbench<br>• 独立容器部署提供标准 REST API 与 MCP 接口 | • 不做库内在线编辑<br>• 不做跨文件多文件混合问答（统一交由分身全局承接） |
+
 ---
 
 # 02 在组织智能体里的位置，以及自身五层业务架构
 
-<div class="cue-bar"><strong>🔗 承接上章 → 开启下章：</strong>9 个模块确定后，先从外部看清资料库与组织智能体其他模块的上下游边界（2.1），再从内部用一张标准的<strong>五层业务架构图</strong>把全部模块组装成清晰骨架（2.2）。</div>
+<div class="cue-bar"><strong>🔗 承接上章 → 开启下章：</strong>模块确定后，先从外部看清资料库与组织智能体其他模块的上下游边界（2.1），再从内部用一张标准的<strong>五层业务架构图</strong>把全部模块组装成清晰骨架（2.2）。</div>
 
 ## 2.1 在组织智能体平台里的位置
 
 <figure class="diagram">
-  <figcaption><span>图 2-1 资料库在组织智能体五大模块中的上下游分工图</span><span>正交总线连接：上游只收 4 处正式定稿，下游反哺办公现场与分身 AI</span></figcaption>
+  <figcaption><span>图 2-1 资料库在组织智能体五大模块中的上下游分工图</span><span>正交直线连接：上游只收 4 处正式定稿，下游反哺办公现场与分身 AI</span></figcaption>
   <svg viewBox="0 0 940 206" xmlns="http://www.w3.org/2000/svg">
     <defs>
       <marker id="m21" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#475569"/></marker>
@@ -790,8 +789,8 @@
     <text x="470" y="80" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">个人资料（每人 1 个个人库）</text>
     <text x="470" y="97" text-anchor="middle" font-size="10" fill="#475569">本地上传与外部沉淀定稿 · 自由归类</text>
     <rect x="354" y="118" width="232" height="48" rx="6" fill="#ffffff" stroke="#93c5fd"/>
-    <text x="470" y="138" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">组织资料（1 公共库 + 1 部门 1 库）</text>
-    <text x="470" y="155" text-anchor="middle" font-size="10" fill="#475569">权威制度与审批入库成果 · 全员只读</text>
+    <text x="470" y="138" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">组织资料（公共库 / 子组织库 + 集合）</text>
+    <text x="470" y="155" text-anchor="middle" font-size="10" fill="#475569">权威制度与审批入库成果 · 按角色只读</text>
 
     <!-- Right Straight Horizontal Arrows -->
     <line x1="602" y1="57" x2="664" y2="57" stroke="#2563eb" stroke-width="1.6" marker-end="url(#m21b)"/>
@@ -799,7 +798,7 @@
 
     <rect x="668" y="26" width="248" height="62" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
     <text x="792" y="49" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">★ 分身 AI（MCP 接口全局检索）</text>
-    <text x="792" y="69" text-anchor="middle" font-size="10" fill="#1e293b">在当前员工有权查看的库范围内调取依据</text>
+    <text x="792" y="69" text-anchor="middle" font-size="10" fill="#1e293b">只查有权 ready 真身，排除虚挂载收藏指针</text>
 
     <rect x="668" y="114" width="248" height="62" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
     <text x="792" y="137" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">反哺办公现场（工作台 / 事项 / 笔记）</text>
@@ -807,10 +806,10 @@
   </svg>
 </figure>
 
-## 2.2 资料库自身的五层业务架构图（点击模块可直达第 04 / 05 章实现泳道）
+## 2.2 资料库自身的五层业务架构图（点击模块可直达对应实现章节）
 
 <figure class="diagram">
-  <figcaption><span>图 2-2 资料库模块五层业务架构与对外接口全景图</span><span>按「接入层 ➔ 前台应用层 ➔ 后台管控层 ➔ 核心能力层 ➔ 数据存储层」分层构建，点击模块框可跳转</span></figcaption>
+  <figcaption><span>图 2-2 资料库模块五层业务架构与对外接口全景图</span><span>点击任意应用层、管控层或独立 AI 治理模块框，直接跳转到对应流程图</span></figcaption>
   <svg viewBox="0 0 940 356" xmlns="http://www.w3.org/2000/svg">
     <rect x="10" y="10" width="920" height="336" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
 
@@ -819,7 +818,7 @@
     <text x="72" y="51" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">1. 接入层</text>
     <line x1="124" y1="26" x2="124" y2="68" stroke="#cbd5e1"/>
     <rect x="136" y="29" width="170" height="36" rx="5" fill="#ffffff" stroke="#94a3b8"/>
-    <text x="221" y="51" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">本地单一上传入口(自动识别)</text>
+    <text x="221" y="51" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">场景化上传(集合锁定/未归类)</text>
     <rect x="316" y="29" width="146" height="36" rx="5" fill="#ffffff" stroke="#94a3b8"/>
     <text x="389" y="51" text-anchor="middle" font-size="10.5" fill="#334155">工作台最终成品右键存入</text>
     <rect x="472" y="29" width="146" height="36" rx="5" fill="#ffffff" stroke="#94a3b8"/>
@@ -834,29 +833,34 @@
     <line x1="124" y1="90" x2="124" y2="140" stroke="#93c5fd"/>
 
     <a class="jump-node" href="#mod-1">
-      <rect class="node-card" x="136" y="94" width="118" height="42" rx="5" fill="#ffffff" stroke="#2563eb" stroke-width="1.4"/>
-      <text x="195" y="113" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">4.1 文件入库 ↗</text>
-      <text x="195" y="128" text-anchor="middle" font-size="9.5" fill="#475569">同名覆盖/同源打标</text>
+      <rect class="node-card" x="134" y="94" width="102" height="42" rx="5" fill="#ffffff" stroke="#2563eb" stroke-width="1.4"/>
+      <text x="185" y="113" text-anchor="middle" font-size="10" font-weight="700" fill="#1d4ed8">4.1 文件入库 ↗</text>
+      <text x="185" y="128" text-anchor="middle" font-size="9" fill="#475569">覆盖/禁AI预填标</text>
     </a>
     <a class="jump-node" href="#mod-2">
-      <rect class="node-card" x="262" y="94" width="132" height="42" rx="5" fill="#ffffff" stroke="#2563eb" stroke-width="1.4"/>
-      <text x="328" y="113" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">4.2 个人资料管理 ↗</text>
-      <text x="328" y="128" text-anchor="middle" font-size="9.5" fill="#475569">已归类集合/铃铛AI</text>
+      <rect class="node-card" x="242" y="94" width="108" height="42" rx="5" fill="#ffffff" stroke="#2563eb" stroke-width="1.4"/>
+      <text x="296" y="113" text-anchor="middle" font-size="10" font-weight="700" fill="#1d4ed8">4.2 个人管理 ↗</text>
+      <text x="296" y="128" text-anchor="middle" font-size="9" fill="#475569">集合&amp;未归类/多选标</text>
     </a>
     <a class="jump-node" href="#mod-3">
-      <rect class="node-card" x="402" y="94" width="132" height="42" rx="5" fill="#ffffff" stroke="#2563eb" stroke-width="1.4"/>
-      <text x="468" y="113" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">4.3 阅读与唯一AI ↗</text>
-      <text x="468" y="128" text-anchor="middle" font-size="9.5" fill="#475569">匹配原文定位问答</text>
+      <rect class="node-card" x="356" y="94" width="108" height="42" rx="5" fill="#ffffff" stroke="#2563eb" stroke-width="1.4"/>
+      <text x="410" y="113" text-anchor="middle" font-size="10" font-weight="700" fill="#1d4ed8">4.3 唯一 AI ↗</text>
+      <text x="410" y="128" text-anchor="middle" font-size="9" fill="#475569">A4预览/ready解锁标</text>
     </a>
     <a class="jump-node" href="#mod-4">
-      <rect class="node-card" x="542" y="94" width="124" height="42" rx="5" fill="#ffffff" stroke="#2563eb" stroke-width="1.4"/>
-      <text x="604" y="113" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">4.4 组织资料 ↗</text>
-      <text x="604" y="128" text-anchor="middle" font-size="9.5" fill="#475569">无库筛选/我的收藏</text>
+      <rect class="node-card" x="470" y="94" width="108" height="42" rx="5" fill="#ffffff" stroke="#2563eb" stroke-width="1.4"/>
+      <text x="524" y="113" text-anchor="middle" font-size="10" font-weight="700" fill="#1d4ed8">4.4 组织&amp;收藏 ↗</text>
+      <text x="524" y="128" text-anchor="middle" font-size="9" fill="#475569">无库筛/虚挂载收藏</text>
     </a>
     <a class="jump-node" href="#mod-5">
-      <rect class="node-card" x="674" y="94" width="98" height="42" rx="5" fill="#ffffff" stroke="#2563eb" stroke-width="1.4"/>
-      <text x="723" y="113" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">4.5 全局搜 ↗</text>
-      <text x="723" y="128" text-anchor="middle" font-size="9.5" fill="#475569">同义词扩搜</text>
+      <rect class="node-card" x="584" y="94" width="88" height="42" rx="5" fill="#ffffff" stroke="#2563eb" stroke-width="1.4"/>
+      <text x="628" y="113" text-anchor="middle" font-size="10" font-weight="700" fill="#1d4ed8">4.5 全局搜 ↗</text>
+      <text x="628" y="128" text-anchor="middle" font-size="9" fill="#475569">同义词+个人范围</text>
+    </a>
+    <a class="jump-node" href="#mod-10">
+      <rect class="node-card" x="678" y="94" width="96" height="42" rx="5" fill="#ffffff" stroke="#2563eb" stroke-width="1.6"/>
+      <text x="726" y="113" text-anchor="middle" font-size="10" font-weight="700" fill="#1d4ed8">★6.1 铃铛治理↗</text>
+      <text x="726" y="128" text-anchor="middle" font-size="9" fill="#1e293b">3分支(含口径冲突)</text>
     </a>
 
     <!-- Layer 3: Backend Governance Layer -->
@@ -866,24 +870,29 @@
     <line x1="124" y1="162" x2="124" y2="212" stroke="#cbd5e1"/>
 
     <a class="jump-node" href="#mod-6">
-      <rect class="node-card" x="136" y="166" width="150" height="42" rx="5" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
-      <text x="211" y="185" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">5.1 库与角色同步 ↗</text>
-      <text x="211" y="200" text-anchor="middle" font-size="9.5" fill="#475569">手动建库/角色双向同步</text>
+      <rect class="node-card" x="134" y="166" width="122" height="42" rx="5" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+      <text x="195" y="185" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">5.1 建库与角色 ↗</text>
+      <text x="195" y="200" text-anchor="middle" font-size="9" fill="#475569">超管建库×账号同步</text>
     </a>
     <a class="jump-node" href="#mod-7">
-      <rect class="node-card" x="296" y="166" width="150" height="42" rx="5" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
-      <text x="371" y="185" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">5.2 部门库单级审批 ↗</text>
-      <text x="371" y="200" text-anchor="middle" font-size="9.5" fill="#475569">独立副本/人工审校</text>
+      <rect class="node-card" x="262" y="166" width="122" height="42" rx="5" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+      <text x="323" y="185" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">5.2 人工审核 ↗</text>
+      <text x="323" y="200" text-anchor="middle" font-size="9" fill="#475569">无敏词拦截/选集合</text>
     </a>
     <a class="jump-node" href="#mod-8">
-      <rect class="node-card" x="456" y="166" width="164" height="42" rx="5" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
-      <text x="538" y="185" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">5.3 标签与后台AI治理 ↗</text>
-      <text x="538" y="200" text-anchor="middle" font-size="9.5" fill="#1e293b">集合单文件Tab/解析三态</text>
+      <rect class="node-card" x="390" y="166" width="128" height="42" rx="5" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+      <text x="454" y="185" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">5.3 资料管理 ↗</text>
+      <text x="454" y="200" text-anchor="middle" font-size="9" fill="#475569">双Tab集合/强预警标</text>
     </a>
     <a class="jump-node" href="#mod-9">
-      <rect class="node-card" x="630" y="166" width="142" height="42" rx="5" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
-      <text x="701" y="185" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">5.4 解析与同义词 ↗</text>
-      <text x="701" y="200" text-anchor="middle" font-size="9.5" fill="#475569">报错重修/简称映射</text>
+      <rect class="node-card" x="524" y="166" width="122" height="42" rx="5" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+      <text x="585" y="185" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">5.4 解析同义词 ↗</text>
+      <text x="585" y="200" text-anchor="middle" font-size="9" fill="#475569">三步纠错/扩词表</text>
+    </a>
+    <a class="jump-node" href="#mod-11">
+      <rect class="node-card" x="652" y="166" width="122" height="42" rx="5" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+      <text x="713" y="185" text-anchor="middle" font-size="10" font-weight="700" fill="#1d4ed8">★6.2 后台治理↗</text>
+      <text x="713" y="200" text-anchor="middle" font-size="9" fill="#1e293b">3分支与≥5高频护栏</text>
     </a>
 
     <!-- Layer 4: Shared Capability Layer -->
@@ -891,15 +900,15 @@
     <text x="72" y="257" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">4. 能力层</text>
     <line x1="124" y1="234" x2="124" y2="272" stroke="#cbd5e1"/>
     <rect x="136" y="237" width="120" height="32" rx="5" fill="#ffffff" stroke="#cbd5e1"/>
-    <text x="196" y="257" text-anchor="middle" font-size="10" fill="#334155">异步解析与文本提取</text>
+    <text x="196" y="257" text-anchor="middle" font-size="10" fill="#334155">异步解析三态流转</text>
     <rect x="264" y="237" width="124" height="32" rx="5" fill="#ffffff" stroke="#cbd5e1"/>
     <text x="326" y="257" text-anchor="middle" font-size="10" fill="#334155">向量+全文混合检索</text>
     <rect x="396" y="237" width="118" height="32" rx="5" fill="#ffffff" stroke="#cbd5e1"/>
     <text x="455" y="257" text-anchor="middle" font-size="10" fill="#334155">单文件速读与问答</text>
     <rect x="522" y="237" width="124" height="32" rx="5" fill="#ffffff" stroke="#cbd5e1"/>
-    <text x="584" y="257" text-anchor="middle" font-size="10" fill="#334155">同源标签生成与巡检</text>
+    <text x="584" y="257" text-anchor="middle" font-size="10" fill="#334155">同源打标与冲突巡检</text>
     <rect x="654" y="237" width="118" height="32" rx="5" fill="#ffffff" stroke="#cbd5e1"/>
-    <text x="713" y="257" text-anchor="middle" font-size="10" fill="#334155">人工审校与集合归档</text>
+    <text x="713" y="257" text-anchor="middle" font-size="10" fill="#334155">ready 解锁 AI 生成标</text>
 
     <!-- Layer 5: Data Storage Layer -->
     <rect x="20" y="288" width="762" height="48" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
@@ -908,11 +917,11 @@
     <rect x="136" y="296" width="196" height="32" rx="5" fill="#ffffff" stroke="#93c5fd"/>
     <text x="234" y="316" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">个人库 Personal_KB（1人1库）</text>
     <rect x="340" y="296" width="204" height="32" rx="5" fill="#ffffff" stroke="#93c5fd"/>
-    <text x="442" y="316" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">组织公共库 Org_KB（全单位1个）</text>
+    <text x="442" y="316" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">组织公共库 Org_KB（关联顶层）</text>
     <rect x="552" y="296" width="220" height="32" rx="5" fill="#ffffff" stroke="#93c5fd"/>
-    <text x="662" y="316" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">子组织/部门库 Org_KB_Dept（1部门1库）</text>
+    <text x="662" y="316" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">子组织库（超管手动创建关联）</text>
 
-    <!-- Right Vertical Pillar: External API & MCP Pillar -->
+    <!-- Right Vertical Pillar -->
     <rect x="794" y="20" width="126" height="316" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
     <text x="857" y="48" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">对外接口层</text>
     <line x1="808" y1="60" x2="906" y2="60" stroke="#cbd5e1"/>
@@ -925,8 +934,8 @@
     <rect x="806" y="220" width="102" height="98" rx="5" fill="#ffffff" stroke="#cbd5e1"/>
     <text x="857" y="246" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">统一鉴权红线</text>
     <text x="857" y="266" text-anchor="middle" font-size="9.5" fill="#64748b">必传 user_id</text>
-    <text x="857" y="283" text-anchor="middle" font-size="9.5" fill="#64748b">验可见库范围；</text>
-    <text x="857" y="300" text-anchor="middle" font-size="9.5" fill="#64748b">收藏底层防重</text>
+    <text x="857" y="283" text-anchor="middle" font-size="9.5" fill="#64748b">仅召回 ready 真身；</text>
+    <text x="857" y="300" text-anchor="middle" font-size="9.5" fill="#64748b">排除虚挂载收藏指针</text>
   </svg>
 </figure>
 
@@ -934,12 +943,12 @@
 
 # 03 核心架构设计：库怎么建，以及为什么这样建
 
-<div class="cue-bar"><strong>🔗 承接上章 → 开启下章：</strong>本章专门把数据层的「固定库结构设计」与不让子组织/部门按业务拆建多个子库的 4 条底层理由一次讲透，后面第 04、05 章所有前后台模块均围绕这一库结构展开。</div>
+<div class="cue-bar"><strong>🔗 承接上章 → 开启下章：</strong>本章专门把数据层的「固定库结构设计」与不让子组织/部门按业务拆建多个子库的 4 条底层理由一次讲透，后面第 04 ~ 06 章所有前后台与 AI 治理模块均围绕这一库结构展开。</div>
 
-## 3.1 库的建设方式：空间 ➔ 固定库 ➔ 单文件
+## 3.1 库的建设方式：空间 ➔ 超管建库关联组织 ➔ 集合与单文件
 
 <figure class="diagram">
-  <figcaption><span>图 3-1 两大业务空间与三种固定库的正交映射结构图</span><span>无资料包聚合层，单文件为解析、覆盖、收藏、审批与上下架的唯一最小单元</span></figcaption>
+  <figcaption><span>图 3-1 两大业务空间、三类知识库与「集合 / 单文件」正交结构图</span><span>同库内统一用单层「集合」（已归类 / 未归类）聚合分组；单文件始终为解析、覆盖、审批与上下架最小原子</span></figcaption>
   <svg viewBox="0 0 940 176" xmlns="http://www.w3.org/2000/svg">
     <defs>
       <marker id="m31a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#475569"/></marker>
@@ -950,29 +959,27 @@
     <rect x="26" y="60" width="154" height="56" rx="7" fill="#ffffff" stroke="#0f172a" stroke-width="1.6"/>
     <text x="103" y="93" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">资料库存储底座</text>
 
-    <!-- Orthogonal split -->
     <path d="M 180 88 L 206 88 L 206 49 L 232 49" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#m31a)"/>
     <path d="M 206 88 L 206 122 L 232 122" fill="none" stroke="#2563eb" stroke-width="1.6" marker-end="url(#m31ab)"/>
 
     <rect x="236" y="22" width="332" height="54" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
     <text x="402" y="45" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">个人资料：固定每人 1 个个人库（Personal_KB）</text>
-    <text x="402" y="63" text-anchor="middle" font-size="10" fill="#475569">仅本人读写 · 集合（已归类）与单文件（未归类）</text>
+    <text x="402" y="63" text-anchor="middle" font-size="10" fill="#475569">仅本人读写 · 分为「已归类资料（集合）」与「未归类资料」</text>
 
     <rect x="236" y="92" width="332" height="60" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-    <text x="402" y="115" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">★ 组织资料：1 个公共库 + 每部门固定 1 个子组织/部门库</text>
-    <text x="402" y="135" text-anchor="middle" font-size="10" fill="#1e293b">严禁子组织/部门按业务自建多个子库 · 库内无文件夹全靠标签</text>
+    <text x="402" y="115" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">★ 组织资料：超管手动建公共库/子组织库并关联组织</text>
+    <text x="402" y="135" text-anchor="middle" font-size="10" fill="#1e293b">关闭自动预建与库容分片 · 库内用单层「集合」+多维标签组织</text>
 
-    <!-- Orthogonal merge -->
     <path d="M 568 49 L 592 49 L 592 88 L 616 88" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#m31a)"/>
     <path d="M 568 122 L 592 122 L 592 88" fill="none" stroke="#2563eb" stroke-width="1.6"/>
 
     <rect x="620" y="52" width="292" height="72" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
-    <text x="766" y="78" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">唯一最小单元：单文件（File）</text>
-    <text x="766" y="98" text-anchor="middle" font-size="10.5" fill="#475569">砍除资料包层级 · 大文件走后台异步解析队列</text>
+    <text x="766" y="78" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">最小原子：单文件（File）+ 可选「集合」</text>
+    <text x="766" y="98" text-anchor="middle" font-size="10" fill="#475569">新入库先进 parsing 后 ready · ready 解锁✦AI打标</text>
   </svg>
 </figure>
 
-> **贯通全系统的入库与治理基线（v7.0）**：所有入库途径遇到**同名文件一律弹窗确认直接覆盖**；前后台聚合容器统一称为 **「集合」**；上传弹窗均**不再预填 AI 标签**，仅在文件入库解析完成（`解析完成`）后，于编辑/属性弹窗中按需点击 `✦ AI 生成标签`。
+> **贯通全系统的入库基线**（详见第 `04 ~ 06` 章）：所有入库途径遇到**本库同名文件一律弹窗确认直接覆盖**（不做 V1/V2，守住唯一真身）；上传不预填 AI 标签，新文件先进入 `parsing` 解析，转为 `ready` 后解锁 `✦ AI 生成标签` 并由第 `06` 章前后台隔离分页治理。
 
 ## 3.2 为什么严禁子组织/部门按业务拆建多个子库？
 
@@ -1028,7 +1035,7 @@
 - **什么东西该做成“标签”？** **客户内部的业务专题与内容分类是每年都在变的**：
   - **如果把业务分类建成物理库**：明年口径调整、业务合并时，拆分/迁移物理向量库、改外部 MCP 引用 ID 伤筋动骨；**即：“原来【一网统管库】、【城市数字化库】是两个独立库。业务合并之后，你不能只改名字；你要做文档迁移、合并向量索引、合并审批流、统一权限、修改所有 Agent 对这两个库的引用。”**
   - **如果把业务分类做成单库内的标签**：口径变了，子组织/部门管理员在后台点一下「标签改名 / 标签合并（核对关联 `X` 份文件）」，**3 秒钟全量历史文件无损对齐新口径**，底层物理向量库完全不用动。
-- **物理容量上限与业务分类彻底解耦**：单库海量文件存储扩容属底层基础设施范畴（详见第 `06` 章议题 1 架构确认），绝不把底层存储扩展混淆成业务分类建库。
+- **物理容量上限与业务分类彻底解耦**：单库海量文件存储扩容属底层基础设施范畴（详见第 `07` 章议题 1 架构确认），绝不把底层存储扩展混淆成业务分类建库。
 
 #### 理由四：给分身（Agent）消除「人类命名容器的语义重叠黑盒」
 - **多库命名歧义**：子组织/部门一旦自建多个业务库（如《日常综合库》与《重点专项库》），这两个名字在语义上本身就是重叠模糊的——大模型调 MCP 时无法仅凭库名判断一份通知属于“日常”还是“专项”，**而临时性行为无法在底层使用 prompt 进行规范**，只能靠猜或全量盲查。
@@ -1038,13 +1045,13 @@
 
 # 04 前台五大业务模块实现逻辑（顺着单文件使用流程展开）
 
-<div class="cue-bar"><strong>🔗 承接架构层落地前台：</strong>顺着普通员工使用一份资料的自然顺序——<strong>① 文件入库（4.1） ➔ ② 个人资料管理、定期 AI 标签巡检与流出（4.2） ➔ ③ 单文件阅读与唯一 AI（4.3） ➔ ④ 组织资料平铺、互补筛选与实时收藏（4.4） ➔ ⑤ 首页全局搜索（4.5）</strong>，逐模块展示原型演示位与正交泳道逻辑。</div>
+<div class="cue-bar"><strong>🔗 承接架构层落地前台：</strong>顺着普通员工使用一份资料的自然顺序——<strong>① 场景化入库（4.1） ➔ ② 个人资料「已归类集合 / 未归类」与流出（4.2） ➔ ③ 单文件阅读与唯一 AI（4.3） ➔ ④ 组织资料无库筛选与「我的收藏（虚挂载）」（4.4） ➔ ⑤ 首页全局搜索（4.5）</strong>，重要子模块均配独立演示占位槽。</div>
 
-## 4.1 模块一：文件进入个人资料（场景化上传、解析状态与外部存入）
+## 4.1 模块一：文件进入个人资料（场景化上传、标签解耦与外部存入）
 
 <div class="proto-slot" data-slot="1">
   <div class="proto-slot-bar">
-    <strong>🎬 原型演示空间 #1｜场景化上传（已归类锁定当前集合 / 未归类可选）&amp; 解耦 AI 标签时机</strong>
+    <strong>🎬 原型演示空间 #1｜场景化上传锁定（集合内/未归类）、同名覆盖与上传/AI 标签解耦</strong>
     <div class="proto-slot-actions">
       <a class="proto-link-btn" href="materials-prototype-lite.html" target="_blank">↗ 打开前台交互原型</a>
       <button type="button" class="proto-clear-btn" onclick="clearProtoMedia(this)">✕ 移除媒体</button>
@@ -1052,21 +1059,21 @@
     </div>
   </div>
   <div class="proto-slot-stage">
-    <div class="proto-slot-hint">v7.0 无视频底稿占位：支持后续通过右上角载入最新截图或录制视频</div>
+    <div class="proto-slot-hint">支持点击右上角按钮选择本地 .png/.jpg 截图（自动转 Base64 导出不丢）或 .mp4/.webm 录屏</div>
     <div class="proto-slot-pills">
-      <span class="proto-pill">重点 ①：已归类顶层仅留「＋ 新建集合」；集合内点「上传到当前集合」文件夹直接平铺不新建集合</span>
-      <span class="proto-pill">重点 ②：上传弹窗不预填 AI 标签，入库先入「解析中」后转「解析完成」</span>
-      <span class="proto-pill">重点 ③：解析完成后于编辑弹窗开放「✦ AI 生成标签」；同名文件确认覆盖</span>
+      <span class="proto-pill">重点 ①：已归类顶层仅「＋新建集合」；集合内「上传到当前集合」平铺文件夹</span>
+      <span class="proto-pill">重点 ②：未归类区支持选集合或留空；全途径同名确认直接覆盖</span>
+      <span class="proto-pill">重点 ③：上传禁预填/推荐 AI 标签；先 parsing，ready 后解锁✦AI打标</span>
     </div>
     <img class="proto-media-img" alt="原型截图预览">
     <video class="proto-media-vid" controls preload="metadata"></video>
   </div>
 </div>
 
-### 4.1.1 场景化单一上传、同名覆盖判断与解析状态流转（解耦 AI 生成标签）
+### 4.1.1 场景化入库锁定、同名覆盖判断与解析/打标解耦流
 
 <figure class="diagram">
-  <figcaption><span>图 4-1 个人资料入库、同名覆盖判断与推荐同源高频标签双泳道流程图</span><span>上传弹窗不预填 AI 标签；入库先入「解析中」，待「解析完成」后于编辑弹窗开放「✦ AI 生成标签」</span></figcaption>
+  <figcaption><span>图 4-1 个人资料场景化入库、同名覆盖与「先解析 ready 后 AI 打标」双泳道流程图</span><span>上传弹窗不再预填 AI 标签或推荐高频标签；仅在具体集合内部或未归类区开放对应上传入口</span></figcaption>
   <svg viewBox="0 0 940 238" xmlns="http://www.w3.org/2000/svg">
     <defs>
       <marker id="m41f" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#475569"/></marker>
@@ -1081,47 +1088,47 @@
     <text x="61" y="175" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">系统处理</text>
 
     <rect x="128" y="26" width="214" height="68" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
-    <text x="235" y="51" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">① 点唯一「上传」或外部右键存入</text>
-    <text x="235" y="71" text-anchor="middle" font-size="10.5" fill="#475569">自动识别单/多文件与文件夹平铺</text>
+    <text x="235" y="51" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">① 场景化上传或外部右键存入</text>
+    <text x="235" y="71" text-anchor="middle" font-size="10" fill="#475569">集合内锁当前集合平铺/未归类可选集合</text>
 
     <line x1="235" y1="94" x2="235" y2="134" stroke="#475569" stroke-width="1.5" marker-end="url(#m41f)"/>
 
     <rect x="128" y="136" width="214" height="68" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
-    <text x="235" y="161" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">② 校验个人在库文件是否同名</text>
-    <text x="235" y="181" text-anchor="middle" font-size="10.5" fill="#475569">不与回收站已删文件冲突</text>
+    <text x="235" y="161" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">② 校验同库非删文件同名与嵌套</text>
+    <text x="235" y="181" text-anchor="middle" font-size="10" fill="#475569">拦截路径深度&gt;2子目录 · 忽略回收站</text>
 
     <path d="M 342 170 L 382 170" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#m41fr)"/>
     <text x="362" y="163" text-anchor="middle" font-size="9.5" font-weight="700" fill="#dc2626">同名</text>
     <rect x="384" y="136" width="230" height="68" rx="7" fill="#fff1f2" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4 3"/>
     <text x="499" y="161" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b91c1c">弹窗确认直接覆盖原文件</text>
-    <text x="499" y="181" text-anchor="middle" font-size="10.5" fill="#dc2626">原地替换并重新解析正文，不留V1/V2</text>
+    <text x="499" y="181" text-anchor="middle" font-size="10" fill="#dc2626">重跑 parsing➔ready 替换向量(无V1/V2)</text>
 
     <path d="M 290 136 L 290 105 L 499 105 L 499 96" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#m41f)"/>
     <text x="336" y="128" font-size="9.5" fill="#475569">不同名</text>
     <line x1="499" y1="136" x2="499" y2="96" stroke="#475569" stroke-width="1.5" marker-end="url(#m41f)"/>
 
     <rect x="384" y="26" width="230" height="68" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-    <text x="499" y="51" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">★ ③ 选集合（集合内锁定）+ 可选标签</text>
-    <text x="499" y="71" text-anchor="middle" font-size="10" fill="#1e293b">不再预填 AI 标签，文件夹在集合内平铺</text>
+    <text x="499" y="51" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">★ ③ 仅留可选手动标签(禁AI预填)</text>
+    <text x="499" y="71" text-anchor="middle" font-size="10" fill="#1e293b">不再展示AI推荐高频词，减少上传干扰</text>
 
     <path d="M 614 60 L 656 60 L 656 170 L 682 170" fill="none" stroke="#2563eb" stroke-width="1.6" marker-end="url(#m41fb)"/>
     <rect x="684" y="136" width="230" height="68" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
-    <text x="799" y="161" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">④ 先入「解析中」，完结后可点 AI 打标</text>
-    <text x="799" y="181" text-anchor="middle" font-size="10" fill="#475569">文档口径冲突等进右上角通知铃铛弹窗</text>
+    <text x="799" y="161" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">④ 初始 parsing ➔ 就绪 ready</text>
+    <text x="799" y="181" text-anchor="middle" font-size="10" fill="#475569">ready 后编辑窗开放✦AI打标，并推6.1铃铛</text>
   </svg>
 </figure>
 
 <div class="aux-notes">
   <ul>
-    <li><strong>入口与来源标识</strong>：工作台最终产物、事项归档文件、群聊正式文档右键存入个人库后，分别标记<code>工作台·沉淀</code>、<code>事项·沉淀</code>、<code>群聊·沉淀</code>；在已归类集合内点「上传到当前集合」会自动锁定该集合；在未归类区可选择集合或留空上传为单文件；所有上传仅可选手动填标，待 `解析完成` 后在编辑弹窗使用 `✦ AI 生成标签`。</li>
+    <li><strong>场景锁定与标签解耦</strong>：工作台最终产物、事项归档文件、群聊正式文档右键存入个人库后分别标记<code>工作台·沉淀</code>、<code>事项·沉淀</code>、<code>群聊·沉淀</code>；集合内拖入文件夹<strong>不建新集合</strong>，直接平铺提取顶层文件入当前集合；上传弹窗已全面取消 AI 标签预填，统一在<code>parseStatus === "ready"</code>后于编辑弹窗按需使用<code>✦ AI 生成标签</code>。</li>
   </ul>
 </div>
 
-## 4.2 模块二：个人资料管理（已归类集合/未归类）、通知铃铛 AI 治理与流出
+## 4.2 模块二：个人资料「已归类集合 / 未归类」、联搜多选与流出
 
 <div class="proto-slot" data-slot="2">
   <div class="proto-slot-bar">
-    <strong>🎬 原型演示空间 #2｜「已归类资料」集合平铺、「未归类资料」单文件及右上角通知铃铛 AI 治理</strong>
+    <strong>🎬 原型演示空间 #2｜个人资料（已归类资料 / 未归类资料）、联搜集合与内部文件、Top 8 多选及 4 出口流出</strong>
     <div class="proto-slot-actions">
       <a class="proto-link-btn" href="materials-prototype-lite.html" target="_blank">↗ 打开前台交互原型</a>
       <button type="button" class="proto-clear-btn" onclick="clearProtoMedia(this)">✕ 移除媒体</button>
@@ -1129,81 +1136,67 @@
     </div>
   </div>
   <div class="proto-slot-stage">
-    <div class="proto-slot-hint">v7.0 无视频底稿占位：展示已归类集合顶层跨集合与文件名检索、高频多选标签与铃铛弹窗</div>
+    <div class="proto-slot-hint">一级「个人资料」下分为「已归类资料（集合平铺）」与「未归类资料（单文件）」，支持高频标签多选跨全部个人资料匹配</div>
     <div class="proto-slot-pills">
-      <span class="proto-pill">重点 ①：已归类资料（集合平铺，搜集合名与集合内文件名）+ 未归类资料</span>
-      <span class="proto-pill">重点 ②：高频标签多选跨全部个人资料匹配</span>
-      <span class="proto-pill">重点 ③：AI 治理收口至右上角「通知铃铛」弹窗（仅文件口径冲突等，已移除标签巡检与原件更新分页）</span>
+      <span class="proto-pill">重点 ①：已归类顶层平铺牛皮纸集合，搜集合名同步检索内部文件名并高亮命中</span>
+      <span class="proto-pill">重点 ②：左栏个人高频标签 Top 8 支持多选且跨全部个人资料匹配</span>
+      <span class="proto-pill">重点 ③：勾选文件流出（去事项 / 去工作台 / 贡献所属子组织 / 删下）</span>
     </div>
     <img class="proto-media-img" alt="原型截图预览">
     <video class="proto-media-vid" controls preload="metadata"></video>
   </div>
 </div>
 
-### 4.2.1 已归类集合/未归类单文件管理、铃铛 AI 治理与勾选 4 出口分流
+### 4.2.1 个人集合与未归类组织、联搜多选及勾选 4 出口分流
 
 <figure class="diagram">
-  <figcaption><span>图 4-2 个人定期 AI 标签巡检分页确认（左轨）与极简类目搜索及勾选 4 出口流转（右轨）双泳道图</span><span>已归类顶层同时搜集合名与集合内文件名；高频标签多选跨全部个人资料匹配；AI 待确认收口至右上角通知铃铛</span></figcaption>
-  <svg viewBox="0 0 940 282" xmlns="http://www.w3.org/2000/svg">
+  <figcaption><span>图 4-2 个人资料「已归类 / 未归类」定位、联搜多选筛选与勾选 4 出口流转双泳道图</span><span>已归类顶层搜框联动检索集合内文件；高频标签多选跨全部个人资料匹配；「我的收藏」独立同级不混入个人库</span></figcaption>
+  <svg viewBox="0 0 940 242" xmlns="http://www.w3.org/2000/svg">
     <defs>
       <marker id="m42f" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#475569"/></marker>
       <marker id="m42fb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#2563eb"/></marker>
     </defs>
 
-    <rect x="10" y="10" width="920" height="128" fill="#f8fafc" stroke="#cbd5e1"/>
-    <rect x="10" y="138" width="920" height="134" fill="#ffffff" stroke="#cbd5e1"/>
-    <line x1="108" y1="10" x2="108" y2="272" stroke="#cbd5e1" stroke-width="1.5"/>
-    <text x="59" y="78" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">操作员工</text>
-    <text x="59" y="209" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">系统与下游</text>
+    <rect x="10" y="10" width="920" height="106" fill="#f8fafc" stroke="#cbd5e1"/>
+    <rect x="10" y="116" width="920" height="116" fill="#ffffff" stroke="#cbd5e1"/>
+    <line x1="108" y1="10" x2="108" y2="232" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="59" y="67" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">操作员工</text>
+    <text x="59" y="178" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">系统与下游</text>
 
-    <!-- Left Track: Positive Natural Order ① -> ② -> ③ -->
-    <rect x="122" y="26" width="144" height="62" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
-    <text x="194" y="50" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">① 已归类/未归类分治</text>
-    <text x="194" y="68" text-anchor="middle" font-size="9.5" fill="#475569">集合平铺搜集合与内部件</text>
+    <rect x="124" y="26" width="224" height="64" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="236" y="51" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">① 已归类资料(集合) / 未归类资料</text>
+    <text x="236" y="70" text-anchor="middle" font-size="10" fill="#475569">标题行不可点；删集合文件自动退回未归类</text>
 
-    <line x1="194" y1="88" x2="194" y2="152" stroke="#475569" stroke-width="1.5" marker-end="url(#m42f)"/>
+    <line x1="348" y1="58" x2="386" y2="58" stroke="#475569" stroke-width="1.5" marker-end="url(#m42f)"/>
 
-    <rect x="122" y="154" width="234" height="62" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
-    <text x="239" y="178" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">② 右上角「通知铃铛」汇总待确认</text>
-    <text x="239" y="196" text-anchor="middle" font-size="9.5" fill="#475569">展示个人资料口径冲突等，已去标签巡检</text>
+    <rect x="388" y="26" width="248" height="64" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+    <text x="512" y="51" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">★ ② 联搜集合名与文件 + Top 8 多选</text>
+    <text x="512" y="70" text-anchor="middle" font-size="9.5" fill="#1e293b">高频标签多选跨全部个人资料匹配；集合可全选收藏</text>
 
-    <path d="M 316 154 L 316 90" fill="none" stroke="#2563eb" stroke-width="1.6" marker-end="url(#m42fb)"/>
+    <line x1="636" y1="58" x2="674" y2="58" stroke="#475569" stroke-width="1.5" marker-end="url(#m42f)"/>
 
-    <rect x="276" y="26" width="174" height="62" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-    <text x="363" y="50" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">★ ③ 点击铃铛弹窗确认处理</text>
-    <text x="363" y="68" text-anchor="middle" font-size="9.5" fill="#1e293b">移除收藏原件更新与定期标签建议分页</text>
+    <rect x="676" y="26" width="238" height="64" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="795" y="51" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">出口 1：移动集合 / 下载 / 进回收站</text>
+    <text x="795" y="70" text-anchor="middle" font-size="10" fill="#475569">集合内全选⭐收藏合并存为整集合虚挂载包</text>
 
-    <line x1="464" y1="22" x2="464" y2="262" stroke="#cbd5e1" stroke-dasharray="4 3"/>
+    <!-- Orthogonal Bus from Step 2 down to Exits 2, 3, 4 -->
+    <path d="M 512 90 L 512 108 L 236 108 L 236 130" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#m42f)"/>
+    <line x1="512" y1="108" x2="512" y2="130" stroke="#475569" stroke-width="1.5" marker-end="url(#m42f)"/>
+    <path d="M 512 108 L 795 108 L 795 130" fill="none" stroke="#2563eb" stroke-width="1.6" marker-end="url(#m42fb)"/>
 
-    <!-- Right Track: Minimal Search + Top 8 + 4 Orthogonal Exports -->
-    <rect x="480" y="26" width="210" height="62" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
-    <text x="585" y="50" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">选集合/未归类 + 跨库多选高频标</text>
-    <text x="585" y="68" text-anchor="middle" font-size="9.5" fill="#475569">支持搜集合名与内部文件名；勾选流出</text>
+    <rect x="124" y="132" width="224" height="62" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="236" y="157" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">出口 2：作为上下文去事项</text>
+    <text x="236" y="176" text-anchor="middle" font-size="10" fill="#475569">自动带出文件名、时限与所属子组织</text>
 
-    <line x1="690" y1="57" x2="716" y2="57" stroke="#475569" stroke-width="1.5" marker-end="url(#m42f)"/>
+    <rect x="400" y="132" width="224" height="62" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="512" y="157" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">出口 3：作为上下文去工作台</text>
+    <text x="512" y="176" text-anchor="middle" font-size="10" fill="#475569">携带附件与结构化《上下文.md》进入写作</text>
 
-    <rect x="718" y="26" width="198" height="62" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
-    <text x="817" y="50" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">出口 1：批量删除 / 下载</text>
-    <text x="817" y="68" text-anchor="middle" font-size="9.5" fill="#475569">删集合可选移出；无个人私享</text>
+    <rect x="676" y="132" width="238" height="62" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+    <text x="795" y="157" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">★ 出口 4：贡献所属子组织库</text>
+    <text x="795" y="176" text-anchor="middle" font-size="10" fill="#1e293b">克隆新ID副本送 5.2 人工审阅(收藏态禁贡献)</text>
 
-    <!-- Orthogonal Bus to 3 Downstream Exits -->
-    <path d="M 585 88 L 585 120 L 548 120 L 548 152" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#m42f)"/>
-    <path d="M 585 120 L 698 120 L 698 152" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#m42f)"/>
-    <path d="M 698 120 L 846 120 L 846 152" fill="none" stroke="#2563eb" stroke-width="1.6" marker-end="url(#m42fb)"/>
-
-    <rect x="480" y="154" width="136" height="62" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
-    <text x="548" y="178" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">出口 2：去事项</text>
-    <text x="548" y="196" text-anchor="middle" font-size="9.5" fill="#475569">带文件建任务派单</text>
-
-    <rect x="628" y="154" width="140" height="62" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
-    <text x="698" y="178" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">出口 3：去工作台</text>
-    <text x="698" y="196" text-anchor="middle" font-size="9.5" fill="#475569">带文件进入写作</text>
-
-    <rect x="778" y="154" width="138" height="62" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-    <text x="847" y="178" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">★ 出口 4：贡献部门</text>
-    <text x="847" y="196" text-anchor="middle" font-size="9.5" fill="#1e293b">克隆副本送 5.2 审批</text>
-
-    <text x="480" y="246" font-size="10" fill="#64748b">注：同级「我的收藏」采用虚挂载（不建副本、源更新同步映射），仅用于快速查看与跳转，不提供上传新文件覆盖与贡献按钮。</text>
+    <text x="124" y="218" font-size="10" fill="#64748b">边界约束：已归类顶层仅留「＋新建集合」（无上传），具体集合内才显「上传到当前集合」；无个人间私下分享。</text>
   </svg>
 </figure>
 
@@ -1211,7 +1204,7 @@
 
 <div class="proto-slot" data-slot="3">
   <div class="proto-slot-bar">
-    <strong>🎬 原型演示空间 #3｜单文件左栏干净原文预览 + 右栏全局唯一 AI 助手（速读跳原文 / 锁单文件问答）</strong>
+    <strong>🎬 原型演示空间 #3｜单文件 A4 原文预览 + 右栏全局唯一 AI 助手（速读跳原文 / 锁单文件问答）</strong>
     <div class="proto-slot-actions">
       <a class="proto-link-btn" href="materials-prototype-lite.html" target="_blank">↗ 打开前台交互原型</a>
       <button type="button" class="proto-clear-btn" onclick="clearProtoMedia(this)">✕ 移除媒体</button>
@@ -1219,11 +1212,11 @@
     </div>
   </div>
   <div class="proto-slot-stage">
-    <div class="proto-slot-hint">v7.0 无视频底稿占位：界面无分块编号，点击速读匹配原文高亮；「我的收藏」文件仅支持查看跳转（隐藏上传覆盖与贡献按钮）</div>
+    <div class="proto-slot-hint">界面无显式分块编号，编辑属性弹窗展示只读「文件解析状态」且仅 ready 开放✦AI生成标签；从「我的收藏」打开不显示覆写与贡献按钮</div>
     <div class="proto-slot-pills">
       <span class="proto-pill">重点 ①：AI 速读三段点击直接匹配原文滚动高亮</span>
-      <span class="proto-pill">重点 ②：锁死当前单文件问答 + 带上下文去工作台</span>
-      <span class="proto-pill">重点 ③：个人自传件可上传覆盖（「我的收藏」虚挂载隐藏覆盖与贡献按钮）</span>
+      <span class="proto-pill">重点 ②：锁死当前单文件问答 + 编辑弹窗 ready 后开放✦AI 生成标签</span>
+      <span class="proto-pill">重点 ③：个人件可覆盖/贡献；收藏与组织件不提供「上传新文件覆盖」与「贡献」</span>
     </div>
     <img class="proto-media-img" alt="原型截图预览">
     <video class="proto-media-vid" controls preload="metadata"></video>
@@ -1233,7 +1226,7 @@
 ### 4.3.1 只读原文预览、AI 速读原文匹配高亮与锁死单文件问答流
 
 <figure class="diagram">
-  <figcaption><span>图 4-3 单文件只读阅读、全局唯一 AI 助手匹配原文定位与工作台衔接三泳道图</span><span>无显式分块序号；个人自传件与收藏组织件均支持单文件 AI 速读/问答，收藏件仅禁上传覆盖正文</span></figcaption>
+  <figcaption><span>图 4-3 单文件只读阅读、全局唯一 AI 助手匹配原文定位与工作台衔接三泳道图</span><span>无显式分块序号；大文件解析中或解析失败时右侧 AI 面板置灰友好提示</span></figcaption>
   <svg viewBox="0 0 940 306" xmlns="http://www.w3.org/2000/svg">
     <defs>
       <marker id="m43f" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#475569"/></marker>
@@ -1250,8 +1243,8 @@
     <text x="61" y="254" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">外部与后台</text>
 
     <rect x="128" y="26" width="212" height="62" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
-    <text x="234" y="50" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">① 点击文件名打开只读预览</text>
-    <text x="234" y="69" text-anchor="middle" font-size="10" fill="#475569">自传件可上传覆盖(收藏件跟随组织)</text>
+    <text x="234" y="50" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">① 点击文件名打开 A4 预览</text>
+    <text x="234" y="69" text-anchor="middle" font-size="9.5" fill="#475569">仅ready开放✦AI打标；收藏态禁覆写/贡献</text>
 
     <line x1="234" y1="88" x2="234" y2="120" stroke="#475569" stroke-width="1.5" marker-end="url(#m43f)"/>
 
@@ -1262,7 +1255,7 @@
     <path d="M 234 186 L 234 220" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#m43fr)"/>
     <rect x="128" y="222" width="212" height="58" rx="7" fill="#fff1f2" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4 3"/>
     <text x="234" y="245" text-anchor="middle" font-size="11" font-weight="700" fill="#b91c1c">若文件解析中 / 解析失败</text>
-    <text x="234" y="263" text-anchor="middle" font-size="10" fill="#dc2626">AI栏置灰提示，失败可一键报后台</text>
+    <text x="234" y="263" text-anchor="middle" font-size="9.5" fill="#dc2626">禁用AI问答与AI打标，失败可一键报后台</text>
 
     <line x1="340" y1="154" x2="380" y2="154" stroke="#2563eb" stroke-width="1.6" marker-end="url(#m43fb)"/>
     <rect x="382" y="122" width="256" height="64" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
@@ -1286,11 +1279,13 @@
   </svg>
 </figure>
 
-## 4.4 模块四：组织资料（隐藏库筛选）、同级「我的收藏（虚挂载）」与贡献
+## 4.4 模块四：组织资料纯权限混排、同级「我的收藏（虚挂载）」与贡献机制
 
-<div class="proto-slot" data-slot="4">
+### 4.4.1 组织资料按角色数据范围展示流（隐藏按库筛选 + 双控件互补）
+
+<div class="proto-slot" data-slot="4a">
   <div class="proto-slot-bar">
-    <strong>🎬 原型演示空间 #4｜组织资料（按授权展示单文件与集合）&amp; 同级「我的收藏」虚挂载</strong>
+    <strong>🎬 原型演示空间 #4a（子模块一）｜组织资料隐藏按库筛选、按角色数据范围混排（集合+单文件）与多选标签互补</strong>
     <div class="proto-slot-actions">
       <a class="proto-link-btn" href="materials-prototype-lite.html" target="_blank">↗ 打开前台交互原型</a>
       <button type="button" class="proto-clear-btn" onclick="clearProtoMedia(this)">✕ 移除媒体</button>
@@ -1298,21 +1293,18 @@
     </div>
   </div>
   <div class="proto-slot-stage">
-    <div class="proto-slot-hint">v7.0 无视频底稿占位：展示组织资料无库筛选与运维入口，以及牛皮纸档案袋集合收藏虚挂载</div>
+    <div class="proto-slot-hint">独立演示子模块 4.4.1：不向用户暴露「按库筛选」，按角色授权范围展示集合牛皮纸卡与单文件书卡，无后台运维入口</div>
     <div class="proto-slot-pills">
-      <span class="proto-pill">重点 ①：组织资料不暴露“库筛选”，按登录角色展示可见单文件与集合，无后台运维按钮</span>
-      <span class="proto-pill">重点 ②：多选标签下拉框 + 搜索框互补筛选</span>
-      <span class="proto-pill">重点 ③：同级「我的收藏」虚挂载（不建副本，源更新同步，支持单文件与牛皮纸档案袋集合，禁覆盖/贡献）</span>
+      <span class="proto-pill">重点 ①：隐藏按库筛选下拉框，按当前账号所在组织与后台角色 visibleDataScopes 自动授权</span>
+      <span class="proto-pill">重点 ②：顶部「多选标签下拉框 + 搜索输入框 + 格式筛选」互补（有筛选跳过集合壳直出单文件）</span>
     </div>
     <img class="proto-media-img" alt="原型截图预览">
     <video class="proto-media-vid" controls preload="metadata"></video>
   </div>
 </div>
 
-### 4.4.1 组织资料无类目平铺流 &amp; 双空间筛选控件差异设计
-
 <figure class="diagram">
-  <figcaption><span>图 4-4a 组织资料按角色可见库合并平铺双泳道图（上）与「个人 vs 组织」筛选栏差异对比（下）</span><span>组织资料不暴露“库筛选”，按登录角色授权展示单文件与集合，移除后台运维入口</span></figcaption>
+  <figcaption><span>图 4-4a 组织资料纯权限书架流（上）与「个人资料 vs 组织资料」筛选控件对比（下）</span><span>不向员工暴露物理知识库名称筛选；仅保留查阅、下载、收藏与下游流出，移除所有后台运维入口</span></figcaption>
   <svg viewBox="0 0 940 294" xmlns="http://www.w3.org/2000/svg">
     <defs>
       <marker id="m44f" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#475569"/></marker>
@@ -1327,78 +1319,101 @@
 
     <rect x="128" y="23" width="212" height="56" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
     <text x="234" y="47" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">① 点击左侧「组织资料」</text>
-    <text x="234" y="65" text-anchor="middle" font-size="10" fill="#475569">无子目录树、无类目文件夹层级</text>
+    <text x="234" y="65" text-anchor="middle" font-size="10" fill="#475569">不暴露「按库筛选」，零后台运维入口</text>
 
     <line x1="234" y1="79" x2="234" y2="104" stroke="#475569" stroke-width="1.5" marker-end="url(#m44f)"/>
 
     <rect x="128" y="106" width="212" height="56" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
-    <text x="234" y="130" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">② 按当前角色隐式过滤授权范围</text>
-    <text x="234" y="148" text-anchor="middle" font-size="10" fill="#475569">不暴露库筛选，含公共与授权子组织资料</text>
+    <text x="234" y="130" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">② 读取账号所属组织与角色范围</text>
+    <text x="234" y="148" text-anchor="middle" font-size="10" fill="#475569">公共库 + 授权子组织库(过滤ready上架)</text>
 
     <line x1="340" y1="134" x2="380" y2="134" stroke="#2563eb" stroke-width="1.6" marker-end="url(#m44fb)"/>
 
     <rect x="382" y="106" width="250" height="56" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-    <text x="507" y="130" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">★ ③ 展示已上架单文件与集合卡片</text>
-    <text x="507" y="148" text-anchor="middle" font-size="10" fill="#1e293b">左栏同步切换为组织 Top 8 高频标签</text>
+    <text x="507" y="130" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">★ ③ 混合书架：集合卡 + 单文件</text>
+    <text x="507" y="148" text-anchor="middle" font-size="9.5" fill="#1e293b">有筛选激活时跳过集合壳直出匹配单文件</text>
 
     <path d="M 632 134 L 664 134 L 664 51 L 684 51" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#m44f)"/>
 
     <rect x="686" y="23" width="228" height="56" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
-    <text x="800" y="47" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">★ ④ 标签下拉框 + 搜索框互补筛选</text>
-    <text x="800" y="65" text-anchor="middle" font-size="9.5" fill="#1e293b">按后台开关控制下载与收藏按钮显隐</text>
+    <text x="800" y="47" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">★ ④ 多选标签下拉 + 搜索互补筛选</text>
+    <text x="800" y="65" text-anchor="middle" font-size="9.5" fill="#1e293b">保留查看/下载/收藏/去工作台事项操作</text>
 
-    <!-- Bottom Contrast Strip: Personal vs Org Filter UI -->
+    <!-- Bottom Contrast Strip -->
     <rect x="10" y="186" width="450" height="96" rx="7" fill="#f8fafc" stroke="#cbd5e1"/>
-    <text x="24" y="208" font-size="11" font-weight="700" fill="#0f172a">个人资料（已归类集合 / 未归类单文件）</text>
-    <text x="24" y="229" font-size="10" fill="#475569">• 一级下设「已归类资料」（集合平铺）与「未归类资料」（单文件）</text>
-    <text x="24" y="248" font-size="10" fill="#475569">• 控件收口：只留「搜索输入框（支持 #标签）」+ 左侧 Top 8 标签</text>
-    <text x="24" y="267" font-size="10" font-weight="600" fill="#334155">• 去掉标签下拉筛选框，保持个人工作区清爽极简</text>
+    <text x="24" y="208" font-size="11" font-weight="700" fill="#0f172a">个人资料（已归类集合 + 未归类 ➔ 跨全空间高标多选）</text>
+    <text x="24" y="229" font-size="10" fill="#475569">• 已有「已归类资料（集合）」「未归类资料」，集合顶层搜集合+内部文件名</text>
+    <text x="24" y="248" font-size="10" fill="#475569">• 左侧个人高频标签 Top 8 支持多选，且跨全部个人资料联合匹配</text>
+    <text x="24" y="267" font-size="10" font-weight="600" fill="#334155">• 无需下拉框，保持个人工作区清爽聚焦</text>
 
     <rect x="480" y="186" width="450" height="96" rx="7" fill="#eff6ff" stroke="#2563eb"/>
-    <text x="494" y="208" font-size="11" font-weight="700" fill="#1d4ed8">★ 组织资料（少数人传、百人找 ➔ 无类目平铺，双控件互补）</text>
-    <text x="494" y="229" font-size="10" fill="#1e293b">• 不向用户暴露“库筛选”概念，支持单文件与集合混合展示</text>
-    <text x="494" y="248" font-size="10" fill="#1e293b">• 必须同时提供：「可筛选标签下拉框（看清共多少标签 + 勾选）」</text>
-    <text x="494" y="267" font-size="10" font-weight="700" fill="#1d4ed8">  +「可搜索输入框（直接搜词 / #标签）」两者互补，缺一不可</text>
+    <text x="494" y="208" font-size="11" font-weight="700" fill="#1d4ed8">★ 组织资料（纯权限混排 + 隐藏库筛 + 双控件互补）</text>
+    <text x="494" y="229" font-size="10" fill="#1e293b">• 按账号角色自动聚合多组织/公共库集合与散装单文件（不显库筛选）</text>
+    <text x="494" y="248" font-size="10" fill="#1e293b">• 同时提供：「多选标签下拉框（含标签计数）」+「关键词/#标签搜索框」</text>
+    <text x="494" y="267" font-size="10" font-weight="700" fill="#1d4ed8">  + 格式下拉；筛选生效时直接穿透集合展示命中单文件</text>
   </svg>
 </figure>
 
-### 4.4.2 同级「我的收藏（虚挂载）」与「向上贡献（独立新副本）」机制对比
+### 4.4.2 同级「我的收藏（虚挂载同步）」与「向上贡献（独立副本）」机制
+
+<div class="proto-slot" data-slot="4b">
+  <div class="proto-slot-bar">
+    <strong>🎬 原型演示空间 #4b（子模块二）｜同级「我的收藏（虚挂载零副本、源更新实时穿透、禁覆写贡献）」与向上贡献</strong>
+    <div class="proto-slot-actions">
+      <a class="proto-link-btn" href="materials-prototype-lite.html" target="_blank">↗ 打开前台交互原型</a>
+      <button type="button" class="proto-clear-btn" onclick="clearProtoMedia(this)">✕ 移除媒体</button>
+      <label class="proto-upload-lbl">📂 载入截图 / MP4 视频<input type="file" accept="image/*,video/*" onchange="loadProtoMedia(this)"></label>
+    </div>
+  </div>
+  <div class="proto-slot-stage">
+    <div class="proto-slot-hint">展示与「个人资料 / 组织资料」同级的「我的收藏」（支持单文件与牛皮纸集合），虚挂载实时同步源件，禁止上传覆盖与贡献</div>
+    <div class="proto-slot-pills">
+      <span class="proto-pill">重点 ①：同级「我的收藏」采用虚挂载（不建副本、不入个人向量库、不进全局搜与分身）</span>
+      <span class="proto-pill">重点 ②：支持收藏个人/组织单文件与集合；组织原件覆盖更新后点开即最新内容</span>
+      <span class="proto-pill">重点 ③：收藏夹及收藏打开的详情页禁止显示「上传新文件覆盖」与「贡献至组织资料」</span>
+    </div>
+    <img class="proto-media-img" alt="原型截图预览">
+    <video class="proto-media-vid" controls preload="metadata"></video>
+  </div>
+</div>
 
 <figure class="diagram">
-  <figcaption><span>图 4-4b 跨空间「向下收藏（实时指向组织原件）」与「向上贡献（克隆独立新副本）」数据机制对比图</span><span>「我的收藏」与个人/组织同级，采用虚挂载（支持单文件及牛皮纸档案袋集合，不建副本），源数据更新同步映射</span></figcaption>
-  <svg viewBox="0 0 940 172" xmlns="http://www.w3.org/2000/svg">
+  <figcaption><span>图 4-4b 同级「我的收藏（虚挂载零副本）」与「向上贡献（独立副本）」机制对比图</span><span>彻底废除旧版“个人收藏追踪副本与原件更新比对通知”；虚挂载不存副本不占向量，源数据更新同步映射</span></figcaption>
+  <svg viewBox="0 0 940 184" xmlns="http://www.w3.org/2000/svg">
     <defs>
       <marker id="m44c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#2563eb"/></marker>
       <marker id="m44cb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#2563eb"/></marker>
     </defs>
 
-    <rect x="10" y="10" width="450" height="152" rx="8" fill="#f8fafc" stroke="#2563eb" stroke-width="1.4"/>
-    <text x="26" y="32" font-size="11.5" font-weight="700" fill="#1d4ed8">★ A. 我的收藏（同级虚挂载）：不创建副本，源更新同步映射</text>
+    <rect x="10" y="10" width="450" height="164" rx="8" fill="#f8fafc" stroke="#2563eb" stroke-width="1.4"/>
+    <text x="26" y="32" font-size="11.5" font-weight="700" fill="#1d4ed8">★ A. 我的收藏（与个人/组织同级）：虚挂载同步映射</text>
     <rect x="26" y="44" width="166" height="48" rx="6" fill="#ffffff" stroke="#94a3b8"/>
-    <text x="109" y="65" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">我的收藏 [虚挂载·单文件/集合]</text>
-    <text x="109" y="81" text-anchor="middle" font-size="9.5" fill="#64748b">牛皮纸档案袋样式展示收藏集合</text>
-    <line x1="192" y1="68" x2="262" y2="68" stroke="#2563eb" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#m44c)"/>
-    <text x="227" y="61" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1d4ed8">实时指向</text>
-    <rect x="266" y="44" width="178" height="48" rx="6" fill="#eff6ff" stroke="#2563eb"/>
-    <text x="355" y="65" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">组织库原文件 (唯一真身)</text>
-    <text x="355" y="81" text-anchor="middle" font-size="9.5" fill="#1e293b">个人/组织源数据更新后自动同步映射</text>
-    <text x="26" y="112" font-size="10" fill="#1e293b">• 收藏夹与个人资料/组织资料同级，仅用于快速查看与跳转</text>
-    <text x="26" y="130" font-size="10" fill="#1e293b">• 虚挂载不建副本不重入个人向量库，禁用「上传覆盖」与「贡献至组织库」</text>
-    <text x="26" y="148" font-size="10" fill="#475569">• 个人取消收藏仅移除列表指向记录，对组织原文件零影响</text>
+    <text x="109" y="65" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">我的收藏（单文件/集合）</text>
+    <text x="109" y="81" text-anchor="middle" font-size="9.5" fill="#64748b">仅存指针 · 禁覆盖与贡献</text>
+    <line x1="266" y1="68" x2="194" y2="68" stroke="#2563eb" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#m44c)"/>
+    <text x="230" y="61" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1d4ed8">虚挂载映射</text>
+    <rect x="268" y="44" width="176" height="48" rx="6" fill="#eff6ff" stroke="#2563eb"/>
+    <text x="356" y="65" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">源对象真身 (个人 / 组织)</text>
+    <text x="356" y="81" text-anchor="middle" font-size="9.5" fill="#1e293b">源件更新实时穿透，零旧版</text>
+    <text x="26" y="113" font-size="10" fill="#1e293b">• 不克隆副本、不写入个人向量库，绝不重复进入分身(MCP)与全局搜索</text>
+    <text x="26" y="131" font-size="10" fill="#b91c1c">• 收藏视图与详情页不提供「上传新文件覆盖」与「贡献至组织资料」</text>
+    <text x="26" y="149" font-size="10" fill="#475569">• 支持个人/组织单文件及牛皮纸集合，原件下架或撤权后自动隐匿</text>
+    <text x="26" y="166" font-size="10" fill="#475569">• 彻底取消旧版「收藏个人副本」与「原件更新差异比对通知」冗余流程</text>
 
-    <rect x="480" y="10" width="450" height="152" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
-    <text x="496" y="32" font-size="11.5" font-weight="700" fill="#0f172a">★ B. 向上贡献（个人 ➔ 本子组织/部门库）：复制独立新副本</text>
+    <rect x="480" y="10" width="450" height="164" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="496" y="32" font-size="11.5" font-weight="700" fill="#0f172a">★ B. 向上贡献（个人 ➔ 所属子组织库）：克隆独立新副本</text>
     <rect x="496" y="44" width="166" height="48" rx="6" fill="#ffffff" stroke="#94a3b8"/>
     <text x="579" y="65" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">个人库原文件 (file_A)</text>
     <text x="579" y="81" text-anchor="middle" font-size="9.5" fill="#64748b">员工后续可随意改或删</text>
     <line x1="662" y1="68" x2="732" y2="68" stroke="#2563eb" stroke-width="1.8" marker-end="url(#m44cb)"/>
     <text x="697" y="61" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1d4ed8">克隆新ID</text>
     <rect x="736" y="44" width="178" height="48" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
-    <text x="825" y="65" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">部门库独立副本 (file_B)</text>
-    <text x="825" y="81" text-anchor="middle" font-size="9.5" fill="#1e293b">独立存储与向量，彻底隔离</text>
-    <text x="496" y="112" font-size="10" fill="#334155">• 审批入库后，员工修改、覆盖或删除个人 file_A，部门库 file_B 不变</text>
-    <text x="496" y="130" font-size="10" fill="#334155">• 若本子组织/部门库已有同名文件，审批通过时弹窗确认直接覆盖旧件</text>
-    <text x="496" y="148" font-size="10" fill="#475569">• 若员工想基于组织模板改出个人稿，带去工作台或下载修改另存即可</text>
+    <text x="825" y="65" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">子组织库独立副本 (file_B)</text>
+    <text x="825" y="81" text-anchor="middle" font-size="9.5" fill="#1e293b">可选归属集合，独立向量</text>
+    <text x="496" y="113" font-size="10" fill="#334155">• 审批入库后，员工修改、覆盖或删除个人 file_A，组织库 file_B 不受影响</text>
+    <text x="496" y="131" font-size="10" fill="#334155">• 若目标组织库已有同名文件，审核通过直接覆盖原件并重建向量</text>
+    <text x="496" y="149" font-size="10" fill="#475569">• 仅「个人自建/工作台·事项·群聊沉淀件」可提交贡献，收藏不可贡献</text>
+    <text x="496" y="166" font-size="10" fill="#475569">• 同一文件处于「审批中」状态时按钮置灰，支持待审清单批量撤回</text>
   </svg>
 </figure>
 
@@ -1414,11 +1429,11 @@
     </div>
   </div>
   <div class="proto-slot-stage">
-    <div class="proto-slot-hint">v7.0 无视频底稿占位：展示首页全局搜索工作台（含范围切换、`个人资料 关键词` 前缀识别、正文片段高亮与右侧定位抽屉）</div>
+    <div class="proto-slot-hint">展示首页顶部搜索简称（如“密评”）自动匹配红头全称文件并直达原文段落</div>
     <div class="proto-slot-pills">
-      <span class="proto-pill">重点 ①：可读库权限前置白名单</span>
-      <span class="proto-pill">重点 ②：业务同义词扩展召回</span>
-      <span class="proto-pill">重点 ③：底层按原文件排重，点击摘要直达原文高亮</span>
+      <span class="proto-pill">重点 ①：可读库权限前置白名单（只查 ready 真身，排除虚挂载收藏）</span>
+      <span class="proto-pill">重点 ②：业务同义词扩展召回 + 个人资料范围词识别</span>
+      <span class="proto-pill">重点 ③：点击命中摘要直达原文高亮</span>
     </div>
     <img class="proto-media-img" alt="原型截图预览">
     <video class="proto-media-vid" controls preload="metadata"></video>
@@ -1428,7 +1443,7 @@
 ### 4.5.1 权限白名单过滤、同义词扩展与排重直达双泳道流
 
 <figure class="diagram">
-  <figcaption><span>图 4-5 首页顶部全局搜索权限白名单过滤、同义词扩展与点击定位双泳道图</span><span>检索池覆盖个人库与全部有权查看的组织库；已收藏的组织文件按原文件唯一命中一次，不重复出现</span></figcaption>
+  <figcaption><span>图 4-5 首页顶部全局搜索权限白名单过滤、同义词扩展与点击定位双泳道图</span><span>仅召回解析完成（ready）且已上架文件；「我的收藏」虚挂载绝不重复写入索引或进入召回池</span></figcaption>
   <svg viewBox="0 0 940 208" xmlns="http://www.w3.org/2000/svg">
     <defs>
       <marker id="m45f" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#475569"/></marker>
@@ -1443,13 +1458,13 @@
 
     <rect x="128" y="25" width="214" height="60" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
     <text x="235" y="50" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">① 首页顶部输入搜索关键词</text>
-    <text x="235" y="68" text-anchor="middle" font-size="10.5" fill="#475569">例：搜行业简称「密评 预算」</text>
+    <text x="235" y="68" text-anchor="middle" font-size="10.5" fill="#475569">例：「密评 预算」或含「个人资料」</text>
 
     <line x1="235" y1="85" x2="235" y2="118" stroke="#475569" stroke-width="1.5" marker-end="url(#m45f)"/>
 
     <rect x="128" y="120" width="214" height="60" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
-    <text x="235" y="145" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">② 锁定可读库范围并排重</text>
-    <text x="235" y="164" text-anchor="middle" font-size="10" fill="#475569">个人库+可见组织库(收藏指向不重召)</text>
+    <text x="235" y="145" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">② 锁定可读 ready 池并排重</text>
+    <text x="235" y="164" text-anchor="middle" font-size="9.5" fill="#475569">个人+授权组织真身(不含虚挂载收藏)</text>
 
     <line x1="342" y1="150" x2="386" y2="150" stroke="#2563eb" stroke-width="1.6" marker-end="url(#m45fb)"/>
 
@@ -1469,43 +1484,43 @@
 
 # 05 后台四大管控模块与跨角色标准泳道
 
-<div class="cue-bar"><strong>🔗 从前台切入后台管控：</strong>前文已推导出个人库、组织公共库与各子组织/部门库，下面先对齐维护这几类库的<strong>后台三级管理员分工（5.0）</strong>，再逐一展开<strong>权限配置（5.1）、贡献审批（5.2）、子组织/部门标签与后台分页 AI 治理（5.3）、解析修复与同义词（5.4）</strong>四条正交标准泳道。</div>
+<div class="cue-bar"><strong>🔗 从前台切入后台管控：</strong>前后台共享账号角色并保留唯一导轨入口（普通用户直访阻断）。先对齐<strong>后台三级管理员分工（5.0）</strong>，再逐一展开<strong>手动建库与角色同步（5.1）、人工双栏审批（5.2）、资料管理双 Tab 与标签自治（5.3）、解析修复与同义词（5.4）</strong>四条标准网格泳道（后台 AI 治理巡检流程单独在第 06 章展开）。</div>
 
 ## 5.0 后台三级管理员职责总览
 
 <figure class="diagram">
-  <figcaption><span>图 5-0 后台三类管理员的管辖范围与菜单隔离对应图</span><span>库的可见范围与删库权统一收口在超级管理员；组织公共库不收员工越级投稿故无审核菜单</span></figcaption>
+  <figcaption><span>图 5-0 后台三类管理员的管辖范围、权限同步与菜单隔离对应图</span><span>关闭自动预建与库容机制；建库权、角色范围与删空库权统一收口在超级管理员；菜单「资料管理」已替换旧称「语料库治理」</span></figcaption>
   <svg viewBox="0 0 940 162" xmlns="http://www.w3.org/2000/svg">
     <rect x="10" y="10" width="920" height="142" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
 
     <rect x="24" y="24" width="286" height="114" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
-    <text x="167" y="46" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">① 子组织/部门管理员（客户各业务部门）</text>
-    <text x="167" y="68" text-anchor="middle" font-size="10.5" fill="#475569">• 后台菜单：资料管理 + 审核管理</text>
-    <text x="167" y="88" text-anchor="middle" font-size="10.5" fill="#475569">• 审核本部门员工投稿；处理本库后台AI分页</text>
-    <text x="167" y="108" text-anchor="middle" font-size="10.5" fill="#475569">• 维护本子组织/部门 10~30 个核心业务标签</text>
-    <text x="167" y="126" text-anchor="middle" font-size="10" fill="#b91c1c">（无新建库按钮，不可自行修改库可见范围）</text>
+    <text x="167" y="46" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">① 子组织管理员（客户各子组织）</text>
+    <text x="167" y="68" text-anchor="middle" font-size="10" fill="#475569">• 菜单：资料管理(限本子组织)+审核+异常纠错</text>
+    <text x="167" y="88" text-anchor="middle" font-size="10" fill="#475569">• 审核本子组织投稿(选集合)；处理本库AI巡检</text>
+    <text x="167" y="108" text-anchor="middle" font-size="10" fill="#475569">• 维护本库「集合」与标签；支持改合删强预警</text>
+    <text x="167" y="126" text-anchor="middle" font-size="9.5" fill="#b91c1c">（无新建知识库按钮，不可自行修改跨库范围）</text>
 
     <rect x="326" y="24" width="286" height="114" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
     <text x="469" y="46" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">② 组织管理员（客户全单位总部）</text>
-    <text x="469" y="68" text-anchor="middle" font-size="10.5" fill="#475569">• 后台菜单：资料管理（公共组织范围）</text>
-    <text x="469" y="88" text-anchor="middle" font-size="10.5" fill="#475569">• 权威直传全员制度、同名覆盖、上下架</text>
-    <text x="469" y="108" text-anchor="middle" font-size="10.5" fill="#475569">• 维护公共库标签与公共库后台AI治理分页</text>
-    <text x="469" y="126" text-anchor="middle" font-size="10" fill="#64748b">（公共库不收员工直接投稿，已删审核菜单）</text>
+    <text x="469" y="68" text-anchor="middle" font-size="10" fill="#475569">• 后台菜单：仅「资料管理」（组织公共库范围）</text>
+    <text x="469" y="88" text-anchor="middle" font-size="10" fill="#475569">• 维护公共库集合/单文件、上架与同名覆盖</text>
+    <text x="469" y="108" text-anchor="middle" font-size="10" fill="#475569">• 维护公共库标签与本库维护(AI巡检)</text>
+    <text x="469" y="126" text-anchor="middle" font-size="9.5" fill="#64748b">（无新建库、无审核菜单、无组织架构配置权）</text>
 
     <rect x="628" y="24" width="288" height="114" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-    <text x="772" y="46" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">★ ③ 超级管理员（我方运营运维）</text>
-    <text x="772" y="68" text-anchor="middle" font-size="10.5" fill="#1e293b">• 知识库管理关闭自动预建，仅超管手动新建库并关联组织</text>
-    <text x="772" y="88" text-anchor="middle" font-size="10.5" fill="#1e293b">• 配置角色「可见哪些库 × 可见哪些菜单」</text>
-    <text x="772" y="108" text-anchor="middle" font-size="10.5" fill="#1e293b">• 查看全量库与审核；修解析异常；配同义词</text>
-    <text x="772" y="126" text-anchor="middle" font-size="10" fill="#1d4ed8">（唯一拥有手动建库、编辑与删除空库权限）</text>
+    <text x="772" y="46" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">★ ③ 超级管理员（全局运维配权）</text>
+    <text x="772" y="68" text-anchor="middle" font-size="10" fill="#1e293b">• 唯一可在「知识库管理」＋新建知识库并关联组织</text>
+    <text x="772" y="88" text-anchor="middle" font-size="10" fill="#1e293b">• 配置角色「可见库范围 × 前后台联动菜单」</text>
+    <text x="772" y="108" text-anchor="middle" font-size="10" fill="#1e293b">• 前后台共享 currentUserId 与角色标签实时同步</text>
+    <text x="772" y="126" text-anchor="middle" font-size="9.5" fill="#1d4ed8">（已关闭自动预建库与库容水位/分片扩库机制）</text>
   </svg>
 </figure>
 
-## 5.1 模块六：知识库管理（手动建库关联组织）、角色权限与前后台双向同步
+## 5.1 模块六：知识库管理（超管手动建库关联组织）、角色配置与前后台同步
 
 <div class="proto-slot" data-slot="6">
   <div class="proto-slot-bar">
-    <strong>🎬 原型演示空间 #6｜知识库手动新建关联组织、前后台账号角色双向同步与无权限控制</strong>
+    <strong>🎬 原型演示空间 #6｜知识库手动新建关联组织（已关自动预建与库容）、角色双维授权与前后台账号角色双向同步</strong>
     <div class="proto-slot-actions">
       <a class="proto-link-btn" href="materials-admin-prototype.html" target="_blank">↗ 打开后台交互原型</a>
       <button type="button" class="proto-clear-btn" onclick="clearProtoMedia(this)">✕ 移除媒体</button>
@@ -1513,21 +1528,21 @@
     </div>
   </div>
   <div class="proto-slot-stage">
-    <div class="proto-slot-hint">v7.0 无视频底稿占位：展示关闭自动预建与库容机制后的手动建库、角色同步及普通用户访问拦截</div>
+    <div class="proto-slot-hint">展示关闭自动预建与库容 5000 机制后，由超管点击「＋ 新建知识库」关联顶层/子组织，及前后台共享 currentUserId 与门禁阻断</div>
     <div class="proto-slot-pills">
-      <span class="proto-pill">重点 ①：关闭组织架构自动预建库与库容/分片扩库机制</span>
-      <span class="proto-pill">重点 ②：仅超管可点「＋ 新建知识库」关联顶层组织或子组织（列关联组织与资料数量）</span>
-      <span class="proto-pill">重点 ③：前后台共享 currentUserId 双向同步，明标角色标签，普通用户访问后台提示无权限</span>
+      <span class="proto-pill">重点 ①：关闭自动预建与库容扩库，仅超管可「＋ 新建知识库」并手动选择关联组织/子组织</span>
+      <span class="proto-pill">重点 ②：列表展示「关联组织 / 子组织」与「资料数量」，支持编辑与删除空库</span>
+      <span class="proto-pill">重点 ③：前后台共享 currentUserId 双向同步、明标角色标签；普通用户访问后台阻断并隐藏导轨入口</span>
     </div>
     <img class="proto-media-img" alt="原型截图预览">
     <video class="proto-media-vid" controls preload="metadata"></video>
   </div>
 </div>
 
-### 5.1.1 超管建库配权与两级客户管理员权限分发标准泳道
+### 5.1.1 超管手动建库关联、角色双维配权与前后台同步门禁泳道
 
 <figure class="diagram">
-  <figcaption><span>图 5-1 超管导入架构自动建库、配置角色双维权限与两级管理员生效边界三泳道图</span><span>前后台共享 currentUserId 双向同步并明确标注角色标签；普通用户访问后台显示无权限提示</span></figcaption>
+  <figcaption><span>图 5-1 超管手动建库关联组织、配置角色双维权限与两级管理员生效边界三泳道图</span><span>关闭自动预建与库容水位（代码保留预建开关）；角色同时联动前台导轨「后台」入口与可见组织范围</span></figcaption>
   <svg viewBox="0 0 940 296" xmlns="http://www.w3.org/2000/svg">
     <defs>
       <marker id="m51" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#475569"/></marker>
@@ -1540,42 +1555,42 @@
     <line x1="116" y1="10" x2="116" y2="286" stroke="#cbd5e1" stroke-width="1.5"/>
     <text x="63" y="61" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">超级管理员</text>
     <text x="63" y="153" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">组织管理员</text>
-    <text x="63" y="236" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">子组织/部门</text>
+    <text x="63" y="236" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">子组织</text>
     <text x="63" y="253" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">管理员</text>
 
     <rect x="132" y="26" width="224" height="62" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
-    <text x="244" y="50" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">① 关闭自动预建/库容与分片扩库</text>
-    <text x="244" y="69" text-anchor="middle" font-size="10" fill="#475569">超管手动「＋新建知识库」关联组织/子组织</text>
+    <text x="244" y="50" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">① 组织架构与手动＋新建知识库</text>
+    <text x="244" y="69" text-anchor="middle" font-size="9.5" fill="#475569">选关联顶层/子组织(自动写kbType)；支持删空库</text>
 
     <line x1="356" y1="57" x2="394" y2="57" stroke="#475569" stroke-width="1.5" marker-end="url(#m51)"/>
 
     <rect x="396" y="26" width="212" height="62" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
-    <text x="502" y="50" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">② 维护用户管理与前后台菜单</text>
-    <text x="502" y="69" text-anchor="middle" font-size="10" fill="#475569">匹配当前前后台完整目录结构</text>
+    <text x="502" y="50" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">② 前后台共享 currentUserId 同步</text>
+    <text x="502" y="69" text-anchor="middle" font-size="9.5" fill="#475569">互切即时生效角色标签 · 普通用户进后台阻断</text>
 
     <line x1="608" y1="57" x2="646" y2="57" stroke="#2563eb" stroke-width="1.6" marker-end="url(#m51b)"/>
 
     <rect x="648" y="26" width="264" height="62" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-    <text x="780" y="50" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">★ ③ 角色管理配置双维度多选权限</text>
-    <text x="780" y="69" text-anchor="middle" font-size="10" fill="#1e293b">可见数据范围 × 联动前后台可管菜单</text>
+    <text x="780" y="50" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">★ ③ 角色配置可见范围 × 联动菜单</text>
+    <text x="780" y="69" text-anchor="middle" font-size="9.5" fill="#1e293b">含任一 m-admin-* 方在全局导轨显唯一「后台」入口</text>
 
     <path d="M 730 88 L 730 149 L 664 149" fill="none" stroke="#2563eb" stroke-width="1.5" marker-end="url(#m51b)"/>
     <rect x="380" y="119" width="282" height="60" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
-    <text x="521" y="143" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">④-A 登录后仅见「组织公共库管理」</text>
-    <text x="521" y="162" text-anchor="middle" font-size="10" fill="#475569">直传全员制度/同名覆盖；无审核菜单</text>
+    <text x="521" y="143" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">④-A 登录后仅见公共库「资料管理」</text>
+    <text x="521" y="162" text-anchor="middle" font-size="9.5" fill="#475569">集合与单文件双 Tab 管理；无建库无审核菜单</text>
 
     <path d="M 830 88 L 830 240 L 664 240" fill="none" stroke="#2563eb" stroke-width="1.5" marker-end="url(#m51b)"/>
     <rect x="380" y="210" width="282" height="60" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
-    <text x="521" y="234" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">④-B 登录后见「本部门库 + 审核管理」</text>
-    <text x="521" y="253" text-anchor="middle" font-size="10" fill="#475569">管本库文件与审批；无新建库与配范围权</text>
+    <text x="521" y="234" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">④-B 登录后见「资料管理+审核+异常」</text>
+    <text x="521" y="253" text-anchor="middle" font-size="9.5" fill="#475569">限定本子组织库与审批；无新建库与配范围权</text>
   </svg>
 </figure>
 
-## 5.2 模块七：审核管理（全人工审校与归入指定组织库/集合）
+## 5.2 模块七：个人贡献至所属子组织库的全人工双栏审批流
 
 <div class="proto-slot" data-slot="7">
   <div class="proto-slot-bar">
-    <strong>🎬 原型演示空间 #7｜审核管理（移除自动敏感词拦截，全权人工审校与归入组织库/集合）</strong>
+    <strong>🎬 原型演示空间 #7｜后台审核管理全人工双栏审阅（无敏感词自动拦截）、选发布归属集合与同名覆盖/入库</strong>
     <div class="proto-slot-actions">
       <a class="proto-link-btn" href="materials-admin-prototype.html" target="_blank">↗ 打开后台交互原型</a>
       <button type="button" class="proto-clear-btn" onclick="clearProtoMedia(this)">✕ 移除媒体</button>
@@ -1583,21 +1598,21 @@
     </div>
   </div>
   <div class="proto-slot-stage">
-    <div class="proto-slot-hint">v7.0 无视频底稿占位：展示移除自动敏感词/脱敏拦截后的人工审批预览、驳回批注与归入集合发布</div>
+    <div class="proto-slot-hint">已移除系统自动敏感词/脱敏校验拦截环节，全权交由管理员双栏对照 A4 原文人工复核、选定发布归属集合及退回/上架</div>
     <div class="proto-slot-pills">
-      <span class="proto-pill">重点 ①：移除系统自动敏感词/脱敏校验拦截环节，交由人工审校</span>
-      <span class="proto-pill">重点 ②：左原文预览 + 右申请人说明与人工批注（驳回必填）</span>
-      <span class="proto-pill">重点 ③：审核通过支持直接归入指定组织知识库与集合（同名提示覆盖）</span>
+      <span class="proto-pill">重点 ①：左 A4 仿真原文 + 右上传说明与批注框全人工把关（无系统自动敏感词拦截）</span>
+      <span class="proto-pill">重点 ②：右侧支持「发布归属集合」选择器（可归入已有集合或留空作未归类单文件）</span>
+      <span class="proto-pill">重点 ③：同库同名直接覆盖（虚挂载收藏实时更新），不同名新上架推 6.2 巡检</span>
     </div>
     <img class="proto-media-img" alt="原型截图预览">
     <video class="proto-media-vid" controls preload="metadata"></video>
   </div>
 </div>
 
-### 5.2.1 克隆独立副本、全人工审校与归入指定组织库/集合三泳道流
+### 5.2.1 克隆独立副本、全人工双栏审校与归属集合上架三泳道流
 
 <figure class="diagram">
-  <figcaption><span>图 5-2 个人文件贡献至本子组织/部门库：克隆副本、敏感词校验与同名覆盖入库三泳道图</span><span>已移除系统自动敏感词/脱敏校验拦截环节，全权交由人工审核并支持归入指定组织知识库与集合</span></figcaption>
+  <figcaption><span>图 5-2 个人文件贡献至所属子组织库：克隆副本、人工双栏审校（无自动敏词拦截）与同名覆盖入库三泳道图</span><span>通过后按审核员选定集合落库（同库同名直接覆盖，「我的收藏」虚挂载实时同步最新版）；异名进 6.2 后台巡检</span></figcaption>
   <svg viewBox="0 0 940 308" xmlns="http://www.w3.org/2000/svg">
     <defs>
       <marker id="m52" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#475569"/></marker>
@@ -1611,52 +1626,52 @@
     <line x1="116" y1="10" x2="116" y2="298" stroke="#cbd5e1" stroke-width="1.5"/>
     <text x="63" y="61" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">普通员工</text>
     <text x="63" y="156" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">系统服务</text>
-    <text x="63" y="245" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">子组织/部门</text>
+    <text x="63" y="245" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">子组织</text>
     <text x="63" y="262" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">管理员</text>
 
     <rect x="132" y="26" width="206" height="60" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
     <text x="235" y="50" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">① 选文件填理由点「贡献」</text>
-    <text x="235" y="68" text-anchor="middle" font-size="10" fill="#475569">默认直投本人所属子组织/部门库</text>
+    <text x="235" y="68" text-anchor="middle" font-size="10" fill="#475569">默认直投所属子组织库 · 待审可批量撤回</text>
 
     <line x1="235" y1="86" x2="235" y2="120" stroke="#475569" stroke-width="1.5" marker-end="url(#m52)"/>
 
     <rect x="132" y="122" width="206" height="58" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
     <text x="235" y="145" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">② 克隆新 ID 独立副本</text>
-    <text x="235" y="163" text-anchor="middle" font-size="10" fill="#475569">复用原名，审批状态=审批中</text>
+    <text x="235" y="163" text-anchor="middle" font-size="10" fill="#475569">保留快照明细，审批状态=审批中</text>
 
     <line x1="235" y1="180" x2="235" y2="216" stroke="#475569" stroke-width="1.5" marker-end="url(#m52)"/>
 
     <rect x="132" y="218" width="206" height="60" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
-    <text x="235" y="242" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">③ 审核管理点击「处理」</text>
-    <text x="235" y="260" text-anchor="middle" font-size="10" fill="#475569">预览副本内容(无审核类型下拉)</text>
+    <text x="235" y="242" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">③ 审核管理打开双栏处理台</text>
+    <text x="235" y="260" text-anchor="middle" font-size="9.5" fill="#475569">左 A4 仿真原文 ｜ 右说明+集合选择器</text>
 
     <path d="M 338 248 L 368 248 L 368 151 L 386 151" fill="none" stroke="#2563eb" stroke-width="1.6" marker-end="url(#m52b)"/>
     <rect x="388" y="122" width="246" height="58" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-    <text x="511" y="145" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">★ ④ 人工预览全文与个人上传说明</text>
-    <text x="511" y="163" text-anchor="middle" font-size="10" fill="#1e293b">移除系统自动敏感词/脱敏拦截，人工把关</text>
+    <text x="511" y="145" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">★ ④ 全人工复核（已去敏词拦截）</text>
+    <text x="511" y="163" text-anchor="middle" font-size="9.5" fill="#1e293b">校验目标库是否已有同名文件 + 选发布集合</text>
 
     <line x1="511" y1="122" x2="511" y2="88" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#m52r)"/>
     <rect x="388" y="26" width="246" height="60" rx="7" fill="#fff1f2" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4 3"/>
-    <text x="511" y="50" text-anchor="middle" font-size="11" font-weight="700" fill="#b91c1c">⑤-A 驳回：必填退回批注</text>
-    <text x="511" y="68" text-anchor="middle" font-size="10" fill="#dc2626">员工端变「被退回」（仅未通过展示批注）</text>
+    <text x="511" y="50" text-anchor="middle" font-size="11" font-weight="700" fill="#b91c1c">⑤-A 退回：必填退回批注</text>
+    <text x="511" y="68" text-anchor="middle" font-size="10" fill="#dc2626">员工审批页见「被退回」批注，原件不动</text>
 
     <path d="M 634 151 L 664 151 L 664 248 L 682 248" fill="none" stroke="#2563eb" stroke-width="1.6" marker-end="url(#m52b)"/>
     <rect x="684" y="218" width="232" height="60" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-    <text x="800" y="242" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">★ ⑤-B 同意通过：归入指定库与集合</text>
-    <text x="800" y="260" text-anchor="middle" font-size="10" fill="#1e293b">支持同名覆盖或归入指定组织库与集合上架</text>
+    <text x="800" y="242" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">★ ⑤-B 通过：归入指定集合上架</text>
+    <text x="800" y="260" text-anchor="middle" font-size="9.5" fill="#1e293b">或留空作未归类单文件(支持列表批量通过)</text>
 
     <line x1="800" y1="218" x2="800" y2="182" stroke="#475569" stroke-width="1.5" marker-end="url(#m52)"/>
     <rect x="684" y="122" width="232" height="58" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
-    <text x="800" y="145" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">⑥ 不同名文件入后台 AI 治理</text>
-    <text x="800" y="163" text-anchor="middle" font-size="10" fill="#475569">仅推后台 5.3 分页处理，不推前台</text>
+    <text x="800" y="145" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">⑥ 不同名新上架推 6.2 巡检</text>
+    <text x="800" y="163" text-anchor="middle" font-size="9.5" fill="#475569">同库同名直接覆盖(收藏虚挂载同步最新版)</text>
   </svg>
 </figure>
 
-## 5.3 模块八：资料管理（集合/单文件双 Tab、解析三态与标签自治）
+## 5.3 模块八：后台「资料管理」双 Tab、解析三态与标签自治
 
 <div class="proto-slot" data-slot="8">
   <div class="proto-slot-bar">
-    <strong>🎬 原型演示空间 #8｜资料管理双 Tab（集合/单文件）、场景化上传、解析三态 AI 标签与本库维护</strong>
+    <strong>🎬 原型演示空间 #8｜「资料管理」双 Tab（集合/单文件）、解析汇总与三态、场景上传、多选标签筛选与强预警</strong>
     <div class="proto-slot-actions">
       <a class="proto-link-btn" href="materials-admin-prototype.html" target="_blank">↗ 打开后台交互原型</a>
       <button type="button" class="proto-clear-btn" onclick="clearProtoMedia(this)">✕ 移除媒体</button>
@@ -1664,65 +1679,59 @@
     </div>
   </div>
   <div class="proto-slot-stage">
-    <div class="proto-slot-hint">v7.0 无视频底稿占位：展示更名后的「资料管理」双 Tab、场景化上传与标签多选浮层修复</div>
+    <div class="proto-slot-hint">原「语料库治理」更名为「资料管理」；设「📁 集合（已归类）」与「📄 单文件（未归类）」双 Tab，修复多选标签浮层溢出裁剪</div>
     <div class="proto-slot-pills">
-      <span class="proto-pill">重点 ①：菜单更名为「资料管理」；设「📁 集合（已归类）」/「📄 单文件（未归类）」双 Tab</span>
-      <span class="proto-pill">重点 ②：集合顶层新增「解析状态」汇总列；仅「解析完成」时编辑弹窗显示「✦ AI 生成标签」</span>
-      <span class="proto-pill">重点 ③：集合内上传锁定库/集合且文件夹平铺；修复标签多选浮层截断；保留「本库维护（AI巡检）」</span>
+      <span class="proto-pill">重点 ①：集合顶层仅「＋新建集合」+「解析状态」汇总列；集合内上传锁定库与集合并继承权限平铺文件夹</span>
+      <span class="proto-pill">重点 ②：文件筛选/列表支持三态（解析完成/解析中/解析失败）；编辑弹窗显只读解析状态且仅 ready 开放✦AI生成标签</span>
+      <span class="proto-pill">重点 ③：支持批量上下架/改权/移集合/打替标/删；改合删标签强预警列出关联 X 份文件名（AI 巡检独立见 6.2）</span>
     </div>
     <img class="proto-media-img" alt="原型截图预览">
     <video class="proto-media-vid" controls preload="metadata"></video>
   </div>
 </div>
 
-### 5.3.1 资料管理双 Tab（集合/单文件）、场景化上传与解析三态 AI 标签流
+### 5.3.1 「资料管理」双 Tab 批量治理、解析解耦与改合删标签强预警流
 
 <figure class="diagram">
-  <figcaption><span>图 5-3 子组织/部门语料库内嵌标签自治（上轨）与后台专属分页 AI 治理点击处理（下轨）双泳道图</span><span>更名为「资料管理」，设「📁 集合（已归类）」/「📄 单文件（未归类）」双 Tab；修复标签多选浮层截断</span></figcaption>
-  <svg viewBox="0 0 940 284" xmlns="http://www.w3.org/2000/svg">
+  <figcaption><span>图 5-3 后台「资料管理」集合/单文件双 Tab、解析三态解锁 AI 打标与标签强预警双泳道图</span><span>已将菜单分组更新为「资料与审核管理」并迁移旧缓存；修复 .panel 溢出导致的多选标签浮层截断</span></figcaption>
+  <svg viewBox="0 0 940 228" xmlns="http://www.w3.org/2000/svg">
     <defs>
       <marker id="m53" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#475569"/></marker>
       <marker id="m53b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#2563eb"/></marker>
       <marker id="m53r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#dc2626"/></marker>
     </defs>
 
-    <rect x="10" y="10" width="920" height="130" fill="#f8fafc" stroke="#cbd5e1"/>
-    <rect x="10" y="140" width="920" height="134" fill="#ffffff" stroke="#cbd5e1"/>
-    <line x1="116" y1="10" x2="116" y2="274" stroke="#cbd5e1" stroke-width="1.5"/>
-    <text x="63" y="79" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">各库管理员</text>
-    <text x="63" y="211" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">系统与后台AI</text>
+    <rect x="10" y="10" width="920" height="104" fill="#f8fafc" stroke="#cbd5e1"/>
+    <rect x="10" y="114" width="920" height="104" fill="#ffffff" stroke="#cbd5e1"/>
+    <line x1="116" y1="10" x2="116" y2="218" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="63" y="66" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">各库管理员</text>
+    <text x="63" y="170" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">系统校验执行</text>
 
-    <rect x="132" y="26" width="230" height="60" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
-    <text x="247" y="50" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">① 双 Tab 分治与集合内锁定上传</text>
-    <text x="247" y="68" text-anchor="middle" font-size="10" fill="#475569">集合顶层列解析汇总；入库先「解析中」</text>
+    <rect x="132" y="28" width="224" height="64" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="244" y="52" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">① 集合/单文件双 Tab + 标签多选</text>
+    <text x="244" y="71" text-anchor="middle" font-size="9.5" fill="#475569">集合含解析汇总 · 批量改权/上下架/移集合</text>
 
-    <line x1="362" y1="56" x2="398" y2="56" stroke="#475569" stroke-width="1.5" marker-end="url(#m53)"/>
+    <line x1="356" y1="60" x2="394" y2="60" stroke="#475569" stroke-width="1.5" marker-end="url(#m53)"/>
 
-    <rect x="400" y="26" width="214" height="60" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
-    <text x="507" y="50" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">② 点击标签「改名 / 合并 / 删除」</text>
-    <text x="507" y="68" text-anchor="middle" font-size="10" fill="#475569">不单建重型菜单，语料页内直达</text>
+    <rect x="396" y="28" width="224" height="64" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="508" y="52" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">② 仅ready✦AI打标 / 改合删标签</text>
+    <text x="508" y="71" text-anchor="middle" font-size="9.5" fill="#475569">上传初始parsing不预填；失败直跳5.4修复</text>
 
-    <line x1="507" y1="86" x2="507" y2="154" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#m53r)"/>
+    <line x1="508" y1="92" x2="508" y2="132" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#m53r)"/>
 
-    <rect x="386" y="156" width="242" height="64" rx="7" fill="#fff1f2" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4 3"/>
-    <text x="507" y="180" text-anchor="middle" font-size="11" font-weight="700" fill="#b91c1c">强制弹窗警示「共关联 X 份文件」</text>
-    <text x="507" y="199" text-anchor="middle" font-size="10" fill="#dc2626">直接列出这 X 份文件名供管理员核对</text>
+    <rect x="386" y="134" width="244" height="64" rx="7" fill="#fff1f2" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <text x="508" y="159" text-anchor="middle" font-size="11" font-weight="700" fill="#b91c1c">改合删强预警「共关联 X 份文件」</text>
+    <text x="508" y="178" text-anchor="middle" font-size="10" fill="#dc2626">逐一列出这 X 份文件名清单供核对</text>
 
-    <path d="M 628 188 L 664 188 L 664 56 L 686 56" fill="none" stroke="#2563eb" stroke-width="1.6" marker-end="url(#m53b)"/>
+    <path d="M 630 166 L 664 166 L 664 60 L 684 60" fill="none" stroke="#2563eb" stroke-width="1.6" marker-end="url(#m53b)"/>
 
-    <rect x="688" y="26" width="226" height="60" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-    <text x="801" y="50" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">★ ③ 仅「解析完成」可点 AI 生成标签</text>
-    <text x="801" y="68" text-anchor="middle" font-size="10" fill="#1e293b">编辑弹窗展示只读解析状态，未完结不开放</text>
+    <rect x="686" y="28" width="228" height="64" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+    <text x="800" y="52" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">★ ③ 确认后事务全量同步刷新</text>
+    <text x="800" y="71" text-anchor="middle" font-size="9.5" fill="#1e293b">更新文件与集合权限 · 写入别名映射防再造</text>
 
-    <rect x="132" y="156" width="230" height="64" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
-    <text x="247" y="180" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">后台 AI 定期巡检组织/子组织库</text>
-    <text x="247" y="199" text-anchor="middle" font-size="10" fill="#475569">发现不同名近似件、改标与近义合标建议</text>
-
-    <path d="M 247 220 L 247 250 L 801 250 L 801 222" fill="none" stroke="#2563eb" stroke-width="1.6" marker-end="url(#m53b)"/>
-
-    <rect x="688" y="156" width="226" height="64" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-    <text x="801" y="180" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">★ 后台 AI 治理分页列表点「处理」</text>
-    <text x="801" y="199" text-anchor="middle" font-size="10" fill="#1e293b">同前台分页交互，仅管理员可见可办</text>
+    <rect x="686" y="134" width="228" height="64" rx="7" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="800" y="159" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">支持「↶ 撤销上一步标签变更」</text>
+    <text x="800" y="178" text-anchor="middle" font-size="10" fill="#64748b">兜底防误操作；AI 巡检逻辑见 6.2</text>
   </svg>
 </figure>
 
@@ -1730,7 +1739,7 @@
 
 <div class="proto-slot" data-slot="9">
   <div class="proto-slot-bar">
-    <strong>🎬 原型演示空间 #9｜后台文档解析异常重解析修复页 &amp; 业务同义词词典配置页</strong>
+    <strong>🎬 原型演示空间 #9｜后台文档解析异常三步纠错修复页 &amp; 业务同义词词典配置页</strong>
     <div class="proto-slot-actions">
       <a class="proto-link-btn" href="materials-admin-prototype.html" target="_blank">↗ 打开后台交互原型</a>
       <button type="button" class="proto-clear-btn" onclick="clearProtoMedia(this)">✕ 移除媒体</button>
@@ -1738,11 +1747,11 @@
     </div>
   </div>
   <div class="proto-slot-stage">
-    <div class="proto-slot-hint">v7.0 无视频底稿占位：展示超管重解析修复后状态由「解析中/失败」转为「解析完成」并解锁 AI 标签，以及同义词实时注入搜索</div>
+    <div class="proto-slot-hint">展示超管集中修复解析失败/员工报错文档，以及配置行业简称与标准全称映射词典</div>
     <div class="proto-slot-pills">
-      <span class="proto-pill">重点 ①：汇总系统解析失败 + 前台员工报错工单</span>
-      <span class="proto-pill">重点 ②：切换工具重新解析刷新向量回显</span>
-      <span class="proto-pill">重点 ③：同义词词条（密评⇄商用密码...）实时注入搜索</span>
+      <span class="proto-pill">重点 ①：汇总解析失败(含资料管理点「处理」直跳) + 前台员工报错工单</span>
+      <span class="proto-pill">重点 ②：三步分块纠错工作台（选引擎 ➔ 选切分预览 ➔ 卡片精修写回重建）</span>
+      <span class="proto-pill">重点 ③：同义词词条（密评⇄商用密码...）实时注入全局搜索</span>
     </div>
     <img class="proto-media-img" alt="原型截图预览">
     <video class="proto-media-vid" controls preload="metadata"></video>
@@ -1808,25 +1817,245 @@
 
 ---
 
-# 06 独立部署接口安全规则与现场讨论拍板议题
+# 06 前后台 AI 治理全分支流转机制（独立专项拆解）
+
+<div class="cue-bar"><strong>🔗 为什么要独立拆章讲清 AI 治理：</strong>AI 治理在前台已收口至顶栏右上角通知铃铛 🔔，包含<strong>「未归类建议归类 / 个人相似件比对留删 / 文件口径冲突（新增）」3 条独立分支</strong>（已移除「标签建议巡检」与「收藏原件更新」）；在后台包含<strong>「标签规范补标 / 防误开下载保护 / 近似查重 + ≥5 高频保护合并」3 条独立分支</strong>，且前后台提示<strong>严格物理隔离、绝不混推</strong>。</div>
+
+## 6.1 模块十（前台个人）：顶栏通知铃铛 🔔 个人库 AI 治理三大分支流转
+
+<div class="proto-slot" data-slot="10a">
+  <div class="proto-slot-bar">
+    <strong>🎬 原型演示空间 #10a（独立专项 · 前台）｜顶栏通知铃铛「✦ AI 治理结果待确认」4 页签分页与右栏差异比对</strong>
+    <div class="proto-slot-actions">
+      <a class="proto-link-btn" href="materials-prototype-lite.html" target="_blank">↗ 打开前台交互原型</a>
+      <button type="button" class="proto-clear-btn" onclick="clearProtoMedia(this)">✕ 移除媒体</button>
+      <label class="proto-upload-lbl">📂 载入截图 / MP4 视频<input type="file" accept="image/*,video/*" onchange="loadProtoMedia(this)"></label>
+    </div>
+  </div>
+  <div class="proto-slot-stage">
+    <div class="proto-slot-hint">入口移至顶栏右上角通知铃铛（带红点），弹窗 4 个页签（全部 / 未归类归类 / 相似比对 / 口径冲突），已彻底移除标签巡检与收藏更新</div>
+    <div class="proto-slot-pills">
+      <span class="proto-pill">分支 1 (classify)：未归类件建议归类（人工采纳才写入集合）</span>
+      <span class="proto-pill">分支 2 (sim_dup)：不同名相似文件比对 ➔ 自己选删/留</span>
+      <span class="proto-pill">分支 3 (conflict)：文件口径冲突检测（标红矛盾口径，右栏核对删留）</span>
+      <span class="proto-pill">已裁剪：移除「标签建议与定期巡检」及「收藏原件更新」两分支</span>
+    </div>
+    <img class="proto-media-img" alt="原型截图预览">
+    <video class="proto-media-vid" controls preload="metadata"></video>
+  </div>
+</div>
+
+### 6.1.1 前台通知铃铛 🔔 个人库 AI 治理三大分支触发、页面动作与落库图
+
+<figure class="diagram">
+  <figcaption><span>图 6-1 前台「通知铃铛 🔔 个人库 AI 治理」三大分支全链路流转图（每页 3 条分页确认）</span><span>全部仅扫描个人库(Personal_KB)已就绪文件；彻底剔除「标签巡检」与「收藏原件更新」两分支，绝不静默删改文件</span></figcaption>
+  <svg viewBox="0 0 940 318" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="m61" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#475569"/></marker>
+      <marker id="m61b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#2563eb"/></marker>
+      <marker id="m61r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#dc2626"/></marker>
+    </defs>
+
+    <!-- Background Frame & Column Headers -->
+    <rect x="10" y="10" width="920" height="298" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+    <rect x="10" y="10" width="920" height="34" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/>
+    <text x="128" y="32" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">触发条件（个人库异步检测）</text>
+    <text x="386" y="32" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">顶栏通知铃铛 🔔 弹窗分页</text>
+    <text x="646" y="32" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">员工操作决策（零静默强改）</text>
+    <text x="844" y="32" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">最终数据落库结果</text>
+
+    <!-- Branch 1: y=54..114 -->
+    <rect x="20" y="54" width="216" height="60" rx="6" fill="#f8fafc" stroke="#94a3b8"/>
+    <text x="128" y="77" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">分支1：未归类件建议归类</text>
+    <text x="128" y="96" text-anchor="middle" font-size="9.5" fill="#475569">未归类区 upload 或外部沉淀未选集合</text>
+    <line x1="236" y1="84" x2="262" y2="84" stroke="#475569" stroke-width="1.5" marker-end="url(#m61)"/>
+
+    <rect x="264" y="54" width="244" height="60" rx="6" fill="#eff6ff" stroke="#2563eb"/>
+    <text x="386" y="77" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">「未归类建议归类」页签</text>
+    <text x="386" y="96" text-anchor="middle" font-size="9.5" fill="#1e293b">匹配已有个人「集合」+ 建议理由摘要</text>
+    <line x1="508" y1="84" x2="534" y2="84" stroke="#2563eb" stroke-width="1.5" marker-end="url(#m61b)"/>
+
+    <rect x="536" y="54" width="220" height="60" rx="6" fill="#ffffff" stroke="#94a3b8"/>
+    <text x="646" y="77" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">采纳 / 弹窗改选集合 / 忽略</text>
+    <text x="646" y="96" text-anchor="middle" font-size="9.5" fill="#475569">支持顶部「一键批量采纳归类建议」</text>
+    <line x1="756" y1="84" x2="778" y2="84" stroke="#475569" stroke-width="1.5" marker-end="url(#m61)"/>
+
+    <rect x="780" y="54" width="138" height="60" rx="6" fill="#f8fafc" stroke="#94a3b8"/>
+    <text x="849" y="77" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">写入 collectionId</text>
+    <text x="849" y="96" text-anchor="middle" font-size="9.5" fill="#475569">点忽略绝不自动移动</text>
+
+    <!-- Branch 2: y=126..186 -->
+    <rect x="20" y="126" width="216" height="60" rx="6" fill="#f8fafc" stroke="#94a3b8"/>
+    <text x="128" y="149" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">分支2：个人不同名相似件查重</text>
+    <text x="128" y="168" text-anchor="middle" font-size="9.5" fill="#475569">同个人库不同名但语义/内容高相似</text>
+    <line x1="236" y1="156" x2="262" y2="156" stroke="#475569" stroke-width="1.5" marker-end="url(#m61)"/>
+
+    <rect x="264" y="126" width="244" height="60" rx="6" fill="#eff6ff" stroke="#2563eb"/>
+    <text x="386" y="149" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">★「相似文件比对」页签 ➔ 右栏对比</text>
+    <text x="386" y="168" text-anchor="middle" font-size="9.5" fill="#1e293b">展示相似度% 与文件 A vs B 正文对照</text>
+    <line x1="508" y1="156" x2="534" y2="156" stroke="#2563eb" stroke-width="1.5" marker-end="url(#m61b)"/>
+
+    <rect x="536" y="126" width="220" height="60" rx="6" fill="#ffffff" stroke="#94a3b8"/>
+    <text x="646" y="149" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">删 A 留 B / 删 B 留 A / 均保留</text>
+    <text x="646" y="168" text-anchor="middle" font-size="9.5" fill="#475569">员工对照后自主决定删或留</text>
+    <line x1="756" y1="156" x2="778" y2="156" stroke="#475569" stroke-width="1.5" marker-end="url(#m61)"/>
+
+    <rect x="780" y="126" width="138" height="60" rx="6" fill="#f8fafc" stroke="#94a3b8"/>
+    <text x="849" y="149" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">被删件进回收站</text>
+    <text x="849" y="168" text-anchor="middle" font-size="9.5" fill="#475569">同步清向量减少干扰</text>
+
+    <!-- Branch 3: y=198..260 (File Caliber Conflict) -->
+    <rect x="20" y="198" width="216" height="62" rx="6" fill="#fff1f2" stroke="#dc2626" stroke-dasharray="4 3"/>
+    <text x="128" y="220" text-anchor="middle" font-size="11" font-weight="700" fill="#b91c1c">分支3：个人文件口径冲突(新增)</text>
+    <text x="128" y="239" text-anchor="middle" font-size="9.5" fill="#dc2626">两文件预算/年限/比例口径自相矛盾</text>
+    <line x1="236" y1="229" x2="262" y2="229" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#m61r)"/>
+
+    <rect x="264" y="198" width="244" height="62" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+    <text x="386" y="220" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">★「文件口径冲突」➔ 红框冲突对照</text>
+    <text x="386" y="239" text-anchor="middle" font-size="9.5" fill="#1e293b">高亮具体矛盾条款(如5年1070万vs3年680万)</text>
+    <line x1="508" y1="229" x2="534" y2="229" stroke="#2563eb" stroke-width="1.5" marker-end="url(#m61b)"/>
+
+    <rect x="536" y="198" width="220" height="62" rx="6" fill="#fff1f2" stroke="#dc2626" stroke-dasharray="4 3"/>
+    <text x="646" y="220" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b91c1c">查看冲突比对：删旧 / 留优 / 忽略</text>
+    <text x="646" y="239" text-anchor="middle" font-size="9.5" fill="#dc2626">清掉过期或错误口径材料</text>
+    <line x1="756" y1="229" x2="778" y2="229" stroke="#2563eb" stroke-width="1.5" marker-end="url(#m61b)"/>
+
+    <rect x="780" y="198" width="138" height="62" rx="6" fill="#eff6ff" stroke="#2563eb"/>
+    <text x="849" y="220" text-anchor="middle" font-size="10" font-weight="700" fill="#1d4ed8">防误带进工作台</text>
+    <text x="849" y="239" text-anchor="middle" font-size="9.5" fill="#1e293b">保障分身与写作唯一口径</text>
+
+    <!-- Removed Branches Notice Strip -->
+    <rect x="20" y="270" width="898" height="28" rx="5" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="32" y="288" font-size="9.5" fill="#475569">已裁剪旧版 2 分支：① 已移除「标签建议巡检」(改由上传解耦 + ready 后编辑弹窗点✦AI打标)；② 已移除「收藏原件更新」(改由我的收藏虚挂载实时映射)。</text>
+  </svg>
+</figure>
+
+## 6.2 模块十一（后台组织）：组织 / 子组织库 AI 治理三大分支与防误删护栏
+
+<div class="proto-slot" data-slot="10b">
+  <div class="proto-slot-bar">
+    <strong>🎬 原型演示空间 #10b（独立专项 · 后台）｜后台「🏷️ 本库维护（AI 巡检）」抽屉 3 大分支与高频标签保护规则</strong>
+    <div class="proto-slot-actions">
+      <a class="proto-link-btn" href="materials-admin-prototype.html" target="_blank">↗ 打开后台交互原型</a>
+      <button type="button" class="proto-clear-btn" onclick="clearProtoMedia(this)">✕ 移除媒体</button>
+      <label class="proto-upload-lbl">📂 载入截图 / MP4 视频<input type="file" accept="image/*,video/*" onchange="loadProtoMedia(this)"></label>
+    </div>
+  </div>
+  <div class="proto-slot-stage">
+    <div class="proto-slot-hint">展示后台管理员在「资料管理」内通过「本库维护」处理规范补标、防误开下载保护、低频噪点合标与高频护栏（绝不推给前台）</div>
+    <div class="proto-slot-pills">
+      <span class="proto-pill">分支 1 (org_tag_norm)：ready 后缺标/新入库件按本库高频词与别名映射补全标准标签</span>
+      <span class="proto-pill">分支 2 (标签整理护栏 + org_perm_guard)：关联≥5份高频词受保护；敏感报价文件提示一键关下载</span>
+      <span class="proto-pill">分支 3 (org_dup_check)：本库/跨公共库撞车查重核对下架冗余件</span>
+      <span class="proto-pill">P1 规划：对话式「✦ AI 标签治理助手」</span>
+    </div>
+    <img class="proto-media-img" alt="原型截图预览">
+    <video class="proto-media-vid" controls preload="metadata"></video>
+  </div>
+</div>
+
+### 6.2.1 后台组织 / 子组织库 AI 治理三大分支与高频保护护栏图
+
+<figure class="diagram">
+  <figcaption><span>图 6-2 后台「组织/子组织库 AI 治理」三大分支与高频保护护栏图</span><span>严格隔离在后台管理员抽屉内分页点击处理，绝不推给前台普通员工；对话式助手归入 P1</span></figcaption>
+  <svg viewBox="0 0 940 278" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="m62" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#475569"/></marker>
+      <marker id="m62b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#2563eb"/></marker>
+    </defs>
+
+    <rect x="10" y="10" width="920" height="258" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+    <rect x="10" y="10" width="920" height="34" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/>
+    <text x="130" y="32" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">后台巡检触发源</text>
+    <text x="394" y="32" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">管理端抽屉分页展示</text>
+    <text x="652" y="32" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">对应库管理员操作</text>
+    <text x="844" y="32" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">系统动作与边界</text>
+
+    <!-- Backend Branch 1 -->
+    <rect x="20" y="54" width="220" height="56" rx="6" fill="#f8fafc" stroke="#94a3b8"/>
+    <text x="130" y="75" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">分支1：新入库/定期规范打标</text>
+    <text x="130" y="94" text-anchor="middle" font-size="9.5" fill="#475569">审批通过/直传不同名件及定期巡检</text>
+    <line x1="240" y1="82" x2="268" y2="82" stroke="#475569" stroke-width="1.5" marker-end="url(#m62)"/>
+
+    <rect x="270" y="54" width="248" height="56" rx="6" fill="#eff6ff" stroke="#2563eb"/>
+    <text x="394" y="75" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">「标签规范」分页待确认</text>
+    <text x="394" y="94" text-anchor="middle" font-size="9.5" fill="#1e293b">建议补齐本库高频 Top 标准标签</text>
+    <line x1="518" y1="82" x2="546" y2="82" stroke="#2563eb" stroke-width="1.5" marker-end="url(#m62b)"/>
+
+    <rect x="548" y="54" width="208" height="56" rx="6" fill="#ffffff" stroke="#94a3b8"/>
+    <text x="652" y="75" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">采纳 / 调整后确认 / 忽略</text>
+    <text x="652" y="94" text-anchor="middle" font-size="9.5" fill="#475569">支持当前页批量采纳</text>
+    <line x1="756" y1="82" x2="778" y2="82" stroke="#475569" stroke-width="1.5" marker-end="url(#m62)"/>
+
+    <rect x="780" y="54" width="138" height="56" rx="6" fill="#f8fafc" stroke="#94a3b8"/>
+    <text x="849" y="75" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">写入组织标准标签</text>
+    <text x="849" y="94" text-anchor="middle" font-size="9.5" fill="#475569">反哺前端推荐同源池</text>
+
+    <!-- Backend Branch 2 -->
+    <rect x="20" y="120" width="220" height="58" rx="6" fill="#f8fafc" stroke="#94a3b8"/>
+    <text x="130" y="142" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">分支2：低频近义冗余词合并</text>
+    <text x="130" y="161" text-anchor="middle" font-size="9.5" fill="#475569">如 #密评等保合规(1) ≈ #密评等保(12)</text>
+    <line x1="240" y1="149" x2="268" y2="149" stroke="#475569" stroke-width="1.5" marker-end="url(#m62)"/>
+
+    <rect x="270" y="120" width="248" height="58" rx="6" fill="#eff6ff" stroke="#2563eb"/>
+    <text x="394" y="142" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">★ AI 巡检低风险合并建议条</text>
+    <text x="394" y="161" text-anchor="middle" font-size="9.5" fill="#1e293b">护栏：关联≥5份高频词禁AI擅删合</text>
+    <line x1="518" y1="149" x2="546" y2="149" stroke="#2563eb" stroke-width="1.5" marker-end="url(#m62b)"/>
+
+    <rect x="548" y="120" width="208" height="58" rx="6" fill="#ffffff" stroke="#94a3b8"/>
+    <text x="652" y="142" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">确认执行合并 / 忽略</text>
+    <text x="652" y="161" text-anchor="middle" font-size="9.5" fill="#475569">查看关联文件后一键同步</text>
+    <line x1="756" y1="149" x2="778" y2="149" stroke="#475569" stroke-width="1.5" marker-end="url(#m62)"/>
+
+    <rect x="780" y="120" width="138" height="58" rx="6" fill="#f8fafc" stroke="#94a3b8"/>
+    <text x="849" y="142" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">合标并写入别名表</text>
+    <text x="849" y="161" text-anchor="middle" font-size="9.5" fill="#475569">防错词旧词再次生成</text>
+
+    <!-- Backend Branch 3 -->
+    <rect x="20" y="188" width="220" height="56" rx="6" fill="#f8fafc" stroke="#94a3b8"/>
+    <text x="130" y="209" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">分支3：敏感防泄与近似查重</text>
+    <text x="130" y="228" text-anchor="middle" font-size="9.5" fill="#475569">报价误开下载拦截 / 撞车查重</text>
+    <line x1="240" y1="216" x2="268" y2="216" stroke="#475569" stroke-width="1.5" marker-end="url(#m62)"/>
+
+    <rect x="270" y="188" width="248" height="56" rx="6" fill="#eff6ff" stroke="#2563eb"/>
+    <text x="394" y="209" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">「关联查重」分页待确认</text>
+    <text x="394" y="228" text-anchor="middle" font-size="9.5" fill="#1e293b">列出撞车原件入口与更新时间对比</text>
+    <line x1="518" y1="216" x2="546" y2="216" stroke="#2563eb" stroke-width="1.5" marker-end="url(#m62b)"/>
+
+    <rect x="548" y="188" width="208" height="56" rx="6" fill="#ffffff" stroke="#94a3b8"/>
+    <text x="652" y="209" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">核对差异并下架冗余件</text>
+    <text x="652" y="228" text-anchor="middle" font-size="9.5" fill="#475569">或确认为补充材料忽略提醒</text>
+    <line x1="756" y1="216" x2="778" y2="216" stroke="#475569" stroke-width="1.5" marker-end="url(#m62)"/>
+
+    <rect x="780" y="188" width="138" height="56" rx="6" fill="#f8fafc" stroke="#94a3b8"/>
+    <text x="849" y="209" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">守住唯一事实源</text>
+    <text x="849" y="228" text-anchor="middle" font-size="9.5" fill="#475569">禁止部门库一文件多版</text>
+
+    <text x="20" y="260" font-size="10" fill="#64748b">P1 规划标记：后台轻量抽屉内预留「✦ 对话式 AI 标签治理助手」（管理员用自然语言下指令并预览影响面后批量合标/补标），不占用 P0 排期。</text>
+  </svg>
+</figure>
+
+---
+
+# 07 独立部署接口安全规则与现场讨论拍板议题
 
 <div class="cue-bar"><strong>🔗 收口与拍板：</strong>最后确认独立容器部署的跨模块接口安全规则，并针对 <strong>3 项工程与架构议题</strong>现场讨论拍板即可拆排期开发。</div>
 
-## 6.1 独立容器部署与跨模块接口 3 条安全规则
+## 7.1 独立容器部署与跨模块接口 3 条安全规则
 
-| 对接维度 | 标准方案与接口安全边界（对齐 12.8 会议纪要 × 收藏方案 A） |
+| 对接维度 | 标准方案与接口安全边界（对齐 2026-12-10 定稿 × 虚挂载收藏口径） |
 | :--- | :--- |
-| **1. 独立代码与容器部署** | 资料库作为独立代码模块开发、单独容器部署，避免与主系统在 Python 版本及依赖包上产生冲突；同时规划可独立交付分支，支撑商业化独立交付。前端页面嵌入主系统统一壳层并适配整体 UI 规范。 |
-| **2. 标准 API 与 MCP 鉴权** | 对外提供知识库清单、文件入库、资料检索等标准接口与 MCP 接口（供分身全局调取、工作台/事项联动）；**所有外部调用必须传入当前 `user_id`，严格按该用户角色配置的可见库范围过滤数据**。 |
-| **3. 我的收藏虚挂载与底层防重** | 同级「我的收藏」采用 **虚挂载（不创建副本）**，支持个人/组织单文件及集合，源数据更新同步映射；收藏夹仅用于快速查看与跳转（禁覆盖与贡献），底层不向 `Personal_KB` 重复写入向量索引，避免双份重复召回。 |
+| **1. 独立代码与容器部署** | 资料库作为独立代码模块开发、单独容器部署，避免与主系统在 Python 版本及依赖包上产生冲突；同时规划可独立交付分支，支撑商业化独立交付。前端页面嵌入主系统统一壳层、全球导航保留唯一「后台」入口并共享 `user_id` 与角色上下文。 |
+| **2. 标准 API 与 MCP 鉴权** | 对外提供知识库清单、文件入库、资料检索等标准 REST API 与 MCP 接口（供分身全局调取、工作台/事项/笔记联动）；**所有外部调用必须传入当前 `user_id`，严格按该用户角色 `visibleDataScopes` 过滤且仅召回 `parseStatus === 'ready'` 且 `published === true` 的真身**。 |
+| **3. 「我的收藏」虚挂载严禁写入向量与召回** | 与个人/组织同级的「我的收藏」采用 **虚挂载指针（Virtual Mount）**：绝不克隆文件实体、绝不写入个人向量库、不提供「上传新文件覆盖」与「贡献至组织资料」操作，源数据更新实时映射；**分身（MCP）与全局搜仅召回个人库与授权组织库真身，零重复召回与旧版污染**。 |
 
-## 6.2 本次评审会现场讨论与拍板的 3 项议题
+## 7.2 本次评审会现场讨论与拍板的 3 项议题
 
 | 序号 | 待讨论拍板议题 | 推荐方案 A（建议优先采用） | 备选方案 B（视底层约束与排期评估） |
 | :--- | :--- | :--- | :--- |
-| **1** | **【架构确认】知识库改为由超管手动新建并关联组织/子组织后，后续是否还需开放“自动预建”或大容量底层分片开关？** | **★ 倾向 A（P0 确定手动建库 + 透明底层扩容）：** P0 已关闭挂靠组织架构自动预建与后台库容/扩库机制，由超管按需手动新建库并关联组织；单库大容量由底层向量库透明分片承载。 | **备选 B：** 后续客户若需大型组织批量初始化，再由超管一键开启已保留的“组织自动预建库”配置开关。 |
-| **2** | **【入库规则】「未归类资料区」上传文件时，若用户不选集合而直接拖入多文件/文件夹的处理口径** | **★ 倾向 A：** 进入具体集合内点上传时，文件夹自动平铺提取顶层文件入当前集合（不新建集合）；在「未归类」上传若留空集合，则全部平铺进入未归类单文件区（禁止子目录嵌套）。 | **备选 B：** 在「未归类」区拖入文件夹时，自动按该文件夹名直接创建一个新集合并归入其中。 |
-| **3** | **【虚挂载边界】组织原文件/集合被管理员「下架」后，员工「我的收藏」虚挂载列表的表现** | **★ 倾向 A：** 虚挂载列表保留该条记录并置灰提示**「源资料已下架」**不可打开预览，允许员工手动取消收藏。 | **备选 B：** 源资料下架瞬间，直接从所有员工「我的收藏」虚挂载列表中静默隐藏。 |
+| **1** | **【架构讨论】关闭自动预建库与库容分片机制后，超管手动建库关联组织是否长期维持？代码预建开关何时启用？** | **★ 倾向 A（维持超管手动建库 + 关闭库容水位/分片机制）：** P0 由超级管理员在「知识库管理」手动创建并关联顶层/子组织节点（库内通过「集合」与标签组织），海量文件由底层向量引擎原生扩展支撑（代码层保留 `ENABLE_AUTO_PRECREATE_KB` 开关便于远期大客户组织树初始化开启）。 | **备选 B（若某大型集团下辖上百子组织需初始化建库）：** 开放超级管理员按组织树勾选批量一键预建开关，但仍保持无库容水位与无分片扩容，仅按组织权责隔离。 |
+| **2** | **未归类区留空集合拖入「本地文件夹」与集合内「上传到当前集合」平铺规则是否一致？** | **★ 倾向 A：** 具体集合内拖入文件夹**不新建集合**，直接平铺提取顶层单文件入当前集合；未归类区支持选择/新建集合或留空作未归类单文件，前后台统一拦截路径深度 `> 2` 的嵌套子目录（零深层嵌套复杂度）。 | **备选 B：** 未归类区允许将单层文件夹名自动转为 1 个同名单层集合并同步归入该集合，仅具体集合内锁定平铺。 |
+| **3** | **组织原文件被管理员下架/删除或撤权后，「我的收藏」虚挂载条目的展示策略** | **★ 倾向 A：** 因为「我的收藏」是虚挂载指针，原件下架、解析失败或用户被撤销该库可见权限时，收藏列表查询层**实时隐匿**该文件（若收藏的是集合，集合内动态只展示当前有权且已上架文件），确保 0 失效内容泄露。 | **备选 B：** 保留一条置灰占位项并标「原资料已下架 / 暂无权限」，仅允许用户点击取消收藏移除。 |
 </script>
   <script id="initial-decisions" type="application/json">{}</script>
 
@@ -1850,55 +2079,65 @@
     const REVIEW_MODULES = [
       {
         id: 'mod-1',
-        title: '4.1 文件进入个人资料（场景化上传与解析解耦）',
-        subs: ['已归类顶层仅「＋新建集合」/集合内「上传到当前集合」平铺入集', '上传不预填AI标签，入库先「解析中」后转「解析完成」', '仅「解析完成」后于编辑弹窗开放「✦ AI 生成标签」', '工作台/事项/群聊正式定稿存入，全途径同名确认覆盖']
+        title: '4.1 场景化上传、同名覆盖与 AI 打标解耦',
+        subs: ['已归类顶层仅＋新建集合；集合内锁定上传平铺提取文件夹', '未归类区可选集合或留空；工作台/事项/群聊右键存入', '全途径同名弹窗直接覆盖（不做V1/V2）', '上传禁预填AI标签，parsing➔ready后编辑弹窗开放✦AI打标']
       },
       {
         id: 'mod-2',
-        title: '4.2 个人资料管理、铃铛AI治理与向外流转',
-        subs: ['二级结构「已归类资料(集合平铺)」与「未归类资料(单文件)」', '已归类顶层支持同时搜集合名与集合内文件名', '高频标签多选跨全部个人资料匹配', 'AI待确认收口至右上角「通知铃铛」（移除定期巡检与原件更新分页）']
+        title: '4.2 个人资料（已归类集合/未归类）、联搜多选与流出',
+        subs: ['一级下设已归类资料（集合）与未归类资料（单文件）', '已归类顶层同时搜集合名与集合内文件名并高亮命中', '个人高频标签Top8支持多选且跨全部个人资料匹配', '勾选4出口流出（移动集合/事项/工作台/贡献所属子组织）']
       },
       {
         id: 'mod-3',
-        title: '4.3 单文件阅读器与右侧全局唯一AI助手',
-        subs: ['只读预览（个人自传件可覆盖，收藏虚挂载禁用覆盖与贡献）', 'AI速读三段点击直接匹配原文句子滚动高亮', '锁死当前单文件问答 + 带问答与文件去工作台']
+        title: '4.3 单文件阅读器与右侧全局唯一 AI 助手',
+        subs: ['A4只读预览（收藏与组织件禁上传覆盖与贡献）', 'AI速读三段点击匹配原文高亮 + 锁单文件问答带去工作台', '编辑属性显只读解析状态且仅ready开放✦AI生成标签']
       },
       {
         id: 'mod-4',
-        title: '4.4 组织资料（无库筛选）、我的收藏虚挂载与贡献',
-        subs: ['组织资料不暴露库筛选，按角色授权展示单文件与集合（无运维入口）', '同级「我的收藏」虚挂载（不建副本、源更新同步、支持牛皮纸档案袋集合）', '向上贡献克隆独立副本送后台人工审校']
+        title: '4.4 组织资料无库筛选、同级我的收藏虚挂载与贡献',
+        subs: ['隐藏按库筛选，按角色范围混排集合与单文件（多选标签互补）', '同级我的收藏虚挂载零副本、源更新实时穿透、禁覆写贡献', '向上贡献克隆新ID独立副本（个人删改零影响）']
       },
       {
         id: 'mod-5',
-        title: '4.5 首页全局搜索与同义词自动扩展',
-        subs: ['可读范围前置过滤并支持「个人资料 关键词」全局识别', '匹配同义词表扩词、正文高亮片段与右侧原文定位抽屉']
+        title: '4.5 首页全局搜索、个人范围识别与同义词扩展',
+        subs: ['仅查ready且上架真身，排除虚挂载收藏，支持个人资料范围匹配', '匹配同义词表扩词检索并点击直达原文高亮']
       },
       {
         id: 'mod-6',
-        title: '5.1 知识库管理与前后台账号角色双向同步',
-        subs: ['关闭自动预建库与库容/分片扩库机制', '仅超管可点「＋ 新建知识库」关联顶层组织或子组织', '前后台共享currentUserId双向同步，明标角色标签（普通用户无后台权限）']
+        title: '5.1 知识库手动建库、角色配置与前后台同步',
+        subs: ['关闭自动预建与库容机制，仅超管＋新建知识库关联组织', '前后台共享currentUserId实时同步角色标签，普通用户进后台阻断', '全局导轨留唯一「后台」入口；角色双维配置可见范围×联动菜单']
       },
       {
         id: 'mod-7',
-        title: '5.2 审核管理（移除自动敏感词拦截，全人工审校）',
-        subs: ['移除系统自动敏感词/脱敏校验拦截，全权人工审校', '驳回必填批注；通过支持直接归入指定组织知识库与集合']
+        title: '5.2 个人贡献全人工双栏审批与归属集合上架',
+        subs: ['已移除系统自动敏词拦截，全人工左A4原文+右说明批注复核', '右侧新增「发布归属集合」选择器，驳回必填批注', '通过后同库同名直接覆盖（虚挂载收藏同步），异名上架推6.2']
       },
       {
         id: 'mod-8',
-        title: '5.3 资料管理（双Tab、解析三态与标签自治）',
-        subs: ['更名为「资料管理」并设「📁集合」/「📄单文件」双Tab', '集合顶层新增「解析状态」汇总列；仅「解析完成」开放AI生成标签', '集合内上传锁定库/集合且文件夹平铺；修复标签多选浮层截断', '保留「本库维护（AI巡检）」强预警改合删与后台3条分页处理']
+        title: '5.3 后台「资料管理」双 Tab、解析三态与标签自治',
+        subs: ['原语料库治理更名资料管理；双Tab集合(含解析汇总)/单文件', '集合内锁定上传继承权限；筛选/编辑支持解析三态与ready解锁打标', '改合删标签强预警列X份文件 + 修复多选浮层截断 + 撤销上一步']
       },
       {
         id: 'mod-9',
-        title: '5.4 解析异常与纠错 & 业务同义词词典',
-        subs: ['失败与员工报错汇入超管重切分修复并恢复「解析完成」', '超管维护简称⇄标准全称词典实时注入前台搜索']
+        title: '5.4 解析异常三步纠错修复与业务同义词词典',
+        subs: ['失败(含资料管理直跳)与报错汇入三步分块工作台重建索引', '超管维护简称⇄标准全称词典实时生效']
+      },
+      {
+        id: 'mod-10',
+        title: '6.1 前台通知铃铛 🔔 个人库 AI 治理三大分支',
+        subs: ['入口移至右上角通知铃铛红点，每页3条分段处理', '分支1/2：未归类建议归类(classify) + 不同名相似比对(sim_dup)', '分支3：新增文件口径冲突(conflict)标红比对；已移除标签巡检与收藏更新']
+      },
+      {
+        id: 'mod-11',
+        title: '6.2 后台组织库「本库维护」AI 治理三大分支与护栏',
+        subs: ['分支1：ready缺标文件按本库高频词与别名映射补全(org_tag_norm)', '分支2：低频近义词合并(≥5高频词护栏) + 敏感报价防误下载(org_perm_guard)', '分支3：撞车近似查重核对下架(org_dup_check)，绝不推前台']
       }
     ];
 
     const OPEN_ISSUES = [
-      { id: 'issue-1', targetId: 'sec-open-issues', title: '议题1：手动建库关联组织后，后续是否保留“自动预建”与底层分片开关（倾向A：P0手动建库）' },
-      { id: 'issue-2', targetId: 'sec-open-issues', title: '议题2：「未归类资料区」上传留空集合时文件夹直接平铺入未归类（倾向A）' },
-      { id: 'issue-3', targetId: 'sec-open-issues', title: '议题3：源资料下架后「我的收藏」虚挂载记录的表现（倾向A：置灰保留可移除）' }
+      { id: 'issue-1', targetId: 'sec-open-issues', title: '议题1：关闭自动预建与库容分片后，超管手动建库关联组织口径与预建开关启用时机（倾向A）' },
+      { id: 'issue-2', targetId: 'sec-open-issues', title: '议题2：未归类区拖入文件夹与集合内平铺对齐，及深层嵌套子目录拦截规则（倾向A）' },
+      { id: 'issue-3', targetId: 'sec-open-issues', title: '议题3：组织原件下架或撤权后，员工「我的收藏」虚挂载条目呈现策略（倾向A：实时隐匿防误用）' }
     ];
 
     const TOTAL_ITEMS = REVIEW_MODULES.length + OPEN_ISSUES.length;
@@ -2187,7 +2426,9 @@
         else if (txt.includes('5.2 模块七')) h.id = 'mod-7';
         else if (txt.includes('5.3 模块八')) h.id = 'mod-8';
         else if (txt.includes('5.4 模块九')) h.id = 'mod-9';
-        else if (txt.includes('6.2 本次评审会现场讨论')) h.id = 'sec-open-issues';
+        else if (txt.includes('6.1 模块十')) h.id = 'mod-10';
+        else if (txt.includes('6.2 模块十一')) h.id = 'mod-11';
+        else if (txt.includes('7.2 本次评审会现场讨论')) h.id = 'sec-open-issues';
         else h.id = 'heading-' + idx;
 
         if (h.tagName === 'H1' && /^0[1-9]\s/.test(txt)) {
@@ -2364,9 +2605,9 @@
         .map(q => renderCardHtml(q, true, false)).join('');
 
       drawerBodyEl.innerHTML = `
-        <div class="rd-sec-label">九大业务模块（4.1 ~ 5.4）</div>
+        <div class="rd-sec-label">十一大模块（4.1 ~ 6.2）</div>
         ${modCards || '<p style="font-size:12px;color:#94a3b8;margin:6px 4px">当前筛选下无模块</p>'}
-        <div class="rd-sec-label" style="margin-top:14px">6.2 现场讨论与拍板议题（3 项）</div>
+        <div class="rd-sec-label" style="margin-top:14px">7.2 现场讨论与拍板议题（3 项）</div>
         ${issueCards || '<p style="font-size:12px;color:#94a3b8;margin:6px 4px">当前筛选下无议题</p>'}
       `;
     }
@@ -2442,7 +2683,7 @@
         '',
         `- **导出时间**：${now}`,
         '',
-        '## 一、九大业务模块评审结论',
+        '## 一、十一大核心模块评审结论',
         '',
         '| 模块 | 整体结论 | 子功能细分裁决 | 现场评审意见与修改批注 |',
         '| --- | --- | --- | --- |'
@@ -2454,7 +2695,7 @@
         const noteTxt = (e.note || '—').replace(/\r?\n/g, ' ').replace(/\|/g, '\\|');
         lines.push(`| **${m.title}** | ${vTxt} | ${subParts} | ${noteTxt} |`);
       });
-      lines.push('', '## 二、6.2 三项现场讨论与拍板议题决议', '', '| 待拍板议题 | 拍板结论 | 现场批注与排期结论 |', '| --- | --- | --- |');
+      lines.push('', '## 二、7.2 三项现场讨论与拍板议题决议', '', '| 待拍板议题 | 拍板结论 | 现场批注与排期结论 |', '| --- | --- | --- |');
       OPEN_ISSUES.forEach(q => {
         const e = getEntry(q.id);
         const vTxt = e.verdict ? VERDICT_META[e.verdict].label : '⚪ 未表决';
@@ -2588,7 +2829,6 @@
       statusEl.textContent = '源码已修改，尚未保存';
     });
 
-    // Initialization: respect saved localStorage HTML first, then frozen/Ctrl+S DOM snapshot, else render initialMd
     let loadedFromHtmlSnapshot = false;
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
@@ -2604,7 +2844,6 @@
 
     if (!loadedFromHtmlSnapshot) {
       if (docEl.children.length > 0) {
-        // Preserves full edited DOM (including Base64 images & SVG text edits) from either exportHtml() or browser Ctrl+S
         docEl.contentEditable = 'false';
         document.body.classList.remove('editing', 'source-mode');
         ['read', 'edit', 'source'].forEach(m => {
