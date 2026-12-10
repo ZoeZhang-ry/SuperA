@@ -1,0 +1,19 @@
+# Ignore temporary, archive, and duplicate/unrelated media files
+proto-tmp.html
+*.mp4
+*.zip
+*.xmind
+*.xlsx
+demo-videos/
+knowledge-system-html-complete/
+style-explorations/
+yhz412831511-coder.github.io/
+yhz412831511-coder.github.io
+notes-wireframe-prototype.html
+notebooklm-layout-demo.html
+materials-prototype-demo.html
+prd-annotated-wireframe.html
+笔记与知识库_产品定位与联动设计讨论稿.md
+笔记产品_业务逻辑与架构流转图.md
+.DS_Store
+Thumbs.db

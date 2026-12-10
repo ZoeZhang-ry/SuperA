@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>组织智能体｜资料库模块在线原型与需求评审展示中心</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --secondary: #475569;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --primary-border: #bfdbfe;
+      --green: #16a34a;
+      --green-soft: #f0fdf4;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.6;
+    }
+    .topbar {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .brand-logo {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #2563eb, #1e40af);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 15px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+    }
+    .wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+    .hero {
+      background: linear-gradient(135deg, #ffffff 0%, #eff6ff 100%);
+      border: 1px solid var(--primary-border);
+      border-radius: 14px;
+      padding: 26px 28px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    }
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: 22px;
+      font-weight: 800;
+    }
+    .hero p {
+      margin: 0;
+      color: var(--secondary);
+      font-size: 14px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary-border);
+      box-shadow: 0 10px 24px rgba(37, 99, 235, 0.1);
+    }
+    .card-tag {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+    .tag-blue { background: var(--primary-soft); color: var(--primary); }
+    .tag-green { background: var(--green-soft); color: var(--green); }
+    .tag-amber { background: var(--amber-soft); color: var(--amber); }
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 17px;
+      font-weight: 800;
+    }
+    .card ul {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--secondary);
+      font-size: 13px;
+    }
+    .card li { margin: 4px 0; }
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: var(--ink);
+      transition: all 0.15s;
+    }
+    .btn:hover { background: #f8fafc; border-color: #94a3b8; }
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      flex: 1;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .preview-shell {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+      margin-bottom: 24px;
+    }
+    .preview-bar {
+      padding: 10px 16px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .tab-group { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tab-btn {
+      padding: 6px 12px;
+      border-radius: 7px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: var(--secondary);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    iframe#stageFrame {
+      width: 100%;
+      height: 78vh;
+      min-height: 620px;
+      border: none;
+      display: block;
+      background: #fff;
+    }
+
+    .tips-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 22px;
+      font-size: 13.5px;
+      color: var(--secondary);
+    }
+    .tips-box strong { color: var(--ink); }
+    .doc-links {
+      margin-top: 10px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .doc-links a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .doc-links a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-logo">智</span>
+      <span>组织智能体｜资料库模块（P0 方案二）在线交互展示中心</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <span class="pill">✓ 前后台同源 localStorage 实时联动</span>
+      <a class="btn" style="padding:5px 11px;font-size:12px;" href="https://github.com/ZoeZhang-ry/SuperA" target="_blank" rel="noopener">GitHub 仓库 ↗</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <h1>资料库前后台高保真原型 &amp; 需求评审方案在线演示</h1>
+      <p>
+        同一浏览器下打开「用户前台」与「管理后台」会自动共享本地演示状态库（<code>agy_kb_p0_v8</code>）：前台发起贡献审批、反馈解析异常，后台处理审核、标签自治或配置业务同义词后，切换标签页即可实时看到跨端同步变化。
+      </p>
+    </section>
+
+    <section class="grid">
+      <article class="card">
+        <div>
+          <span class="card-tag tag-blue">员工应用端 · Frontend</span>
+          <h2>🧑‍💼 资料库用户前台原型</h2>
+          <ul>
+            <li><strong>首页全局检索工作台</strong>：支持多关键词、`个人资料 关键词` 前缀识别、正文片段高亮与右侧原文定位预览；</li>
+            <li><strong>个人资料与 AI 治理</strong>：类目树 + 左侧 Top 8 多选标签、单一上传入口同名覆盖确认、每页 3 条个人 AI 分页；</li>
+            <li><strong>单文件 A4 阅读与唯一 AI</strong>：速读原文定位高亮、锁死单文件问答、工作台/事项/笔记联动；</li>
+            <li><strong>组织资料筛选收藏</strong>：无目录卡片平铺、可搜索复选框多选标签 + 搜索框互补、实时指向原件收藏。</li>
+          </ul>
+        </div>
+        <div class="card-actions">
+          <a class="btn btn-primary" href="materials-prototype-lite.html" target="_blank">↗ 新窗口全屏打开前台</a>
+          <button type="button" class="btn" onclick="switchStage('materials-prototype-lite.html', 0)">下方预览</button>
+        </div>
+      </article>
+
+      <article class="card">
+        <div>
+          <span class="card-tag tag-green">治理管控端 · Admin</span>
+          <h2>⚙️ 知识库管理后台原型</h2>
+          <ul>
+            <li><strong>三级角色权限联动</strong>：超管 / 组织管理员 / 子组织部门管理员实时切换菜单与可见数据边界；</li>
+            <li><strong>组织架构与部门扩库</strong>：树状组织与自动建库、容量条监测与挂载扩展物理库分片；</li>
+            <li><strong>单级贡献审批</strong>：左栏待审 A4 原文、右栏申请人说明 + 自动敏感词/未脱敏信息校验；</li>
+            <li><strong>本库维护（AI 巡检）</strong>：多选本库标签过滤、强预警改合删（列关联文件清单 + 撤销）、后台专属 3 条分页 AI 治理；</li>
+            <li><strong>解析纠错与同义词</strong>：三步重切分修复与简称全称映射实时注入前台搜索。</li>
+          </ul>
+        </div>
+        <div class="card-actions">
+          <a class="btn btn-primary" href="materials-admin-prototype.html" target="_blank">↗ 新窗口全屏打开后台</a>
+          <button type="button" class="btn" onclick="switchStage('materials-admin-prototype.html', 1)">下方预览</button>
+        </div>
+      </article>
+
+      <article class="card">
+        <div>
+          <span class="card-tag tag-amber">产研评审 · 含 9 条有声视频</span>
+          <h2>📑 需求评审方案 v6.0（含演示视频）</h2>
+          <ul>
+            <li><strong>因果推导全链路</strong>：从一句话定位推导出 2 空间 → 3 种库 → 4 类角色 → 前后台 → 9 大模块；</li>
+            <li><strong>标准正交 SVG 图谱</strong>：含五层业务架构跳转图与多泳道流程说明；</li>
+            <li><strong>9 条实录有声视频</strong>：内置 `H.264 + AAC` 中文解说视频，支持点击画面即播、页内/弹窗自由放大缩小与全屏播放；</li>
+            <li><strong>在线评审表决</strong>：支持右侧逐模块表决采纳/待定/不采纳、填写批注并导出纪要。</li>
+          </ul>
+        </div>
+        <div class="card-actions">
+          <a class="btn btn-primary" href="组织智能体_资料库模块产品需求评审方案_v6.0_含演示视频.html" target="_blank">↗ 打开完整评审方案与视频</a>
+          <button type="button" class="btn" onclick="switchStage('组织智能体_资料库模块产品需求评审方案_v6.0_含演示视频.html', 2)">下方预览</button>
+        </div>
+      </article>
+    </section>
+
+    <section class="preview-shell">
+      <div class="preview-bar">
+        <div class="tab-group" id="stageTabs">
+          <button type="button" class="tab-btn active" onclick="switchStage('materials-prototype-lite.html', 0)">🧑‍💼 用户前台</button>
+          <button type="button" class="tab-btn" onclick="switchStage('materials-admin-prototype.html', 1)">⚙️ 管理后台</button>
+          <button type="button" class="tab-btn" onclick="switchStage('组织智能体_资料库模块产品需求评审方案_v6.0_含演示视频.html', 2)">📑 需求评审 v6.0（含视频）</button>
+        </div>
+        <a id="openCurrentLink" class="btn" style="padding:5px 12px;font-size:12px;" href="materials-prototype-lite.html" target="_blank">↗ 独立标签页全屏打开当前页</a>
+      </div>
+      <iframe id="stageFrame" src="materials-prototype-lite.html" title="在线原型实时预览舞台"></iframe>
+    </section>
+
+    <section class="tips-box">
+      <strong>💡 推荐联调演示动线：</strong>
+      1）在「用户前台」勾选个人文件点击 <code>贡献至组织库</code> → 切到「管理后台」<code>审核管理</code> 审核通过；
+      2）在「管理后台」<code>语料库治理</code> 点击顶部蓝色提示条 <code>🏷️ 本库维护（AI巡检）</code> 体验多选标签筛选、强预警改合删与后台 AI 治理分页；
+      3）在「管理后台」<code>业务同义词词典</code> 添加简称映射后，回到「用户前台」首页全局搜索即可实时命中并高亮定位原文。
+      <div class="doc-links">
+        <span>📎 配套说明文档：</span>
+        <a href="PROTOTYPE_UPDATE_PLAN_方案二对齐P0.md" target="_blank">PROTOTYPE_UPDATE_PLAN_方案二对齐P0.md</a>
+        <a href="HANDOFF_需求评审交接文档.md" target="_blank">HANDOFF_需求评审交接文档.md</a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function switchStage(src, idx) {
+      document.getElementById('stageFrame').src = src;
+      document.getElementById('openCurrentLink').href = src;
+      document.querySelectorAll('#stageTabs .tab-btn').forEach((b, i) => {
+        b.classList.toggle('active', i === idx);
+      });
+    }
+  </script>
+</body>
+</html>
