@@ -1,0 +1,2632 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-export-id="v7-clean-20261210">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>组织智能体｜资料库模块产品需求评审方案 v7.0（因果推导 × 正交架构 × 标准泳道版）</title>
+  <style>
+    :root {
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --soft: #f8fafc;
+      --blue: #2563eb;
+      --blue-bg: #eff6ff;
+      --paper: #ffffff;
+      --bg: #f1f5f9;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+    body {
+      margin: 0;
+      font: 14.5px/1.68 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+    }
+    button {
+      font: 12.5px/1.4 inherit;
+      cursor: pointer;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 5px 10px;
+      color: var(--ink);
+      transition: all .15s;
+    }
+    button:hover { background: #f1f5f9; border-color: #94a3b8; }
+    button.active-mode { color: #fff; background: var(--blue); border-color: var(--blue); font-weight: 600; }
+    #btn-rev-toggle { border-color: #2563eb; color: #1d4ed8; font-weight: 700; }
+    #btn-rev-toggle.active-mode { color: #ffffff; background: #2563eb; border-color: #2563eb; }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255,255,255,.97);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
+      padding: 9px 18px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    header strong { margin-right: auto; font-size: 14px; color: #0f172a; }
+    #status { font-size: 12px; color: var(--muted); margin-left: 4px; }
+
+    aside {
+      position: fixed;
+      top: var(--header-h, 52px);
+      left: 0;
+      bottom: 0;
+      width: 288px;
+      overflow-y: auto;
+      background: #f8fafc;
+      border-right: 1px solid var(--line);
+      padding: 14px 12px 48px;
+    }
+    .hidden-nav aside { display: none; }
+    .hidden-nav main { margin-left: 0; }
+
+    .nav-chapter { border-bottom: 1px solid #e2e8f0; padding: 6px 0; }
+    .nav-chapter summary, .nav-group summary {
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+    }
+    .nav-chapter summary::-webkit-details-marker, .nav-group summary::-webkit-details-marker { display: none; }
+    .nav-chapter summary::before, .nav-group summary::before {
+      content: '▸';
+      font-size: 11px;
+      color: #64748b;
+      flex-shrink: 0;
+    }
+    .nav-chapter[open] > summary::before, .nav-group[open] > summary::before { content: '▾'; }
+    aside a {
+      display: block;
+      color: #334155;
+      text-decoration: none;
+      padding: 4px 6px;
+      font-size: 12.5px;
+      line-height: 1.42;
+      border-radius: 5px;
+      flex: 1;
+    }
+    aside a:hover { background: #e2e8f0; color: #0f172a; }
+    aside .nav-1 { font-weight: 700; font-size: 13px; color: #0f172a; }
+    .nav-groups { margin-left: 10px; border-left: 1px solid #cbd5e1; padding-left: 8px; margin-top: 3px; }
+    .nav-group { margin: 2px 0; }
+    aside .nav-2 { font-size: 12px; font-weight: 600; color: #334155; }
+    .nav-features { margin-left: 9px; border-left: 1px solid #e2e8f0; padding-left: 7px; }
+    aside .nav-3 { font-size: 11.5px; color: #64748b; }
+
+    main { margin-left: 288px; padding: 22px 30px 90px; }
+    article {
+      max-width: 1060px;
+      margin: 0 auto;
+      background: var(--paper);
+      padding: 32px 42px 68px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      box-shadow: 0 1px 4px rgba(15,23,42,.04);
+    }
+    article[contenteditable="true"] {
+      outline: 2px solid var(--blue);
+      outline-offset: 4px;
+    }
+
+    .editor-tools {
+      display: none;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+      padding: 8px 12px;
+      margin: 0 auto 12px;
+      max-width: 1060px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+    }
+    .editing .editor-tools { display: flex; }
+
+    #sourcePane { max-width: 1060px; margin: 0 auto; display: none; }
+    #source {
+      width: 100%;
+      min-height: 80vh;
+      font: 13px/1.6 Consolas, "SFMono-Regular", monospace;
+      padding: 18px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #fff;
+      color: #0f172a;
+      resize: vertical;
+    }
+    .source-mode #sourcePane { display: block; }
+    .source-mode article, .source-mode .editor-tools { display: none; }
+
+    h1, h2, h3, h4 { line-height: 1.38; color: #0f172a; scroll-margin-top: 76px; }
+    article > h1 {
+      font-size: 21px;
+      margin: 2em 0 .6em;
+      padding-bottom: .35em;
+      border-bottom: 2px solid #e2e8f0;
+    }
+    article > h1:first-child {
+      font-size: 24.5px;
+      margin-top: 0;
+      border-bottom: 3px solid #0f172a;
+      padding-bottom: .42em;
+    }
+    article > h2 {
+      font-size: 17.5px;
+      margin: 1.55em 0 .55em;
+      padding-left: 10px;
+      border-left: 4px solid var(--blue);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    article > h3 {
+      font-size: 15px;
+      margin: 1.25em 0 .45em;
+      color: #0f172a;
+    }
+    article > h4 {
+      font-size: 14px;
+      margin: 1.15em 0 .35em;
+      padding: 6px 11px;
+      background: #f8fafc;
+      border-left: 3px solid #2563eb;
+      border-radius: 0 6px 6px 0;
+      color: #0f172a;
+    }
+    p { margin: .45em 0 .75em; }
+    ul, ol { margin: .4em 0 .85em; padding-left: 22px; }
+    ul ul { margin: .25em 0 .35em; padding-left: 20px; }
+    li { margin: .3em 0; }
+    hr { border: 0; border-top: 1px solid var(--line); margin: 26px 0; }
+    code {
+      font: 12px/1.35 Consolas, monospace;
+      background: #f1f5f9;
+      padding: 1.5px 5px;
+      border-radius: 4px;
+      color: #0f172a;
+      border: 1px solid #e2e8f0;
+    }
+
+    blockquote {
+      margin: 10px 0 14px;
+      padding: 10px 15px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid #2563eb;
+      border-radius: 0 8px 8px 0;
+      color: #1e293b;
+      font-size: 13.5px;
+    }
+    blockquote p { margin: 3px 0; }
+
+    .pos-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin: 10px 0 16px;
+    }
+    .pos-card {
+      border-radius: 8px;
+      padding: 12px 15px;
+      font-size: 13.5px;
+      line-height: 1.6;
+    }
+    .pos-card.is-not {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      color: #475569;
+    }
+    .pos-card.is-yes {
+      background: #eff6ff;
+      border: 1.5px solid #2563eb;
+      color: #1e293b;
+    }
+    .pos-card strong.pos-head {
+      display: block;
+      font-size: 13.5px;
+      margin-bottom: 5px;
+      color: #0f172a;
+    }
+    .pos-card.is-yes strong.pos-head { color: #1d4ed8; }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 10px 0 18px;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    th, td {
+      padding: 8px 11px;
+      vertical-align: top;
+      text-align: left;
+      border: 1px solid #cbd5e1;
+    }
+    th { background: #f1f5f9; font-weight: 700; color: #0f172a; }
+    tr:nth-child(even) td { background: #fafcff; }
+
+    figure.diagram {
+      margin: 12px 0 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 11px 13px 10px;
+      background: #ffffff;
+    }
+    figure.diagram svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    figure.diagram figcaption {
+      font-size: 12.5px;
+      color: #1e293b;
+      font-weight: 700;
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px dashed #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    figure.diagram figcaption span:last-child {
+      font-weight: 600;
+      color: #64748b;
+      font-size: 11.5px;
+    }
+    svg a.jump-node { cursor: pointer; text-decoration: none; }
+    svg a.jump-node:hover rect.node-card {
+      stroke: #1d4ed8;
+      stroke-width: 2.2px;
+      filter: drop-shadow(0 3px 6px rgba(37,99,235,.15));
+    }
+
+    /* Prototype Demo Placeholder Stage */
+    .proto-slot {
+      margin: 10px 0 14px;
+      border: 1.5px dashed #94a3b8;
+      border-radius: 9px;
+      background: #f8fafc;
+      overflow: hidden;
+    }
+    .proto-slot-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 12px;
+      background: #f1f5f9;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 12.5px;
+      flex-wrap: wrap;
+    }
+    .proto-slot-bar strong { color: #0f172a; }
+    .proto-slot-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .proto-upload-lbl {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 5px;
+      background: #2563eb;
+      color: #fff;
+      cursor: pointer;
+    }
+    .proto-upload-lbl:hover { background: #1d4ed8; }
+    .proto-upload-lbl input { display: none; }
+    .proto-clear-btn {
+      font-size: 11.5px;
+      padding: 3px 8px;
+      border-radius: 5px;
+      border: 1px solid #fca5a5;
+      background: #fff1f2;
+      color: #b91c1c;
+      cursor: pointer;
+      display: none;
+    }
+    .proto-clear-btn:hover { background: #ffe4e6; }
+    .proto-link-btn {
+      font-size: 11.5px;
+      padding: 3px 8px;
+      border-radius: 5px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      text-decoration: none;
+    }
+    .proto-link-btn:hover { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
+    .proto-slot-stage {
+      padding: 13px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 6px;
+    }
+    .proto-slot-hint { font-size: 12px; color: #64748b; }
+    .proto-slot-pills { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+    .proto-pill {
+      font-size: 11.5px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      color: #334155;
+    }
+    .proto-media-img, .proto-media-vid {
+      width: 100%;
+      max-height: 520px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #0f172a;
+      object-fit: contain;
+      display: none;
+      margin-top: 6px;
+    }
+
+    .aux-notes {
+      margin: 6px 0 18px;
+      padding: 8px 13px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-left: 3px solid #64748b;
+      border-radius: 0 7px 7px 0;
+      font-size: 13px;
+      line-height: 1.58;
+      color: #334155;
+    }
+    .aux-notes ul { margin: 2px 0; padding-left: 18px; }
+    .aux-notes li { margin: 3px 0; }
+
+    .cue-bar {
+      margin: 8px 0 12px;
+      padding: 7px 12px;
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+      border-radius: 7px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #334155;
+    }
+    .cue-bar strong { color: #1d4ed8; }
+    body.hide-cue .cue-bar { display: none !important; }
+    body.hide-proto .proto-slot { display: none !important; }
+
+    .nav-verdict {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 999px;
+      margin-left: 4px;
+      vertical-align: middle;
+    }
+    .nav-verdict.adopted { background: #dcfce7; color: #15803d; }
+    .nav-verdict.pending { background: #fef3c7; color: #b45309; }
+    .nav-verdict.rejected { background: #fee2e2; color: #b91c1c; }
+
+    .inline-comment-btn {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px dashed #94a3b8;
+      background: #f8fafc;
+      color: #475569;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all .15s;
+    }
+    .inline-comment-btn:hover { border-color: var(--blue); color: var(--blue); background: #eff6ff; }
+    .inline-comment-btn.has-adopted { border-style: solid; border-color: #16a34a; background: #dcfce7; color: #15803d; }
+    .inline-comment-btn.has-pending { border-style: solid; border-color: #d97706; background: #fef3c7; color: #b45309; }
+    .inline-comment-btn.has-rejected { border-style: solid; border-color: #dc2626; background: #fee2e2; color: #b91c1c; }
+
+    .review-edge-tab {
+      position: fixed;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 25;
+      background: #2563eb;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px 0 0 8px;
+      padding: 10px 8px;
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      box-shadow: -3px 2px 12px rgba(37,99,235,.28);
+      cursor: pointer;
+    }
+    .review-edge-tab:hover { background: #1d4ed8; color: #fff; }
+    body.review-open .review-edge-tab { display: none; }
+
+    #reviewDrawer {
+      position: fixed;
+      top: var(--header-h, 52px);
+      right: 0;
+      bottom: 0;
+      width: 364px;
+      max-width: 92vw;
+      background: #f8fafc;
+      border-left: 1px solid #cbd5e1;
+      box-shadow: -8px 0 24px rgba(15,23,42,.08);
+      z-index: 26;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform .22s cubic-bezier(.4,0,.2,1);
+    }
+    body.review-open #reviewDrawer { transform: translateX(0); }
+    @media (min-width: 1380px) {
+      body.review-open main { margin-right: 364px; }
+    }
+
+    .rd-header { padding: 12px 14px 10px; background: #fff; border-bottom: 1px solid #e2e8f0; flex-shrink: 0; }
+    .rd-title-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; }
+    .rd-title-row strong { font-size: 14px; color: #0f172a; }
+    .rd-progress-bar { height: 6px; background: #e2e8f0; border-radius: 999px; overflow: hidden; display: flex; margin: 6px 0 8px; }
+    .rd-seg-adopted { background: #16a34a; }
+    .rd-seg-pending { background: #d97706; }
+    .rd-seg-rejected { background: #dc2626; }
+
+    .rd-filters { display: flex; gap: 4px; flex-wrap: wrap; }
+    .rd-filter-btn { font-size: 11.5px; padding: 2px 8px; border-radius: 999px; border: 1px solid #cbd5e1; background: #f8fafc; color: #475569; }
+    .rd-filter-btn.active { background: #1e293b; border-color: #1e293b; color: #ffffff; font-weight: 600; }
+
+    .rd-body { flex: 1; overflow-y: auto; padding: 12px 12px 40px; }
+    .rd-sec-label { font-size: 11.5px; font-weight: 700; color: #64748b; margin: 8px 2px 6px; text-transform: uppercase; letter-spacing: .5px; }
+
+    .r-card { background: #fff; border: 1.5px solid #e2e8f0; border-radius: 9px; padding: 10px 11px; margin-bottom: 10px; transition: all .18s; }
+    .r-card.state-adopted { border-color: #10b981; background: #f0fdf4; }
+    .r-card.state-pending { border-color: #f59e0b; background: #fffbeb; }
+    .r-card.state-rejected { border-color: #ef4444; background: #fef2f2; }
+    .r-card.flash-focus { box-shadow: 0 0 0 3px rgba(37,99,235,.32); }
+
+    .r-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; margin-bottom: 7px; }
+    .r-card-link { font-size: 12.5px; font-weight: 700; color: #0f172a; text-decoration: none; line-height: 1.4; cursor: pointer; }
+    .r-card-link:hover { color: var(--blue); text-decoration: underline; }
+
+    .verdict-group { display: flex; gap: 4px; margin-bottom: 7px; }
+    .v-btn { flex: 1; font-size: 12px; font-weight: 600; padding: 4px 6px; border-radius: 5px; border: 1px solid #cbd5e1; background: #fff; text-align: center; cursor: pointer; }
+    .v-btn.active-adopted { background: #16a34a; border-color: #16a34a; color: #fff; }
+    .v-btn.active-pending { background: #d97706; border-color: #d97706; color: #fff; }
+    .v-btn.active-rejected { background: #dc2626; border-color: #dc2626; color: #fff; }
+
+    details.sub-details { margin: 6px 0; background: rgba(255,255,255,.75); border: 1px solid #e2e8f0; border-radius: 6px; padding: 5px 8px; }
+    details.sub-details summary { font-size: 11.5px; font-weight: 600; color: #475569; cursor: pointer; user-select: none; }
+    .sub-list { margin-top: 6px; display: flex; flex-direction: column; gap: 5px; }
+    .sub-item { display: flex; align-items: center; justify-content: space-between; gap: 4px; font-size: 11.5px; }
+    .sub-item-name { color: #334155; line-height: 1.35; }
+    .sub-pills { display: flex; gap: 2px; flex-shrink: 0; }
+    .s-pill { font-size: 10.5px; padding: 1px 5px; border-radius: 4px; border: 1px solid #cbd5e1; background: #fff; color: #475569; cursor: pointer; }
+    .s-pill.on-adopted { background: #dcfce7; border-color: #16a34a; color: #15803d; font-weight: 700; }
+    .s-pill.on-pending { background: #fef3c7; border-color: #d97706; color: #b45309; font-weight: 700; }
+    .s-pill.on-rejected { background: #fee2e2; border-color: #dc2626; color: #b91c1c; font-weight: 700; }
+
+    .review-note { width: 100%; min-height: 48px; margin-top: 4px; padding: 6px 8px; font: 12px/1.45 inherit; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; color: #0f172a; resize: vertical; }
+    .review-note:focus { outline: 2px solid var(--blue); border-color: var(--blue); }
+
+    @media (max-width: 900px) {
+      aside { display: none; }
+      main { margin-left: 0; padding: 14px 10px; }
+      article { padding: 18px 14px; }
+      .pos-grid { grid-template-columns: 1fr; }
+    }
+    @media print {
+      header, aside, #reviewDrawer, .review-edge-tab, .inline-comment-btn, .editor-tools, #sourcePane { display: none !important; }
+      main { margin: 0 !important; padding: 0; }
+      article { display: block !important; border: none; max-width: none; padding: 0; }
+      body { background: #fff; }
+      figure, table, .pos-grid, .aux-notes { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <strong>组织智能体｜资料库模块产品需求评审方案 v7.0（因果推导 × 正交架构 × 标准泳道版）</strong>
+    <button onclick="document.body.classList.toggle('hidden-nav')">目录显隐</button>
+    <button id="btn-cue" onclick="toggleCue()">🔗 章节导引：开</button>
+    <button id="btn-proto" onclick="toggleProto()">🎬 演示占位：开</button>
+    <button id="btn-read" class="active-mode" onclick="changeMode('read')">阅读/投屏</button>
+    <button id="btn-edit" onclick="changeMode('edit')">直接编辑</button>
+    <button id="btn-source" onclick="changeMode('source')">Markdown 源码</button>
+    <button onclick="saveLocal()">保存</button>
+    <button onclick="exportMd()">导出 MD</button>
+    <button onclick="exportHtml()">导出 HTML</button>
+    <button onclick="window.print()">打印</button>
+    <button onclick="restoreDefault()">恢复默认</button>
+    <button id="btn-rev-toggle" onclick="toggleReviewDrawer()">💬 评审批注 (0/12)</button>
+    <span id="status">阅读/投屏模式</span>
+  </header>
+
+  <aside>
+    <nav id="nav"></nav>
+  </aside>
+
+  <button id="reviewEdgeBtn" class="review-edge-tab" onclick="toggleReviewDrawer()" title="展开右侧评审批注栏">💬 评审批注</button>
+
+  <section id="reviewDrawer" aria-label="右侧评审批注栏">
+    <div class="rd-header">
+      <div class="rd-title-row">
+        <strong>🗳️ 需求评审表决与批注</strong>
+        <div style="display:flex;gap:5px">
+          <button onclick="exportReviewMinutes()" style="padding:3px 8px;font-size:12px;border-color:#2563eb;color:#1d4ed8;font-weight:600">📋 导出纪要</button>
+          <button onclick="toggleReviewDrawer(false)" style="padding:3px 8px;font-size:12px">收起 ▸</button>
+        </div>
+      </div>
+      <div id="rdStatText" style="font-size:12px;color:#475569">模块已审 0/9 · 议题已拍板 0/3</div>
+      <div class="rd-progress-bar">
+        <div id="rdBarAdopted" class="rd-seg-adopted" style="width:0%"></div>
+        <div id="rdBarPending" class="rd-seg-pending" style="width:0%"></div>
+        <div id="rdBarRejected" class="rd-seg-rejected" style="width:0%"></div>
+      </div>
+      <div class="rd-filters" id="rdFilters">
+        <button type="button" class="rd-filter-btn active" onclick="setReviewFilter('all')">全部 (12)</button>
+        <button type="button" class="rd-filter-btn" onclick="setReviewFilter('unvoted')">待审</button>
+        <button type="button" class="rd-filter-btn" onclick="setReviewFilter('adopted')">✅ 采纳</button>
+        <button type="button" class="rd-filter-btn" onclick="setReviewFilter('pending')">⏳ 待定</button>
+        <button type="button" class="rd-filter-btn" onclick="setReviewFilter('rejected')">❌ 不采纳</button>
+      </div>
+    </div>
+    <div class="rd-body" id="reviewDrawerBody"></div>
+  </section>
+
+  <main>
+    <div class="editor-tools">
+      <button onmousedown="event.preventDefault()" onclick="execCmd('bold')">加粗</button>
+      <button onmousedown="event.preventDefault()" onclick="execCmd('italic')">斜体</button>
+      <button onmousedown="event.preventDefault()" onclick="execCmd('undo')">撤销</button>
+      <button onmousedown="event.preventDefault()" onclick="execCmd('redo')">重做</button>
+      <small style="color:var(--muted)">点击任意文字、图字或表格可直接修改；载入本地截图自动转为内嵌 Base64，导出 HTML 永久保留全部图片与修改。</small>
+    </div>
+
+    <section id="sourcePane">
+      <p style="font-size:12.5px;color:var(--muted);margin:0 0 8px">Markdown 源码模式（所有 SVG 架构图、标准网格泳道图与原型演示占位均完整保留）：</p>
+      <textarea id="source" spellcheck="false"></textarea>
+    </section>
+
+    <article id="doc" contenteditable="false"></article>
+  </main>
+
+  <script id="initial-md" type="text/plain"># 组织智能体｜资料库模块产品需求评审方案（v7.0）
+
+- **全篇推理主线**：**01 定位 ➔ 现实需求分析 ➔ 层层推导出空间、库、角色、前后台与 9 大模块** ➔ **02 在组织智能体里的位置与自身五层业务架构** ➔ **03 核心架构设计（库怎么建、集合聚合与全局规范）** ➔ **04 前台五大模块分步业务流** ➔ **05 后台四大管控模块标准泳道** ➔ **06 接口安全规则与现场讨论议题**。
+- **v7.0（2026-12-10）核心规范对齐**：① 前后台聚合容器统一命名为 **「集合」**（替代旧称“类目 / 资料包”）；② 上传弹窗不再预填 AI 标签或推荐高频标签，**`✦ AI 生成标签`** 解耦至文件 `解析完成` 后的编辑/属性弹窗中触发；③ 前台组织资料不暴露库筛选、新增同级 **「我的收藏」虚挂载**、AI 待确认收口至右上角 **通知铃铛**；④ 后台知识库管理关闭自动预建与库容/扩库机制（改为超管手动新建并关联组织/子组织），原“语料库治理”更名为 **「资料管理」**（集合/单文件双 Tab），审核管理移除自动敏感词/脱敏拦截改为全人工审校归档。
+
+---
+
+# 01 模块定位、需求分析与模块推导（一步推出一个新概念）
+
+<div class="cue-bar"><strong>🔗 本章推理原则：</strong>不提前抛出任何未定义的系统角色或后台术语。从「一句话定位」与「现实单位里的四方需求」出发，一步扣一步推导出：<strong>两个空间 ➔ 三种库 ➔ 四类角色 ➔ 前台与后台 ➔ 4 个功能域与 9 个业务模块</strong>。</div>
+
+## 1.1 一句话定位：资料库是什么、不是什么
+
+<div class="pos-grid">
+  <div class="pos-card is-not">
+    <strong class="pos-head">✕ 资料库不是什么</strong>
+    • <strong>不是</strong>什么临时杂物都往里塞的传统网盘；<br>
+    • <strong>不是</strong>记录碎片灵感与会议过程草稿的笔记。
+  </div>
+  <div class="pos-card is-yes">
+    <strong class="pos-head">★ 资料库是什么</strong>
+    它是组织智能体里的<strong>「正式文件资产中心与可信 AI 依据底座」</strong>——只收<strong>正式定稿文件与权威制度</strong>，供员工查阅，也供分身 AI 回答问题时查证原文出处。
+  </div>
+</div>
+
+## 1.2 需求分析：现实里谁有资料、各自要什么
+
+回到政企单位真实办公场景，不引入任何系统预设概念，围绕「正式文件与制度」只有以下四个现实需求方：
+
+| 现实需求方 | 手里有什么资料 | 核心诉求（要解决什么问题） |
+| :--- | :--- | :--- |
+| **1. 员工个人** | 自己搜集的参考材料、写完的交付成品 | 随手存进来，按自己的个人习惯归类，找得快、读得懂；**自己没主动交出去之前，别人看不到** |
+| **2. 子组织/部门** | 本部门的业务规范、测算标准、标杆案例 | **默认只给本子组织/部门人员查看**；员工交上来的文件**必须有人把关**防违规；人员调动后部门资料仍完整留存、好维护 |
+| **3. 整个单位** | 全单位通用的红头制度与通用办法 | **统一权威发布，全员都能看**，同一份制度在全单位只有一个最新有效口径 |
+| **4. 分身 AI** | 本身不产资料，调用资料回答员工提问 | **严格只用提问员工有权看的资料作答**；同一份文件不能新旧多版本打架；每句关键结论必须能对应到原文出处 |
+
+> **关键设计前提**：把「分身 AI」与人并列为核心需求方，是后续所有库结构与标签机制坚持 **Agent 优先** 的根本来源。
+
+## 1.3 ~ 1.7 从需求一步步推导出：空间 ➔ 库 ➔ 角色 ➔ 前后台 ➔ 9 大模块
+
+<figure class="diagram">
+  <figcaption><span>图 1-1 从现实需求到系统 9 大模块的正交因果推导链路图</span><span>左右严格分列「个人侧 ➔ 前台」与「组织侧 ➔ 后台」双垂直主干，零交叉连线</span></figcaption>
+  <svg viewBox="0 0 940 426" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="m11" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#475569"/></marker>
+      <marker id="m11b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#2563eb"/></marker>
+    </defs>
+    <rect x="10" y="10" width="920" height="406" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+    <line x1="236" y1="10" x2="236" y2="416" stroke="#cbd5e1" stroke-width="1.4"/>
+    <line x1="482" y1="18" x2="482" y2="408" stroke="#e2e8f0" stroke-dasharray="4 3"/>
+
+    <!-- Row 1: 1.3 Two Spaces (y=22..66) -->
+    <text x="22" y="41" font-size="11" font-weight="700" fill="#475569">1.3 资料分私密与共享</text>
+    <text x="22" y="57" font-size="11" font-weight="700" fill="#1d4ed8">➔ 推出【两个空间】</text>
+    <rect x="252" y="22" width="216" height="44" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="360" y="49" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">个人资料（仅本人可见可改）</text>
+    <rect x="498" y="22" width="416" height="44" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="706" y="49" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">组织资料（子组织/部门与全单位受控共享，只读）</text>
+
+    <!-- Orthogonal Connectors Row 1 -> Row 2 -->
+    <line x1="360" y1="66" x2="360" y2="92" stroke="#475569" stroke-width="1.5" marker-end="url(#m11)"/>
+    <path d="M 706 66 L 706 79 L 598 79 L 598 92" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#m11)"/>
+    <path d="M 706 66 L 706 79 L 814 79 L 814 92" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#m11)"/>
+
+    <!-- Row 2: 1.4 Three KBs (y=94..138) -->
+    <text x="22" y="113" font-size="11" font-weight="700" fill="#475569">1.4 可见范围有 3 种</text>
+    <text x="22" y="129" font-size="11" font-weight="700" fill="#1d4ed8">➔ 推出【三种固定库】</text>
+    <rect x="252" y="94" width="216" height="44" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+    <text x="360" y="121" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">★ 个人库（每人 1 个）</text>
+    <rect x="498" y="94" width="200" height="44" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+    <text x="598" y="121" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">★ 组织公共库（全单位 1 个）</text>
+    <rect x="714" y="94" width="200" height="44" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+    <text x="814" y="121" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">★ 子组织/部门库（每部门1个）</text>
+
+    <!-- Orthogonal Connectors Row 2 -> Row 3 (Zero Crossing) -->
+    <line x1="360" y1="138" x2="360" y2="164" stroke="#475569" stroke-width="1.5" marker-end="url(#m11)"/>
+    <line x1="564" y1="138" x2="564" y2="164" stroke="#475569" stroke-width="1.5" marker-end="url(#m11)"/>
+    <path d="M 744 138 L 744 151 L 706 151 L 706 164" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#m11)"/>
+    <line x1="848" y1="138" x2="848" y2="164" stroke="#475569" stroke-width="1.5" marker-end="url(#m11)"/>
+
+    <!-- Row 3: 1.5 Four Roles (y=166..216) -->
+    <text x="22" y="187" font-size="11" font-weight="700" fill="#475569">1.5 各库需专人把关</text>
+    <text x="22" y="203" font-size="11" font-weight="700" fill="#1d4ed8">➔ 推出【四类角色】</text>
+    <rect x="252" y="166" width="216" height="50" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="360" y="188" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">普通员工</text>
+    <text x="360" y="205" text-anchor="middle" font-size="10" fill="#475569">自管本人个人库</text>
+
+    <rect x="498" y="166" width="132" height="50" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="564" y="188" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">组织管理员</text>
+    <text x="564" y="205" text-anchor="middle" font-size="9.5" fill="#475569">管全单位公共库</text>
+
+    <rect x="640" y="166" width="132" height="50" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="706" y="188" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">子组织/部门管理员</text>
+    <text x="706" y="205" text-anchor="middle" font-size="9.5" fill="#475569">管本部门库与投稿</text>
+
+    <rect x="782" y="166" width="132" height="50" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="848" y="188" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">超级管理员</text>
+    <text x="848" y="205" text-anchor="middle" font-size="9.5" fill="#475569">配跨库权限/运维兜底</text>
+
+    <!-- Straight Vertical Connectors Row 3 -> Row 4 -->
+    <line x1="360" y1="216" x2="360" y2="242" stroke="#475569" stroke-width="1.5" marker-end="url(#m11)"/>
+    <line x1="564" y1="216" x2="564" y2="242" stroke="#475569" stroke-width="1.5" marker-end="url(#m11)"/>
+    <line x1="706" y1="216" x2="706" y2="242" stroke="#475569" stroke-width="1.5" marker-end="url(#m11)"/>
+    <line x1="848" y1="216" x2="848" y2="242" stroke="#475569" stroke-width="1.5" marker-end="url(#m11)"/>
+
+    <!-- Row 4: 1.6 Frontend vs Backend (y=244..286) -->
+    <text x="22" y="261" font-size="11" font-weight="700" fill="#475569">1.6 使用与管控分离</text>
+    <text x="22" y="277" font-size="11" font-weight="700" fill="#1d4ed8">➔ 推出【前台与后台】</text>
+    <rect x="252" y="244" width="216" height="42" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="360" y="270" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">前台（日常存·查·读·用资料）</text>
+    <rect x="498" y="244" width="416" height="42" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="706" y="270" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">后台（三类管理员配权限、审投稿、治标签与语料）</text>
+
+    <!-- Straight Vertical Connectors Row 4 -> Row 5 -->
+    <line x1="360" y1="286" x2="360" y2="310" stroke="#2563eb" stroke-width="1.6" marker-end="url(#m11b)"/>
+    <line x1="706" y1="286" x2="706" y2="310" stroke="#2563eb" stroke-width="1.6" marker-end="url(#m11b)"/>
+
+    <!-- Row 5: 1.7 Nine Modules (y=312..404) -->
+    <text x="22" y="352" font-size="11" font-weight="700" fill="#475569">1.7 按「存·管·流·用」</text>
+    <text x="22" y="368" font-size="11" font-weight="700" fill="#1d4ed8">➔ 确定【4 域 · 9 模块】</text>
+
+    <rect x="252" y="312" width="216" height="92" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+    <text x="360" y="332" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">前台 5 个业务模块（第 04 章）</text>
+    <text x="360" y="351" text-anchor="middle" font-size="10" fill="#1e293b">【存】4.1 入库 ｜【管】4.2 个人管理</text>
+    <text x="360" y="369" text-anchor="middle" font-size="10" fill="#1e293b">【流】4.4 组织资料与收藏/贡献</text>
+    <text x="360" y="387" text-anchor="middle" font-size="10" fill="#1e293b">【用】4.3 阅读唯一AI ｜ 4.5 全局搜</text>
+
+    <rect x="498" y="312" width="416" height="92" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+    <text x="706" y="332" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">后台 4 个管控模块（第 05 章）</text>
+    <text x="706" y="351" text-anchor="middle" font-size="10.5" fill="#1e293b">【管】5.3 子组织/部门标签自治与后台分页 AI 治理</text>
+    <text x="706" y="369" text-anchor="middle" font-size="10.5" fill="#1e293b">【流】5.1 三级角色权限配置 ｜ 5.2 子组织/部门库单级审批</text>
+    <text x="706" y="387" text-anchor="middle" font-size="10.5" fill="#1e293b">【用】5.4 文档解析异常重解析修复与业务同义词词典</text>
+  </svg>
+</figure>
+
+### 1.7.1 四大功能域模块映射与 P0 / P1 范围切分表
+
+| 功能域（由需求归纳） | 落地的具体模块（前台 + 后台共 9 个） | P0 本期必做（最小闭环） | P1 延后或明确不做 |
+| :--- | :--- | :--- | :--- |
+| **1. 存**<br>*文件怎么进来* | • 前台 `4.1 文件进入个人资料`<br>• 后台直传（含于 `5.1 / 5.3`） | • **场景化单一上传入口**：已归类顶层仅保留 `＋ 新建集合`；进入集合内显示 `上传到当前集合`（锁定当前集合，文件夹直接平铺入当前集合不新建集合）；未归类区可归入集合或存单文件<br>• 工作台最终成品、事项归档、群聊正式文档右键存入<br>• **上传不预填 AI 标签**（仅留可选手动标签），新件入库先进入 `解析中`，解析完成后转为 `解析完成`<br>• **全途径同名文件一律弹窗确认直接覆盖** | • 不做历史版本 V1/V2<br>• 禁止文件夹子目录多层嵌套 |
+| **2. 管**<br>*文件怎么整理不乱* | • 前台 `4.2 个人资料管理`<br>• 后台 `5.3 资料管理（原语料库治理）与后台 AI` | • 个人资料一级下设 **「已归类资料」（集合平铺，搜集合名与集合内文件名）** 与 **「未归类资料」（单文件）**；个人高频标签支持多选跨全个人资料匹配<br>• 前台 AI 待确认收口至右上角 **通知铃铛**（仅含如“文件口径冲突”等，移除标签巡检与收藏原件更新分页）<br>• 后台 **「资料管理」** 设为「📁 集合（已归类）」/「📄 单文件（未归类）」双 Tab，集合顶层展示「解析状态」汇总列；仅 `解析完成` 后编辑弹窗开放 `✦ AI 生成标签`<br>• 后台本库维护（AI 巡检）改/合/删标签强预警弹窗（列出关联 `X` 份文件）与后台分页处理 | • **对话式「✦ AI 标签治理助手」**（自然语言批量合标/补标，归入 P1）<br>• 不做法规废止提醒 |
+| **3. 流**<br>*跨空间流转与谁能看* | • 前台 `4.4 组织资料与我的收藏/贡献`<br>• 后台 `5.1 角色与知识库管理`、`5.2 审核管理` | • 前后台共享 `currentUserId` 与角色权限双向同步（明标角色标签；普通用户进后台无权限）；前台仅全局左栏留 1 个后台入口，移除前台组织资料运维操作<br>• 组织资料**不暴露“库筛选”**，按组织与角色授权展示单文件及集合；新增同级 **「我的收藏」虚挂载**（不建副本，源更新同步映射，支持牛皮纸档案袋集合，禁用覆盖与贡献）<br>• 后台 **「知识库管理」** 关闭自动预建与库容/扩库机制，改为超管手动 `＋ 新建知识库` 并关联顶层组织或子组织<br>• **「审核管理」** 移除自动敏感词/脱敏拦截，全权交由人工审核并可归入指定组织知识库与集合 | • 不做个人对个人私下分享<br>• 延后跨子组织/部门自主共享授权<br>• 延后自动规则引擎拦截 |
+| **4. 用**<br>*怎么被查与被 AI 用* | • 前台 `4.3 单文件阅读与唯一 AI`、`4.5 全局搜索`<br>• 后台 `5.4 解析修复与同义词` | • 单文件只读预览 + 全局唯一 AI 入口（速读与锁单文件问答直接匹配原文高亮）<br>• 携带文件/问答上下文去工作台、事项、笔记<br>• 首页全局同义词扩搜 + 后台解析报错重修<br>• 独立容器部署提供标准 API 与 MCP 接口 | • 不做库内在线编辑<br>• 不做多库选择/跨库混合问答（统一交由分身全局承接） |
+---
+
+# 02 在组织智能体里的位置，以及自身五层业务架构
+
+<div class="cue-bar"><strong>🔗 承接上章 → 开启下章：</strong>9 个模块确定后，先从外部看清资料库与组织智能体其他模块的上下游边界（2.1），再从内部用一张标准的<strong>五层业务架构图</strong>把全部模块组装成清晰骨架（2.2）。</div>
+
+## 2.1 在组织智能体平台里的位置
+
+<figure class="diagram">
+  <figcaption><span>图 2-1 资料库在组织智能体五大模块中的上下游分工图</span><span>正交总线连接：上游只收 4 处正式定稿，下游反哺办公现场与分身 AI</span></figcaption>
+  <svg viewBox="0 0 940 206" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="m21" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#475569"/></marker>
+      <marker id="m21b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#2563eb"/></marker>
+    </defs>
+    <rect x="10" y="10" width="920" height="186" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+
+    <rect x="24" y="22" width="248" height="46" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="148" y="42" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">工作台（深度写作现场）</text>
+    <text x="148" y="59" text-anchor="middle" font-size="10" fill="#475569">临时过程文件不入库 · 仅最终成品右键存入</text>
+
+    <rect x="24" y="79" width="248" height="46" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="148" y="99" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">事项（任务交办与验收现场）</text>
+    <text x="148" y="116" text-anchor="middle" font-size="10" fill="#475569">推进过程归事项 · 仅办结归档成品右键存入</text>
+
+    <rect x="24" y="136" width="248" height="46" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="148" y="156" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">群聊 &amp; 笔记（沟通与思考草稿现场）</text>
+    <text x="148" y="173" text-anchor="middle" font-size="10" fill="#475569">碎片草稿留笔记 · 仅正式文档与定稿存入</text>
+
+    <!-- Left Straight Horizontal Arrows -->
+    <line x1="272" y1="45" x2="334" y2="45" stroke="#475569" stroke-width="1.5" marker-end="url(#m21)"/>
+    <line x1="272" y1="102" x2="334" y2="102" stroke="#475569" stroke-width="1.5" marker-end="url(#m21)"/>
+    <line x1="272" y1="159" x2="334" y2="159" stroke="#475569" stroke-width="1.5" marker-end="url(#m21)"/>
+
+    <rect x="338" y="20" width="264" height="164" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+    <text x="470" y="46" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1d4ed8">★ 资料库（独立代码模块 · 独立容器）</text>
+    <rect x="354" y="60" width="232" height="46" rx="6" fill="#ffffff" stroke="#93c5fd"/>
+    <text x="470" y="80" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">个人资料（每人 1 个个人库）</text>
+    <text x="470" y="97" text-anchor="middle" font-size="10" fill="#475569">本地上传与外部沉淀定稿 · 自由归类</text>
+    <rect x="354" y="118" width="232" height="48" rx="6" fill="#ffffff" stroke="#93c5fd"/>
+    <text x="470" y="138" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">组织资料（1 公共库 + 1 部门 1 库）</text>
+    <text x="470" y="155" text-anchor="middle" font-size="10" fill="#475569">权威制度与审批入库成果 · 全员只读</text>
+
+    <!-- Right Straight Horizontal Arrows -->
+    <line x1="602" y1="57" x2="664" y2="57" stroke="#2563eb" stroke-width="1.6" marker-end="url(#m21b)"/>
+    <line x1="602" y1="145" x2="664" y2="145" stroke="#475569" stroke-width="1.5" marker-end="url(#m21)"/>
+
+    <rect x="668" y="26" width="248" height="62" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+    <text x="792" y="49" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">★ 分身 AI（MCP 接口全局检索）</text>
+    <text x="792" y="69" text-anchor="middle" font-size="10" fill="#1e293b">在当前员工有权查看的库范围内调取依据</text>
+
+    <rect x="668" y="114" width="248" height="62" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="792" y="137" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">反哺办公现场（工作台 / 事项 / 笔记）</text>
+    <text x="792" y="157" text-anchor="middle" font-size="10" fill="#475569">携带单文件或问答上下文去写稿、派单、摘录</text>
+  </svg>
+</figure>
+
+## 2.2 资料库自身的五层业务架构图（点击模块可直达第 04 / 05 章实现泳道）
+
+<figure class="diagram">
+  <figcaption><span>图 2-2 资料库模块五层业务架构与对外接口全景图</span><span>按「接入层 ➔ 前台应用层 ➔ 后台管控层 ➔ 核心能力层 ➔ 数据存储层」分层构建，点击模块框可跳转</span></figcaption>
+  <svg viewBox="0 0 940 356" xmlns="http://www.w3.org/2000/svg">
+    <rect x="10" y="10" width="920" height="336" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+
+    <!-- Layer 1: Ingestion Layer -->
+    <rect x="20" y="20" width="762" height="54" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="72" y="51" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">1. 接入层</text>
+    <line x1="124" y1="26" x2="124" y2="68" stroke="#cbd5e1"/>
+    <rect x="136" y="29" width="170" height="36" rx="5" fill="#ffffff" stroke="#94a3b8"/>
+    <text x="221" y="51" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">本地单一上传入口(自动识别)</text>
+    <rect x="316" y="29" width="146" height="36" rx="5" fill="#ffffff" stroke="#94a3b8"/>
+    <text x="389" y="51" text-anchor="middle" font-size="10.5" fill="#334155">工作台最终成品右键存入</text>
+    <rect x="472" y="29" width="146" height="36" rx="5" fill="#ffffff" stroke="#94a3b8"/>
+    <text x="545" y="51" text-anchor="middle" font-size="10.5" fill="#334155">事项结项归档右键存入</text>
+    <rect x="628" y="29" width="142" height="36" rx="5" fill="#ffffff" stroke="#94a3b8"/>
+    <text x="699" y="51" text-anchor="middle" font-size="10.5" fill="#334155">群聊正式文档右键存入</text>
+
+    <!-- Layer 2: Frontend App Layer -->
+    <rect x="20" y="84" width="762" height="62" rx="6" fill="#eff6ff" stroke="#93c5fd"/>
+    <text x="72" y="112" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">2. 应用层</text>
+    <text x="72" y="128" text-anchor="middle" font-size="10" fill="#1e40af">（前台员工）</text>
+    <line x1="124" y1="90" x2="124" y2="140" stroke="#93c5fd"/>
+
+    <a class="jump-node" href="#mod-1">
+      <rect class="node-card" x="136" y="94" width="118" height="42" rx="5" fill="#ffffff" stroke="#2563eb" stroke-width="1.4"/>
+      <text x="195" y="113" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">4.1 文件入库 ↗</text>
+      <text x="195" y="128" text-anchor="middle" font-size="9.5" fill="#475569">同名覆盖/同源打标</text>
+    </a>
+    <a class="jump-node" href="#mod-2">
+      <rect class="node-card" x="262" y="94" width="132" height="42" rx="5" fill="#ffffff" stroke="#2563eb" stroke-width="1.4"/>
+      <text x="328" y="113" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">4.2 个人资料管理 ↗</text>
+      <text x="328" y="128" text-anchor="middle" font-size="9.5" fill="#475569">类目树/定期AI分页</text>
+    </a>
+    <a class="jump-node" href="#mod-3">
+      <rect class="node-card" x="402" y="94" width="132" height="42" rx="5" fill="#ffffff" stroke="#2563eb" stroke-width="1.4"/>
+      <text x="468" y="113" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">4.3 阅读与唯一AI ↗</text>
+      <text x="468" y="128" text-anchor="middle" font-size="9.5" fill="#475569">匹配原文定位问答</text>
+    </a>
+    <a class="jump-node" href="#mod-4">
+      <rect class="node-card" x="542" y="94" width="124" height="42" rx="5" fill="#ffffff" stroke="#2563eb" stroke-width="1.4"/>
+      <text x="604" y="113" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">4.4 组织资料 ↗</text>
+      <text x="604" y="128" text-anchor="middle" font-size="9.5" fill="#475569">下拉+搜索/实时收藏</text>
+    </a>
+    <a class="jump-node" href="#mod-5">
+      <rect class="node-card" x="674" y="94" width="98" height="42" rx="5" fill="#ffffff" stroke="#2563eb" stroke-width="1.4"/>
+      <text x="723" y="113" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">4.5 全局搜 ↗</text>
+      <text x="723" y="128" text-anchor="middle" font-size="9.5" fill="#475569">同义词扩搜</text>
+    </a>
+
+    <!-- Layer 3: Backend Governance Layer -->
+    <rect x="20" y="156" width="762" height="62" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="72" y="184" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">3. 管控层</text>
+    <text x="72" y="200" text-anchor="middle" font-size="10" fill="#475569">（后台管理员）</text>
+    <line x1="124" y1="162" x2="124" y2="212" stroke="#cbd5e1"/>
+
+    <a class="jump-node" href="#mod-6">
+      <rect class="node-card" x="136" y="166" width="150" height="42" rx="5" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+      <text x="211" y="185" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">5.1 角色权限配置 ↗</text>
+      <text x="211" y="200" text-anchor="middle" font-size="9.5" fill="#475569">导架构建库/可见库×菜单</text>
+    </a>
+    <a class="jump-node" href="#mod-7">
+      <rect class="node-card" x="296" y="166" width="150" height="42" rx="5" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+      <text x="371" y="185" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">5.2 部门库单级审批 ↗</text>
+      <text x="371" y="200" text-anchor="middle" font-size="9.5" fill="#475569">独立副本/敏感词扫描</text>
+    </a>
+    <a class="jump-node" href="#mod-8">
+      <rect class="node-card" x="456" y="166" width="164" height="42" rx="5" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+      <text x="538" y="185" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">5.3 标签与后台AI治理 ↗</text>
+      <text x="538" y="200" text-anchor="middle" font-size="9.5" fill="#1e293b">强预警改合删/后台分页处理</text>
+    </a>
+    <a class="jump-node" href="#mod-9">
+      <rect class="node-card" x="630" y="166" width="142" height="42" rx="5" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+      <text x="701" y="185" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">5.4 解析与同义词 ↗</text>
+      <text x="701" y="200" text-anchor="middle" font-size="9.5" fill="#475569">报错重修/简称映射</text>
+    </a>
+
+    <!-- Layer 4: Shared Capability Layer -->
+    <rect x="20" y="228" width="762" height="50" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="72" y="257" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">4. 能力层</text>
+    <line x1="124" y1="234" x2="124" y2="272" stroke="#cbd5e1"/>
+    <rect x="136" y="237" width="120" height="32" rx="5" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="196" y="257" text-anchor="middle" font-size="10" fill="#334155">异步解析与文本提取</text>
+    <rect x="264" y="237" width="124" height="32" rx="5" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="326" y="257" text-anchor="middle" font-size="10" fill="#334155">向量+全文混合检索</text>
+    <rect x="396" y="237" width="118" height="32" rx="5" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="455" y="257" text-anchor="middle" font-size="10" fill="#334155">单文件速读与问答</text>
+    <rect x="522" y="237" width="124" height="32" rx="5" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="584" y="257" text-anchor="middle" font-size="10" fill="#334155">同源标签生成与巡检</text>
+    <rect x="654" y="237" width="118" height="32" rx="5" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="713" y="257" text-anchor="middle" font-size="10" fill="#334155">基础敏感词自动校验</text>
+
+    <!-- Layer 5: Data Storage Layer -->
+    <rect x="20" y="288" width="762" height="48" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+    <text x="72" y="316" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">5. 数据层</text>
+    <line x1="124" y1="294" x2="124" y2="330" stroke="#93c5fd"/>
+    <rect x="136" y="296" width="196" height="32" rx="5" fill="#ffffff" stroke="#93c5fd"/>
+    <text x="234" y="316" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">个人库 Personal_KB（1人1库）</text>
+    <rect x="340" y="296" width="204" height="32" rx="5" fill="#ffffff" stroke="#93c5fd"/>
+    <text x="442" y="316" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">组织公共库 Org_KB（全单位1个）</text>
+    <rect x="552" y="296" width="220" height="32" rx="5" fill="#ffffff" stroke="#93c5fd"/>
+    <text x="662" y="316" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">子组织/部门库 Org_KB_Dept（1部门1库）</text>
+
+    <!-- Right Vertical Pillar: External API & MCP Pillar -->
+    <rect x="794" y="20" width="126" height="316" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="857" y="48" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">对外接口层</text>
+    <line x1="808" y1="60" x2="906" y2="60" stroke="#cbd5e1"/>
+    <rect x="806" y="76" width="102" height="58" rx="5" fill="#eff6ff" stroke="#2563eb"/>
+    <text x="857" y="101" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">★ MCP 接口</text>
+    <text x="857" y="119" text-anchor="middle" font-size="9.5" fill="#1e293b">供分身全局检索</text>
+    <rect x="806" y="148" width="102" height="58" rx="5" fill="#ffffff" stroke="#94a3b8"/>
+    <text x="857" y="173" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">标准 REST API</text>
+    <text x="857" y="191" text-anchor="middle" font-size="9.5" fill="#475569">入库/清单/上下文</text>
+    <rect x="806" y="220" width="102" height="98" rx="5" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="857" y="246" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">统一鉴权红线</text>
+    <text x="857" y="266" text-anchor="middle" font-size="9.5" fill="#64748b">必传 user_id</text>
+    <text x="857" y="283" text-anchor="middle" font-size="9.5" fill="#64748b">验可见库范围；</text>
+    <text x="857" y="300" text-anchor="middle" font-size="9.5" fill="#64748b">收藏底层防重</text>
+  </svg>
+</figure>
+
+---
+
+# 03 核心架构设计：库怎么建，以及为什么这样建
+
+<div class="cue-bar"><strong>🔗 承接上章 → 开启下章：</strong>本章专门把数据层的「固定库结构设计」与不让子组织/部门按业务拆建多个子库的 4 条底层理由一次讲透，后面第 04、05 章所有前后台模块均围绕这一库结构展开。</div>
+
+## 3.1 库的建设方式：空间 ➔ 固定库 ➔ 单文件
+
+<figure class="diagram">
+  <figcaption><span>图 3-1 两大业务空间与三种固定库的正交映射结构图</span><span>无资料包聚合层，单文件为解析、覆盖、收藏、审批与上下架的唯一最小单元</span></figcaption>
+  <svg viewBox="0 0 940 176" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="m31a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#475569"/></marker>
+      <marker id="m31ab" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#2563eb"/></marker>
+    </defs>
+    <rect x="10" y="10" width="920" height="156" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+
+    <rect x="26" y="60" width="154" height="56" rx="7" fill="#ffffff" stroke="#0f172a" stroke-width="1.6"/>
+    <text x="103" y="93" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">资料库存储底座</text>
+
+    <!-- Orthogonal split -->
+    <path d="M 180 88 L 206 88 L 206 49 L 232 49" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#m31a)"/>
+    <path d="M 206 88 L 206 122 L 232 122" fill="none" stroke="#2563eb" stroke-width="1.6" marker-end="url(#m31ab)"/>
+
+    <rect x="236" y="22" width="332" height="54" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="402" y="45" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">个人资料：固定每人 1 个个人库（Personal_KB）</text>
+    <text x="402" y="63" text-anchor="middle" font-size="10" fill="#475569">仅本人读写 · 挂载个人类目文件夹与文件标签</text>
+
+    <rect x="236" y="92" width="332" height="60" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+    <text x="402" y="115" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">★ 组织资料：1 个公共库 + 每部门固定 1 个子组织/部门库</text>
+    <text x="402" y="135" text-anchor="middle" font-size="10" fill="#1e293b">严禁子组织/部门按业务自建多个子库 · 库内无文件夹全靠标签</text>
+
+    <!-- Orthogonal merge -->
+    <path d="M 568 49 L 592 49 L 592 88 L 616 88" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#m31a)"/>
+    <path d="M 568 122 L 592 122 L 592 88" fill="none" stroke="#2563eb" stroke-width="1.6"/>
+
+    <rect x="620" y="52" width="292" height="72" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="766" y="78" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">唯一最小单元：单文件（File）</text>
+    <text x="766" y="98" text-anchor="middle" font-size="10.5" fill="#475569">砍除资料包层级 · 大文件走后台异步解析队列</text>
+  </svg>
+</figure>
+
+> **贯通全系统的入库与治理基线（v7.0）**：所有入库途径遇到**同名文件一律弹窗确认直接覆盖**；前后台聚合容器统一称为 **「集合」**；上传弹窗均**不再预填 AI 标签**，仅在文件入库解析完成（`解析完成`）后，于编辑/属性弹窗中按需点击 `✦ AI 生成标签`。
+
+## 3.2 为什么严禁子组织/部门按业务拆建多个子库？
+
+<figure class="diagram">
+  <figcaption><span>图 3-2 「子组织/部门按业务拆建多个子库」与「固定 1 部门 1 库 + 多维标签」核心差异总览图</span><span>即使子组织/部门十分克制仅建法规、造价、案例 3 个子库，拆库在唯一事实源与运维上依然不成立</span></figcaption>
+  <svg viewBox="0 0 940 208" xmlns="http://www.w3.org/2000/svg">
+    <rect x="10" y="10" width="920" height="188" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+    <rect x="10" y="10" width="920" height="34" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/>
+    <line x1="470" y1="10" x2="470" y2="198" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="240" y="32" text-anchor="middle" font-size="12" font-weight="700" fill="#b91c1c">✕ 子组织/部门拆多个业务库（如：法规库 / 造价库 / 案例库）</text>
+    <text x="705" y="32" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">★ 固定 1 部门 1 库 + 多维标签（子组织/部门唯一库）</text>
+
+    <rect x="26" y="54" width="428" height="28" rx="5" fill="#fff1f2" stroke="#dc2626" stroke-dasharray="4 3"/>
+    <text x="240" y="72" text-anchor="middle" font-size="11" font-weight="700" fill="#b91c1c">1. 跨类文件放 1 库会漏查，复制放 3 库则改一漏二新旧打架</text>
+    <rect x="486" y="54" width="428" height="28" rx="5" fill="#eff6ff" stroke="#2563eb"/>
+    <text x="700" y="72" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">1. 物理只存唯一 1 份真身，同时挂多个标签，覆盖一次全局生效</text>
+
+    <rect x="26" y="90" width="428" height="28" rx="5" fill="#ffffff" stroke="#94a3b8"/>
+    <text x="240" y="108" text-anchor="middle" font-size="11" fill="#0f172a">2. 多向量库各取 Top-K 易截断或需额外跨库重排算力补救</text>
+    <rect x="486" y="90" width="428" height="28" rx="5" fill="#ffffff" stroke="#94a3b8"/>
+    <text x="700" y="108" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">2. 同部门语料共享同一向量与词频空间，一次排出全局最准 Top-K</text>
+
+    <rect x="26" y="126" width="428" height="28" rx="5" fill="#ffffff" stroke="#94a3b8"/>
+    <text x="240" y="144" text-anchor="middle" font-size="11" fill="#0f172a">3. 业务口径合并改名时需迁文档、合索引、改权限与 Agent 引用</text>
+    <rect x="486" y="126" width="428" height="28" rx="5" fill="#ffffff" stroke="#94a3b8"/>
+    <text x="700" y="144" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">3. 库锚定稳定部门权责，标签跟业务变化（后台 3 秒改名/合并对齐）</text>
+
+    <rect x="26" y="162" width="428" height="26" rx="5" fill="#ffffff" stroke="#94a3b8"/>
+    <text x="240" y="179" text-anchor="middle" font-size="11" fill="#0f172a">4. 自建《综合库》《专项库》语义重叠，临时命名无法靠 Prompt 规范</text>
+    <rect x="486" y="162" width="428" height="26" rx="5" fill="#eff6ff" stroke="#2563eb"/>
+    <text x="700" y="179" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">4. 分身固定直查「个人库 + 公共库 + 所属部门库」，链路完全确定</text>
+  </svg>
+</figure>
+
+#### 理由一：容器互斥 vs 文件多维属性 —— 拆库必然破坏「唯一事实源（SSOT）」
+- **真实日常场景（非极端）**：某子组织/部门（如投资评审部门）建了 3 个规矩的库：《政策法规库》《造价标准库》《评审案例库》。现在来了一份核心文件《2026智算项目造价评审管理办法（附标准案例）.pdf》——**它同时属于这三类，该放进哪个库？**
+- **拆多库的死结**：“库”是互斥容器，一份文件只能选一个家：
+  - **只放 1 个库**（如放进《法规库》）➔ 去查造价或案例库时**直接漏掉**这份核心文件；
+  - **复制塞进 3 个库** ➔ 三个月后文件修订覆盖时，改了《法规库》那份，忘了改《案例库》里的旧副本——**同一个子组织/部门内部立刻出现一新一旧两个矛盾数字，AI 同时召回自相矛盾的口径**。
+- **固定 1 部门 1 库 + 标签**：文件在子组织/部门库里**物理上永远只有唯一 1 份真身**（覆盖一次全局生效），身上同时挂 `#法规` `#造价` `#案例` 三个标签，从任何维度查都指向同一份最新真身，从根源上消灭同部门新旧口径打架。
+
+#### 理由二：RAG 混合检索底层数学 —— 人为拆碎同部门语料，会导致「跨库凑数噪音」与「相关性分数失真」——【可能工程上可以解决这个问题】
+- **综合检索场景**：当用户或分身问一个正常综合问题（如*“按最新规定核对这份方案的算力单价，并参考往年案例给评审建议”*）时，答案横跨法规、造价、案例：
+  - **拆成 3 个独立向量库**：检索器被迫去 3 个库分别取 `Top-K`（如各取前 3 段拼成 9 段）。哪怕真答案全在《造价库》的前 5 段里，《造价库》的第 4、5 段也会被截断丢掉，而《案例库》哪怕毫无相关内容也会硬凑 3 段低分噪音塞给大模型；【可以工程补救】
+  - **跨库分数不可直接比大小**：现代知识库采用「向量 + BM25 全文词频」混合检索。拆成多个独立库后，每个小库的词频统计分布（IDF）不同，**A 库的 `0.8 分` 和 B 库的 `0.8 分` 不在同一把尺子上**，硬拼排序必然失真。
+  - **【这个是更底层的事实】**：独立 BM25 索引，IDF 基于本库文档统计，原始分数不能直接横向对比。但同样有工程补救：
+    - 做分数归一、校准；
+    - 不靠原始 BM25 分数排序，交给跨库统一 `rerank` 模型来打分（`rerank` 模型看的是【问题 + 片段】语义匹配，不再依赖原来的 BM25 / 向量原始分，这个标尺不一致问题就被掩盖掉了）。
+- **固定 1 部门 1 库**：同一子组织/部门的同构业务语料天然在**同一个词频与向量统计空间**内统一算分，无需多库扇出补救即可一次直接取出最准的 `Top-K`，既不截断真答案，也不硬塞凑数噪音。
+
+#### 理由三：重容器必须锚定「稳定的权责边界」，不能锚定「随时间变化的业务分类」
+- **什么东西该建成“库”？** 只有文件的**所有权（谁维护）、审批权（谁签字入库）、保密可见边界（默认哪些人能看）**发生变化时，才需要用“库”做物理隔离——在政企组织里，这三件事天然且长期稳定地跟着**「子组织/部门」**走（所以 `1 公共库 + 1 部门 1 库` 锚定的是最稳定的权责边界）。**且如果设立可自行建库，还会新增维护范围，和数据可见授权粒度。**
+- **什么东西该做成“标签”？** **客户内部的业务专题与内容分类是每年都在变的**：
+  - **如果把业务分类建成物理库**：明年口径调整、业务合并时，拆分/迁移物理向量库、改外部 MCP 引用 ID 伤筋动骨；**即：“原来【一网统管库】、【城市数字化库】是两个独立库。业务合并之后，你不能只改名字；你要做文档迁移、合并向量索引、合并审批流、统一权限、修改所有 Agent 对这两个库的引用。”**
+  - **如果把业务分类做成单库内的标签**：口径变了，子组织/部门管理员在后台点一下「标签改名 / 标签合并（核对关联 `X` 份文件）」，**3 秒钟全量历史文件无损对齐新口径**，底层物理向量库完全不用动。
+- **物理容量上限与业务分类彻底解耦**：单库海量文件存储扩容属底层基础设施范畴（详见第 `06` 章议题 1 架构确认），绝不把底层存储扩展混淆成业务分类建库。
+
+#### 理由四：给分身（Agent）消除「人类命名容器的语义重叠黑盒」
+- **多库命名歧义**：子组织/部门一旦自建多个业务库（如《日常综合库》与《重点专项库》），这两个名字在语义上本身就是重叠模糊的——大模型调 MCP 时无法仅凭库名判断一份通知属于“日常”还是“专项”，**而临时性行为无法在底层使用 prompt 进行规范**，只能靠猜或全量盲查。
+- **固定 1 部门 1 库**：分身不需要猜测人类分抽屉的主观逻辑，**直接按用户身份锁定确定性的「个人库 + 公共库 + 所属子组织/部门库」，再用从文档正文里长出来的标准标签做精确过滤**，检索链路完全确定、可预期。
+
+---
+
+# 04 前台五大业务模块实现逻辑（顺着单文件使用流程展开）
+
+<div class="cue-bar"><strong>🔗 承接架构层落地前台：</strong>顺着普通员工使用一份资料的自然顺序——<strong>① 文件入库（4.1） ➔ ② 个人资料管理、定期 AI 标签巡检与流出（4.2） ➔ ③ 单文件阅读与唯一 AI（4.3） ➔ ④ 组织资料平铺、互补筛选与实时收藏（4.4） ➔ ⑤ 首页全局搜索（4.5）</strong>，逐模块展示原型演示位与正交泳道逻辑。</div>
+
+## 4.1 模块一：文件进入个人资料（场景化上传、解析状态与外部存入）
+
+<div class="proto-slot" data-slot="1">
+  <div class="proto-slot-bar">
+    <strong>🎬 原型演示空间 #1｜场景化上传（已归类锁定当前集合 / 未归类可选）&amp; 解耦 AI 标签时机</strong>
+    <div class="proto-slot-actions">
+      <a class="proto-link-btn" href="materials-prototype-lite.html" target="_blank">↗ 打开前台交互原型</a>
+      <button type="button" class="proto-clear-btn" onclick="clearProtoMedia(this)">✕ 移除媒体</button>
+      <label class="proto-upload-lbl">📂 载入截图 / MP4 视频<input type="file" accept="image/*,video/*" onchange="loadProtoMedia(this)"></label>
+    </div>
+  </div>
+  <div class="proto-slot-stage">
+    <div class="proto-slot-hint">v7.0 无视频底稿占位：支持后续通过右上角载入最新截图或录制视频</div>
+    <div class="proto-slot-pills">
+      <span class="proto-pill">重点 ①：已归类顶层仅留「＋ 新建集合」；集合内点「上传到当前集合」文件夹直接平铺不新建集合</span>
+      <span class="proto-pill">重点 ②：上传弹窗不预填 AI 标签，入库先入「解析中」后转「解析完成」</span>
+      <span class="proto-pill">重点 ③：解析完成后于编辑弹窗开放「✦ AI 生成标签」；同名文件确认覆盖</span>
+    </div>
+    <img class="proto-media-img" alt="原型截图预览">
+    <video class="proto-media-vid" controls preload="metadata"></video>
+  </div>
+</div>
+
+### 4.1.1 单一入口自动识别、同名覆盖判断与同源高频标签推荐流
+
+<figure class="diagram">
+  <figcaption><span>图 4-1 个人资料入库、同名覆盖判断与推荐同源高频标签双泳道流程图</span><span>去掉“单文件/批量”二选一按钮；推荐标签与员工所属子组织/公共库同源，亦支持用户自建标签</span></figcaption>
+  <svg viewBox="0 0 940 238" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="m41f" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#475569"/></marker>
+      <marker id="m41fb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#2563eb"/></marker>
+      <marker id="m41fr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#dc2626"/></marker>
+    </defs>
+
+    <rect x="10" y="10" width="920" height="104" fill="#f8fafc" stroke="#cbd5e1"/>
+    <rect x="10" y="114" width="920" height="114" fill="#ffffff" stroke="#cbd5e1"/>
+    <line x1="112" y1="10" x2="112" y2="228" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="61" y="66" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">操作员工</text>
+    <text x="61" y="175" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">系统处理</text>
+
+    <rect x="128" y="26" width="214" height="68" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="235" y="51" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">① 点唯一「上传」或外部右键存入</text>
+    <text x="235" y="71" text-anchor="middle" font-size="10.5" fill="#475569">自动识别单/多文件与文件夹平铺</text>
+
+    <line x1="235" y1="94" x2="235" y2="134" stroke="#475569" stroke-width="1.5" marker-end="url(#m41f)"/>
+
+    <rect x="128" y="136" width="214" height="68" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="235" y="161" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">② 校验个人在库文件是否同名</text>
+    <text x="235" y="181" text-anchor="middle" font-size="10.5" fill="#475569">不与回收站已删文件冲突</text>
+
+    <path d="M 342 170 L 382 170" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#m41fr)"/>
+    <text x="362" y="163" text-anchor="middle" font-size="9.5" font-weight="700" fill="#dc2626">同名</text>
+    <rect x="384" y="136" width="230" height="68" rx="7" fill="#fff1f2" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <text x="499" y="161" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b91c1c">弹窗确认直接覆盖原文件</text>
+    <text x="499" y="181" text-anchor="middle" font-size="10.5" fill="#dc2626">原地替换并重新解析正文，不留V1/V2</text>
+
+    <path d="M 290 136 L 290 105 L 499 105 L 499 96" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#m41f)"/>
+    <text x="336" y="128" font-size="9.5" fill="#475569">不同名</text>
+    <line x1="499" y1="136" x2="499" y2="96" stroke="#475569" stroke-width="1.5" marker-end="url(#m41f)"/>
+
+    <rect x="384" y="26" width="230" height="68" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+    <text x="499" y="51" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">★ ③ 选类目 + 推荐同源高频标签</text>
+    <text x="499" y="71" text-anchor="middle" font-size="10" fill="#1e293b">与所属组织标签同源，支持自建或跳过</text>
+
+    <path d="M 614 60 L 656 60 L 656 170 L 682 170" fill="none" stroke="#2563eb" stroke-width="1.6" marker-end="url(#m41fb)"/>
+    <rect x="684" y="136" width="230" height="68" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="799" y="161" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">④ 落入个人库并定期触发 AI 巡检</text>
+    <text x="799" y="181" text-anchor="middle" font-size="10" fill="#475569">缺标/可调标签/近似件进前台分页建议</text>
+  </svg>
+</figure>
+
+<div class="aux-notes">
+  <ul>
+    <li><strong>入口与来源标识</strong>：工作台最终产物、事项归档文件、群聊正式文档右键存入个人库后，分别标记<code>工作台·沉淀</code>、<code>事项·沉淀</code>、<code>群聊·沉淀</code>；入库时类目与标签均可留空跳过，零强制填表负担。</li>
+  </ul>
+</div>
+
+## 4.2 模块二：个人资料管理（已归类集合/未归类）、通知铃铛 AI 治理与流出
+
+<div class="proto-slot" data-slot="2">
+  <div class="proto-slot-bar">
+    <strong>🎬 原型演示空间 #2｜「已归类资料」集合平铺、「未归类资料」单文件及右上角通知铃铛 AI 治理</strong>
+    <div class="proto-slot-actions">
+      <a class="proto-link-btn" href="materials-prototype-lite.html" target="_blank">↗ 打开前台交互原型</a>
+      <button type="button" class="proto-clear-btn" onclick="clearProtoMedia(this)">✕ 移除媒体</button>
+      <label class="proto-upload-lbl">📂 载入截图 / MP4 视频<input type="file" accept="image/*,video/*" onchange="loadProtoMedia(this)"></label>
+    </div>
+  </div>
+  <div class="proto-slot-stage">
+    <div class="proto-slot-hint">v7.0 无视频底稿占位：展示已归类集合顶层跨集合与文件名检索、高频多选标签与铃铛弹窗</div>
+    <div class="proto-slot-pills">
+      <span class="proto-pill">重点 ①：已归类资料（集合平铺，搜集合名与集合内文件名）+ 未归类资料</span>
+      <span class="proto-pill">重点 ②：高频标签多选跨全部个人资料匹配</span>
+      <span class="proto-pill">重点 ③：AI 治理收口至右上角「通知铃铛」弹窗（仅文件口径冲突等，已移除标签巡检与原件更新分页）</span>
+    </div>
+    <img class="proto-media-img" alt="原型截图预览">
+    <video class="proto-media-vid" controls preload="metadata"></video>
+  </div>
+</div>
+
+### 4.2.1 定期批量 AI 标签巡检建议、极简筛选栏（仅搜索框+左 Top 8）与勾选 4 出口分流
+
+<figure class="diagram">
+  <figcaption><span>图 4-2 个人定期 AI 标签巡检分页确认（左轨）与极简类目搜索及勾选 4 出口流转（右轨）双泳道图</span><span>个人已有类目切分，每类文件少 ➔ 只留搜索框（支持 #标签）+ 左侧 Top 8，去掉下拉框</span></figcaption>
+  <svg viewBox="0 0 940 282" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="m42f" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#475569"/></marker>
+      <marker id="m42fb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#2563eb"/></marker>
+    </defs>
+
+    <rect x="10" y="10" width="920" height="128" fill="#f8fafc" stroke="#cbd5e1"/>
+    <rect x="10" y="138" width="920" height="134" fill="#ffffff" stroke="#cbd5e1"/>
+    <line x1="108" y1="10" x2="108" y2="272" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="59" y="78" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">操作员工</text>
+    <text x="59" y="209" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">系统与下游</text>
+
+    <!-- Left Track: Positive Natural Order ① -> ② -> ③ -->
+    <rect x="122" y="26" width="144" height="62" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="194" y="50" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">① 上传选同源推荐标签</text>
+    <text x="194" y="68" text-anchor="middle" font-size="9.5" fill="#475569">也可自建标签或先跳过</text>
+
+    <line x1="194" y1="88" x2="194" y2="152" stroke="#475569" stroke-width="1.5" marker-end="url(#m42f)"/>
+
+    <rect x="122" y="154" width="234" height="62" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="239" y="178" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">② AI 定期批量检查个人文件与标签</text>
+    <text x="239" y="196" text-anchor="middle" font-size="9.5" fill="#475569">识别可归入其他更优标签/类目或近似件</text>
+
+    <path d="M 316 154 L 316 90" fill="none" stroke="#2563eb" stroke-width="1.6" marker-end="url(#m42fb)"/>
+
+    <rect x="276" y="26" width="174" height="62" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+    <text x="363" y="50" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">★ ③ 首页分页点「处理」</text>
+    <text x="363" y="68" text-anchor="middle" font-size="9.5" fill="#1e293b">前台建议调整，点确认才生效</text>
+
+    <line x1="464" y1="22" x2="464" y2="262" stroke="#cbd5e1" stroke-dasharray="4 3"/>
+
+    <!-- Right Track: Minimal Search + Top 8 + 4 Orthogonal Exports -->
+    <rect x="480" y="26" width="210" height="62" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="585" y="50" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">左选类目/Top8 + 仅留搜索框</text>
+    <text x="585" y="68" text-anchor="middle" font-size="9.5" fill="#475569">支持搜词/#标签(无下拉框)；勾选文件</text>
+
+    <line x1="690" y1="57" x2="716" y2="57" stroke="#475569" stroke-width="1.5" marker-end="url(#m42f)"/>
+
+    <rect x="718" y="26" width="198" height="62" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="817" y="50" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">出口 1：批量删除 / 下载</text>
+    <text x="817" y="68" text-anchor="middle" font-size="9.5" fill="#475569">删类目不删文件；无个人私享</text>
+
+    <!-- Orthogonal Bus to 3 Downstream Exits -->
+    <path d="M 585 88 L 585 120 L 548 120 L 548 152" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#m42f)"/>
+    <path d="M 585 120 L 698 120 L 698 152" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#m42f)"/>
+    <path d="M 698 120 L 846 120 L 846 152" fill="none" stroke="#2563eb" stroke-width="1.6" marker-end="url(#m42fb)"/>
+
+    <rect x="480" y="154" width="136" height="62" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="548" y="178" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">出口 2：去事项</text>
+    <text x="548" y="196" text-anchor="middle" font-size="9.5" fill="#475569">带文件建任务派单</text>
+
+    <rect x="628" y="154" width="140" height="62" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="698" y="178" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">出口 3：去工作台</text>
+    <text x="698" y="196" text-anchor="middle" font-size="9.5" fill="#475569">带文件进入写作</text>
+
+    <rect x="778" y="154" width="138" height="62" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+    <text x="847" y="178" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">★ 出口 4：贡献部门</text>
+    <text x="847" y="196" text-anchor="middle" font-size="9.5" fill="#1e293b">克隆副本送 5.2 审批</text>
+
+    <text x="480" y="246" font-size="10" fill="#64748b">注：个人列表中的「收藏·组织」记录同样可勾选带去事项/工作台，但不可重复提交贡献与上传覆盖。</text>
+  </svg>
+</figure>
+
+## 4.3 模块三：单文件阅读器与右侧全局唯一 AI 助手
+
+<div class="proto-slot" data-slot="3">
+  <div class="proto-slot-bar">
+    <strong>🎬 原型演示空间 #3｜单文件左栏干净原文预览 + 右栏全局唯一 AI 助手（速读跳原文 / 锁单文件问答）</strong>
+    <div class="proto-slot-actions">
+      <a class="proto-link-btn" href="materials-prototype-lite.html" target="_blank">↗ 打开前台交互原型</a>
+      <button type="button" class="proto-clear-btn" onclick="clearProtoMedia(this)">✕ 移除媒体</button>
+      <label class="proto-upload-lbl">📂 载入截图 / MP4 视频<input type="file" accept="image/*,video/*" onchange="loadProtoMedia(this)"></label>
+    </div>
+  </div>
+  <div class="proto-slot-stage">
+    <div class="proto-slot-hint">v7.0 无视频底稿占位：界面无分块编号，点击速读匹配原文高亮；「我的收藏」文件仅支持查看跳转（隐藏上传覆盖与贡献按钮）</div>
+    <div class="proto-slot-pills">
+      <span class="proto-pill">重点 ①：AI 速读三段点击直接匹配原文滚动高亮</span>
+      <span class="proto-pill">重点 ②：锁死当前单文件问答 + 带上下文去工作台</span>
+      <span class="proto-pill">重点 ③：个人自传件可上传覆盖（收藏·组织件隐藏覆盖按钮）</span>
+    </div>
+    <img class="proto-media-img" alt="原型截图预览">
+    <video class="proto-media-vid" controls preload="metadata"></video>
+  </div>
+</div>
+
+### 4.3.1 只读原文预览、AI 速读原文匹配高亮与锁死单文件问答流
+
+<figure class="diagram">
+  <figcaption><span>图 4-3 单文件只读阅读、全局唯一 AI 助手匹配原文定位与工作台衔接三泳道图</span><span>无显式分块序号；个人自传件与收藏组织件均支持单文件 AI 速读/问答，收藏件仅禁上传覆盖正文</span></figcaption>
+  <svg viewBox="0 0 940 306" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="m43f" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#475569"/></marker>
+      <marker id="m43fb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#2563eb"/></marker>
+      <marker id="m43fr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#dc2626"/></marker>
+    </defs>
+
+    <rect x="10" y="10" width="920" height="94" fill="#f8fafc" stroke="#cbd5e1"/>
+    <rect x="10" y="104" width="920" height="100" fill="#ffffff" stroke="#cbd5e1"/>
+    <rect x="10" y="204" width="920" height="92" fill="#f8fafc" stroke="#cbd5e1"/>
+    <line x1="112" y1="10" x2="112" y2="296" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="61" y="61" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">阅读员工</text>
+    <text x="61" y="158" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">唯一AI助手</text>
+    <text x="61" y="254" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">外部与后台</text>
+
+    <rect x="128" y="26" width="212" height="62" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="234" y="50" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">① 点击文件名打开只读预览</text>
+    <text x="234" y="69" text-anchor="middle" font-size="10" fill="#475569">自传件可上传覆盖(收藏件跟随组织)</text>
+
+    <line x1="234" y1="88" x2="234" y2="120" stroke="#475569" stroke-width="1.5" marker-end="url(#m43f)"/>
+
+    <rect x="128" y="122" width="212" height="64" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+    <text x="234" y="147" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">★ ② 全局唯一AI锁死当前单文件</text>
+    <text x="234" y="166" text-anchor="middle" font-size="10.5" fill="#1e293b">不可勾选其他材料或传临时附件</text>
+
+    <path d="M 234 186 L 234 220" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#m43fr)"/>
+    <rect x="128" y="222" width="212" height="58" rx="7" fill="#fff1f2" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <text x="234" y="245" text-anchor="middle" font-size="11" font-weight="700" fill="#b91c1c">若文件解析中 / 解析失败</text>
+    <text x="234" y="263" text-anchor="middle" font-size="10" fill="#dc2626">AI栏置灰提示，失败可一键报后台</text>
+
+    <line x1="340" y1="154" x2="380" y2="154" stroke="#2563eb" stroke-width="1.6" marker-end="url(#m43fb)"/>
+    <rect x="382" y="122" width="256" height="64" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="510" y="147" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">③ 输出 AI 速读三段 &amp; 单文件问答</text>
+    <text x="510" y="166" text-anchor="middle" font-size="10.5" fill="#475569">摘要/关键点/需细看点 + 保存该文件问答</text>
+
+    <line x1="510" y1="122" x2="510" y2="90" stroke="#2563eb" stroke-width="1.6" marker-end="url(#m43fb)"/>
+    <rect x="382" y="26" width="256" height="62" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+    <text x="510" y="50" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">★ ④ 点击要点直接匹配原文高亮</text>
+    <text x="510" y="69" text-anchor="middle" font-size="10.5" fill="#1e293b">左侧自动滚动定位到对应原文句子</text>
+
+    <line x1="638" y1="57" x2="682" y2="57" stroke="#475569" stroke-width="1.5" marker-end="url(#m43f)"/>
+    <rect x="684" y="26" width="228" height="62" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="798" y="50" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">⑤ 点「去做笔记」或「反馈解析异常」</text>
+    <text x="798" y="69" text-anchor="middle" font-size="10.5" fill="#475569">异常工单直推后台 5.4 超管修复队列</text>
+
+    <path d="M 638 154 L 798 154 L 798 220" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#m43f)"/>
+    <rect x="684" y="222" width="228" height="58" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="798" y="245" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">⑥ 将问答上下文和文件带去工作台</text>
+    <text x="798" y="263" text-anchor="middle" font-size="10" fill="#475569">多文件联合分析统一交由工作台承接</text>
+  </svg>
+</figure>
+
+## 4.4 模块四：组织资料（隐藏库筛选）、同级「我的收藏（虚挂载）」与贡献
+
+<div class="proto-slot" data-slot="4">
+  <div class="proto-slot-bar">
+    <strong>🎬 原型演示空间 #4｜组织资料（按授权展示单文件与集合）&amp; 同级「我的收藏」虚挂载</strong>
+    <div class="proto-slot-actions">
+      <a class="proto-link-btn" href="materials-prototype-lite.html" target="_blank">↗ 打开前台交互原型</a>
+      <button type="button" class="proto-clear-btn" onclick="clearProtoMedia(this)">✕ 移除媒体</button>
+      <label class="proto-upload-lbl">📂 载入截图 / MP4 视频<input type="file" accept="image/*,video/*" onchange="loadProtoMedia(this)"></label>
+    </div>
+  </div>
+  <div class="proto-slot-stage">
+    <div class="proto-slot-hint">v7.0 无视频底稿占位：展示组织资料无库筛选与运维入口，以及牛皮纸档案袋集合收藏虚挂载</div>
+    <div class="proto-slot-pills">
+      <span class="proto-pill">重点 ①：组织资料不暴露“库筛选”，按登录角色展示可见单文件与集合，无后台运维按钮</span>
+      <span class="proto-pill">重点 ②：多选标签下拉框 + 搜索框互补筛选</span>
+      <span class="proto-pill">重点 ③：同级「我的收藏」虚挂载（不建副本，源更新同步，支持单文件与牛皮纸档案袋集合，禁覆盖/贡献）</span>
+    </div>
+    <img class="proto-media-img" alt="原型截图预览">
+    <video class="proto-media-vid" controls preload="metadata"></video>
+  </div>
+</div>
+
+### 4.4.1 组织资料无类目平铺流 &amp; 双空间筛选控件差异设计
+
+<figure class="diagram">
+  <figcaption><span>图 4-4a 组织资料按角色可见库合并平铺双泳道图（上）与「个人 vs 组织」筛选栏差异对比（下）</span><span>组织资料无类目且文件量大，「可筛选标签下拉框」与「可搜索输入框」两者互补、缺一不可</span></figcaption>
+  <svg viewBox="0 0 940 294" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="m44f" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#475569"/></marker>
+      <marker id="m44fb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#2563eb"/></marker>
+    </defs>
+
+    <rect x="10" y="10" width="920" height="82" fill="#f8fafc" stroke="#cbd5e1"/>
+    <rect x="10" y="92" width="920" height="82" fill="#ffffff" stroke="#cbd5e1"/>
+    <line x1="112" y1="10" x2="112" y2="174" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="61" y="55" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">访问员工</text>
+    <text x="61" y="137" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">权限与列表</text>
+
+    <rect x="128" y="23" width="212" height="56" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="234" y="47" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">① 点击左侧「组织资料」</text>
+    <text x="234" y="65" text-anchor="middle" font-size="10" fill="#475569">无子目录树、无类目文件夹层级</text>
+
+    <line x1="234" y1="79" x2="234" y2="104" stroke="#475569" stroke-width="1.5" marker-end="url(#m44f)"/>
+
+    <rect x="128" y="106" width="212" height="56" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="234" y="130" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">② 读取当前角色可见库范围</text>
+    <text x="234" y="148" text-anchor="middle" font-size="10" fill="#475569">公共库 + 本子组织/部门库(+特批库)</text>
+
+    <line x1="340" y1="134" x2="380" y2="134" stroke="#2563eb" stroke-width="1.6" marker-end="url(#m44fb)"/>
+
+    <rect x="382" y="106" width="250" height="56" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+    <text x="507" y="130" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">★ ③ 合并已上架单文件全量平铺</text>
+    <text x="507" y="148" text-anchor="middle" font-size="10" fill="#1e293b">左栏同步切换为组织 Top 8 高频标签</text>
+
+    <path d="M 632 134 L 664 134 L 664 51 L 684 51" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#m44f)"/>
+
+    <rect x="686" y="23" width="228" height="56" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+    <text x="800" y="47" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">★ ④ 标签下拉框 + 搜索框互补筛选</text>
+    <text x="800" y="65" text-anchor="middle" font-size="9.5" fill="#1e293b">按后台开关控制下载与收藏按钮显隐</text>
+
+    <!-- Bottom Contrast Strip: Personal vs Org Filter UI -->
+    <rect x="10" y="186" width="450" height="96" rx="7" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="24" y="208" font-size="11" font-weight="700" fill="#0f172a">个人资料（1 人存、1 人找 ➔ 有类目切分，极简筛选）</text>
+    <text x="24" y="229" font-size="10" fill="#475569">• 已有左侧「类目树」切分私人目录，单个类目下文件数量少</text>
+    <text x="24" y="248" font-size="10" fill="#475569">• 控件收口：只留「搜索输入框（支持 #标签）」+ 左侧 Top 8 标签</text>
+    <text x="24" y="267" font-size="10" font-weight="600" fill="#334155">• 去掉标签下拉筛选框，保持个人工作区清爽极简</text>
+
+    <rect x="480" y="186" width="450" height="96" rx="7" fill="#eff6ff" stroke="#2563eb"/>
+    <text x="494" y="208" font-size="11" font-weight="700" fill="#1d4ed8">★ 组织资料（少数人传、百人找 ➔ 无类目平铺，双控件互补）</text>
+    <text x="494" y="229" font-size="10" fill="#1e293b">• 无类目树、全量平铺文件多；子组织/部门核心标签稳定在 10~30 个</text>
+    <text x="494" y="248" font-size="10" fill="#1e293b">• 必须同时提供：「可筛选标签下拉框（看清共多少标签 + 勾选）」</text>
+    <text x="494" y="267" font-size="10" font-weight="700" fill="#1d4ed8">  +「可搜索输入框（直接搜词 / #标签）」两者互补，缺一不可</text>
+  </svg>
+</figure>
+
+### 4.4.2 「向下收藏（方案 A：实时指向原件）」与「向上贡献（独立新副本）」机制对比
+
+<figure class="diagram">
+  <figcaption><span>图 4-4b 跨空间「向下收藏（实时指向组织原件）」与「向上贡献（克隆独立新副本）」数据机制对比图</span><span>收藏项支持单文件 AI 问答与分身调用、正文跟随组织自动最新、个人不可上传覆盖正文</span></figcaption>
+  <svg viewBox="0 0 940 172" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="m44c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#2563eb"/></marker>
+      <marker id="m44cb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#2563eb"/></marker>
+    </defs>
+
+    <rect x="10" y="10" width="450" height="152" rx="8" fill="#f8fafc" stroke="#2563eb" stroke-width="1.4"/>
+    <text x="26" y="32" font-size="11.5" font-weight="700" fill="#1d4ed8">★ A. 向下收藏（组织 ➔ 个人列表）：实时指向组织原件</text>
+    <rect x="26" y="44" width="166" height="48" rx="6" fill="#ffffff" stroke="#94a3b8"/>
+    <text x="109" y="65" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">个人列表项 [收藏·组织]</text>
+    <text x="109" y="81" text-anchor="middle" font-size="9.5" fill="#64748b">可挂个人类目与个人标签</text>
+    <line x1="192" y1="68" x2="262" y2="68" stroke="#2563eb" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#m44c)"/>
+    <text x="227" y="61" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1d4ed8">实时指向</text>
+    <rect x="266" y="44" width="178" height="48" rx="6" fill="#eff6ff" stroke="#2563eb"/>
+    <text x="355" y="65" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">组织库原文件 (唯一真身)</text>
+    <text x="355" y="81" text-anchor="middle" font-size="9.5" fill="#1e293b">组织更新后点开自动看最新版</text>
+    <text x="26" y="112" font-size="10" fill="#1e293b">• 支持单文件 AI 速读/问答、带去工作台/事项；分身从组织库正常调用</text>
+    <text x="26" y="130" font-size="10" fill="#1e293b">• 个人不可上传覆盖其正文；底层不重复写入个人向量库防双份召回</text>
+    <text x="26" y="148" font-size="10" fill="#475569">• 个人取消收藏仅移除列表指向记录，对组织原文件零影响</text>
+
+    <rect x="480" y="10" width="450" height="152" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="496" y="32" font-size="11.5" font-weight="700" fill="#0f172a">★ B. 向上贡献（个人 ➔ 本子组织/部门库）：复制独立新副本</text>
+    <rect x="496" y="44" width="166" height="48" rx="6" fill="#ffffff" stroke="#94a3b8"/>
+    <text x="579" y="65" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">个人库原文件 (file_A)</text>
+    <text x="579" y="81" text-anchor="middle" font-size="9.5" fill="#64748b">员工后续可随意改或删</text>
+    <line x1="662" y1="68" x2="732" y2="68" stroke="#2563eb" stroke-width="1.8" marker-end="url(#m44cb)"/>
+    <text x="697" y="61" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1d4ed8">克隆新ID</text>
+    <rect x="736" y="44" width="178" height="48" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+    <text x="825" y="65" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">部门库独立副本 (file_B)</text>
+    <text x="825" y="81" text-anchor="middle" font-size="9.5" fill="#1e293b">独立存储与向量，彻底隔离</text>
+    <text x="496" y="112" font-size="10" fill="#334155">• 审批入库后，员工修改、覆盖或删除个人 file_A，部门库 file_B 不变</text>
+    <text x="496" y="130" font-size="10" fill="#334155">• 若本子组织/部门库已有同名文件，审批通过时弹窗确认直接覆盖旧件</text>
+    <text x="496" y="148" font-size="10" fill="#475569">• 若员工想基于组织模板改出个人稿，带去工作台或下载修改另存即可</text>
+  </svg>
+</figure>
+
+## 4.5 模块五：首页全局搜索与同义词自动扩展
+
+<div class="proto-slot" data-slot="5">
+  <div class="proto-slot-bar">
+    <strong>🎬 原型演示空间 #5｜首页顶部全局搜索（行业简称自动扩展标准全称并点击直达原文高亮）</strong>
+    <div class="proto-slot-actions">
+      <a class="proto-link-btn" href="materials-prototype-lite.html" target="_blank">↗ 打开前台交互原型</a>
+      <button type="button" class="proto-clear-btn" onclick="clearProtoMedia(this)">✕ 移除媒体</button>
+      <label class="proto-upload-lbl">📂 载入截图 / MP4 视频<input type="file" accept="image/*,video/*" onchange="loadProtoMedia(this)"></label>
+    </div>
+  </div>
+  <div class="proto-slot-stage">
+    <div class="proto-slot-hint">v7.0 无视频底稿占位：展示首页全局搜索工作台（含范围切换、`个人资料 关键词` 前缀识别、正文片段高亮与右侧定位抽屉）</div>
+    <div class="proto-slot-pills">
+      <span class="proto-pill">重点 ①：可读库权限前置白名单</span>
+      <span class="proto-pill">重点 ②：业务同义词扩展召回</span>
+      <span class="proto-pill">重点 ③：底层按原文件排重，点击摘要直达原文高亮</span>
+    </div>
+    <img class="proto-media-img" alt="原型截图预览">
+    <video class="proto-media-vid" controls preload="metadata"></video>
+  </div>
+</div>
+
+### 4.5.1 权限白名单过滤、同义词扩展与排重直达双泳道流
+
+<figure class="diagram">
+  <figcaption><span>图 4-5 首页顶部全局搜索权限白名单过滤、同义词扩展与点击定位双泳道图</span><span>检索池覆盖个人库与全部有权查看的组织库；已收藏的组织文件按原文件唯一命中一次，不重复出现</span></figcaption>
+  <svg viewBox="0 0 940 208" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="m45f" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#475569"/></marker>
+      <marker id="m45fb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#2563eb"/></marker>
+    </defs>
+
+    <rect x="10" y="10" width="920" height="92" fill="#f8fafc" stroke="#cbd5e1"/>
+    <rect x="10" y="102" width="920" height="96" fill="#ffffff" stroke="#cbd5e1"/>
+    <line x1="112" y1="10" x2="112" y2="198" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="61" y="60" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">搜索员工</text>
+    <text x="61" y="154" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">检索服务</text>
+
+    <rect x="128" y="25" width="214" height="60" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="235" y="50" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">① 首页顶部输入搜索关键词</text>
+    <text x="235" y="68" text-anchor="middle" font-size="10.5" fill="#475569">例：搜行业简称「密评 预算」</text>
+
+    <line x1="235" y1="85" x2="235" y2="118" stroke="#475569" stroke-width="1.5" marker-end="url(#m45f)"/>
+
+    <rect x="128" y="120" width="214" height="60" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="235" y="145" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">② 锁定可读库范围并排重</text>
+    <text x="235" y="164" text-anchor="middle" font-size="10" fill="#475569">个人库+可见组织库(收藏指向不重召)</text>
+
+    <line x1="342" y1="150" x2="386" y2="150" stroke="#2563eb" stroke-width="1.6" marker-end="url(#m45fb)"/>
+
+    <rect x="388" y="120" width="252" height="60" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+    <text x="514" y="145" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">★ ③ 匹配同义词表扩展标准全称</text>
+    <text x="514" y="164" text-anchor="middle" font-size="10.5" fill="#1e293b">联合检索文件名、标签与正文段落</text>
+
+    <path d="M 640 150 L 674 150 L 674 55 L 696 55" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#m45f)"/>
+
+    <rect x="698" y="25" width="214" height="60" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="805" y="50" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">④ 点击命中结果直达原文高亮</text>
+    <text x="805" y="68" text-anchor="middle" font-size="10.5" fill="#475569">打开 4.3 阅读页并定位命中句子</text>
+  </svg>
+</figure>
+
+---
+
+# 05 后台四大管控模块与跨角色标准泳道
+
+<div class="cue-bar"><strong>🔗 从前台切入后台管控：</strong>前文已推导出个人库、组织公共库与各子组织/部门库，下面先对齐维护这几类库的<strong>后台三级管理员分工（5.0）</strong>，再逐一展开<strong>权限配置（5.1）、贡献审批（5.2）、子组织/部门标签与后台分页 AI 治理（5.3）、解析修复与同义词（5.4）</strong>四条正交标准泳道。</div>
+
+## 5.0 后台三级管理员职责总览
+
+<figure class="diagram">
+  <figcaption><span>图 5-0 后台三类管理员的管辖范围与菜单隔离对应图</span><span>库的可见范围与删库权统一收口在超级管理员；组织公共库不收员工越级投稿故无审核菜单</span></figcaption>
+  <svg viewBox="0 0 940 162" xmlns="http://www.w3.org/2000/svg">
+    <rect x="10" y="10" width="920" height="142" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+
+    <rect x="24" y="24" width="286" height="114" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="167" y="46" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">① 子组织/部门管理员（客户各业务部门）</text>
+    <text x="167" y="68" text-anchor="middle" font-size="10.5" fill="#475569">• 后台菜单：本部门库管理 + 审核管理</text>
+    <text x="167" y="88" text-anchor="middle" font-size="10.5" fill="#475569">• 审核本部门员工投稿；处理本库后台AI分页</text>
+    <text x="167" y="108" text-anchor="middle" font-size="10.5" fill="#475569">• 维护本子组织/部门 10~30 个核心业务标签</text>
+    <text x="167" y="126" text-anchor="middle" font-size="10" fill="#b91c1c">（无新建库按钮，不可自行修改库可见范围）</text>
+
+    <rect x="326" y="24" width="286" height="114" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="469" y="46" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">② 组织管理员（客户全单位总部）</text>
+    <text x="469" y="68" text-anchor="middle" font-size="10.5" fill="#475569">• 后台菜单：仅「组织公共库管理」</text>
+    <text x="469" y="88" text-anchor="middle" font-size="10.5" fill="#475569">• 权威直传全员制度、同名覆盖、上下架</text>
+    <text x="469" y="108" text-anchor="middle" font-size="10.5" fill="#475569">• 维护公共库标签与公共库后台AI治理分页</text>
+    <text x="469" y="126" text-anchor="middle" font-size="10" fill="#64748b">（公共库不收员工直接投稿，已删审核菜单）</text>
+
+    <rect x="628" y="24" width="288" height="114" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+    <text x="772" y="46" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">★ ③ 超级管理员（我方运营运维）</text>
+    <text x="772" y="68" text-anchor="middle" font-size="10.5" fill="#1e293b">• 导入组织架构树自动生成各子组织/部门唯一库</text>
+    <text x="772" y="88" text-anchor="middle" font-size="10.5" fill="#1e293b">• 配置角色「可见哪些库 × 可见哪些菜单」</text>
+    <text x="772" y="108" text-anchor="middle" font-size="10.5" fill="#1e293b">• 查看全量库与审核；修解析异常；配同义词</text>
+    <text x="772" y="126" text-anchor="middle" font-size="10" fill="#1d4ed8">（唯一拥有跨部门授权与删库权限）</text>
+  </svg>
+</figure>
+
+## 5.1 模块六：知识库管理（手动建库关联组织）、角色权限与前后台双向同步
+
+<div class="proto-slot" data-slot="6">
+  <div class="proto-slot-bar">
+    <strong>🎬 原型演示空间 #6｜知识库手动新建关联组织、前后台账号角色双向同步与无权限控制</strong>
+    <div class="proto-slot-actions">
+      <a class="proto-link-btn" href="materials-admin-prototype.html" target="_blank">↗ 打开后台交互原型</a>
+      <button type="button" class="proto-clear-btn" onclick="clearProtoMedia(this)">✕ 移除媒体</button>
+      <label class="proto-upload-lbl">📂 载入截图 / MP4 视频<input type="file" accept="image/*,video/*" onchange="loadProtoMedia(this)"></label>
+    </div>
+  </div>
+  <div class="proto-slot-stage">
+    <div class="proto-slot-hint">v7.0 无视频底稿占位：展示关闭自动预建与库容机制后的手动建库、角色同步及普通用户访问拦截</div>
+    <div class="proto-slot-pills">
+      <span class="proto-pill">重点 ①：关闭组织架构自动预建库与库容/分片扩库机制</span>
+      <span class="proto-pill">重点 ②：仅超管可点「＋ 新建知识库」关联顶层组织或子组织（列关联组织与资料数量）</span>
+      <span class="proto-pill">重点 ③：前后台共享 currentUserId 双向同步，明标角色标签，普通用户访问后台提示无权限</span>
+    </div>
+    <img class="proto-media-img" alt="原型截图预览">
+    <video class="proto-media-vid" controls preload="metadata"></video>
+  </div>
+</div>
+
+### 5.1.1 超管建库配权与两级客户管理员权限分发标准泳道
+
+<figure class="diagram">
+  <figcaption><span>图 5-1 超管导入架构自动建库、配置角色双维权限与两级管理员生效边界三泳道图</span><span>角色「可见数据范围」同时控制前台组织资料可见文件与后台可管库范围</span></figcaption>
+  <svg viewBox="0 0 940 296" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="m51" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#475569"/></marker>
+      <marker id="m51b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#2563eb"/></marker>
+    </defs>
+
+    <rect x="10" y="10" width="920" height="94" fill="#f8fafc" stroke="#cbd5e1"/>
+    <rect x="10" y="104" width="920" height="90" fill="#ffffff" stroke="#cbd5e1"/>
+    <rect x="10" y="194" width="920" height="92" fill="#f8fafc" stroke="#cbd5e1"/>
+    <line x1="116" y1="10" x2="116" y2="286" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="63" y="61" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">超级管理员</text>
+    <text x="63" y="153" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">组织管理员</text>
+    <text x="63" y="236" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">子组织/部门</text>
+    <text x="63" y="253" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">管理员</text>
+
+    <rect x="132" y="26" width="224" height="62" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="244" y="50" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">① 导入组织架构并指派管理员</text>
+    <text x="244" y="69" text-anchor="middle" font-size="10" fill="#475569">自动建 1 公共库 + 各子组织/部门库</text>
+
+    <line x1="356" y1="57" x2="394" y2="57" stroke="#475569" stroke-width="1.5" marker-end="url(#m51)"/>
+
+    <rect x="396" y="26" width="212" height="62" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="502" y="50" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">② 维护用户管理与前后台菜单</text>
+    <text x="502" y="69" text-anchor="middle" font-size="10" fill="#475569">匹配当前前后台完整目录结构</text>
+
+    <line x1="608" y1="57" x2="646" y2="57" stroke="#2563eb" stroke-width="1.6" marker-end="url(#m51b)"/>
+
+    <rect x="648" y="26" width="264" height="62" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+    <text x="780" y="50" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">★ ③ 角色管理配置双维度多选权限</text>
+    <text x="780" y="69" text-anchor="middle" font-size="10" fill="#1e293b">可见数据范围 × 联动前后台可管菜单</text>
+
+    <path d="M 730 88 L 730 149 L 664 149" fill="none" stroke="#2563eb" stroke-width="1.5" marker-end="url(#m51b)"/>
+    <rect x="380" y="119" width="282" height="60" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="521" y="143" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">④-A 登录后仅见「组织公共库管理」</text>
+    <text x="521" y="162" text-anchor="middle" font-size="10" fill="#475569">直传全员制度/同名覆盖；无审核菜单</text>
+
+    <path d="M 830 88 L 830 240 L 664 240" fill="none" stroke="#2563eb" stroke-width="1.5" marker-end="url(#m51b)"/>
+    <rect x="380" y="210" width="282" height="60" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="521" y="234" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">④-B 登录后见「本部门库 + 审核管理」</text>
+    <text x="521" y="253" text-anchor="middle" font-size="10" fill="#475569">管本库文件与审批；无新建库与配范围权</text>
+  </svg>
+</figure>
+
+## 5.2 模块七：审核管理（全人工审校与归入指定组织库/集合）
+
+<div class="proto-slot" data-slot="7">
+  <div class="proto-slot-bar">
+    <strong>🎬 原型演示空间 #7｜审核管理（移除自动敏感词拦截，全权人工审校与归入组织库/集合）</strong>
+    <div class="proto-slot-actions">
+      <a class="proto-link-btn" href="materials-admin-prototype.html" target="_blank">↗ 打开后台交互原型</a>
+      <button type="button" class="proto-clear-btn" onclick="clearProtoMedia(this)">✕ 移除媒体</button>
+      <label class="proto-upload-lbl">📂 载入截图 / MP4 视频<input type="file" accept="image/*,video/*" onchange="loadProtoMedia(this)"></label>
+    </div>
+  </div>
+  <div class="proto-slot-stage">
+    <div class="proto-slot-hint">v7.0 无视频底稿占位：展示移除自动敏感词/脱敏拦截后的人工审批预览、驳回批注与归入集合发布</div>
+    <div class="proto-slot-pills">
+      <span class="proto-pill">重点 ①：移除系统自动敏感词/脱敏校验拦截环节，交由人工审校</span>
+      <span class="proto-pill">重点 ②：左原文预览 + 右申请人说明与人工批注（驳回必填）</span>
+      <span class="proto-pill">重点 ③：审核通过支持直接归入指定组织知识库与集合（同名提示覆盖）</span>
+    </div>
+    <img class="proto-media-img" alt="原型截图预览">
+    <video class="proto-media-vid" controls preload="metadata"></video>
+  </div>
+</div>
+
+### 5.2.1 克隆独立副本、敏感词自动扫描与同名覆盖/不同名入库三泳道流
+
+<figure class="diagram">
+  <figcaption><span>图 5-2 个人文件贡献至本子组织/部门库：克隆副本、敏感词校验与同名覆盖入库三泳道图</span><span>同意通过时若本库已有同名文件则弹窗提示直接覆盖；不同名入库后交由后台 5.3 AI 治理分页发现提示</span></figcaption>
+  <svg viewBox="0 0 940 308" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="m52" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#475569"/></marker>
+      <marker id="m52b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#2563eb"/></marker>
+      <marker id="m52r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#dc2626"/></marker>
+    </defs>
+
+    <rect x="10" y="10" width="920" height="94" fill="#f8fafc" stroke="#cbd5e1"/>
+    <rect x="10" y="104" width="920" height="96" fill="#ffffff" stroke="#cbd5e1"/>
+    <rect x="10" y="200" width="920" height="98" fill="#f8fafc" stroke="#cbd5e1"/>
+    <line x1="116" y1="10" x2="116" y2="298" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="63" y="61" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">普通员工</text>
+    <text x="63" y="156" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">系统服务</text>
+    <text x="63" y="245" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">子组织/部门</text>
+    <text x="63" y="262" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">管理员</text>
+
+    <rect x="132" y="26" width="206" height="60" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="235" y="50" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">① 选文件填理由点「贡献」</text>
+    <text x="235" y="68" text-anchor="middle" font-size="10" fill="#475569">默认直投本人所属子组织/部门库</text>
+
+    <line x1="235" y1="86" x2="235" y2="120" stroke="#475569" stroke-width="1.5" marker-end="url(#m52)"/>
+
+    <rect x="132" y="122" width="206" height="58" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="235" y="145" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">② 克隆新 ID 独立副本</text>
+    <text x="235" y="163" text-anchor="middle" font-size="10" fill="#475569">复用原名，审批状态=审批中</text>
+
+    <line x1="235" y1="180" x2="235" y2="216" stroke="#475569" stroke-width="1.5" marker-end="url(#m52)"/>
+
+    <rect x="132" y="218" width="206" height="60" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="235" y="242" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">③ 审核管理点击「处理」</text>
+    <text x="235" y="260" text-anchor="middle" font-size="10" fill="#475569">预览副本内容(无审核类型下拉)</text>
+
+    <path d="M 338 248 L 368 248 L 368 151 L 386 151" fill="none" stroke="#2563eb" stroke-width="1.6" marker-end="url(#m52b)"/>
+    <rect x="388" y="122" width="246" height="58" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+    <text x="511" y="145" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">★ ④ 自动扫描敏感词与未脱敏信息</text>
+    <text x="511" y="163" text-anchor="middle" font-size="10" fill="#1e293b">高亮提示风险词与本库是否已有同名件</text>
+
+    <line x1="511" y1="122" x2="511" y2="88" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#m52r)"/>
+    <rect x="388" y="26" width="246" height="60" rx="7" fill="#fff1f2" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <text x="511" y="50" text-anchor="middle" font-size="11" font-weight="700" fill="#b91c1c">⑤-A 驳回：必填退回批注</text>
+    <text x="511" y="68" text-anchor="middle" font-size="10" fill="#dc2626">员工端变「被退回」（仅未通过展示批注）</text>
+
+    <path d="M 634 151 L 664 151 L 664 248 L 682 248" fill="none" stroke="#2563eb" stroke-width="1.6" marker-end="url(#m52b)"/>
+    <rect x="684" y="218" width="232" height="60" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+    <text x="800" y="242" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">★ ⑤-B 同意通过：同名覆盖/入库</text>
+    <text x="800" y="260" text-anchor="middle" font-size="10" fill="#1e293b">设标签与下载/收藏开关正式上架</text>
+
+    <line x1="800" y1="218" x2="800" y2="182" stroke="#475569" stroke-width="1.5" marker-end="url(#m52)"/>
+    <rect x="684" y="122" width="232" height="58" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="800" y="145" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">⑥ 不同名文件入后台 AI 治理</text>
+    <text x="800" y="163" text-anchor="middle" font-size="10" fill="#475569">仅推后台 5.3 分页处理，不推前台</text>
+  </svg>
+</figure>
+
+## 5.3 模块八：资料管理（集合/单文件双 Tab、解析三态与标签自治）
+
+<div class="proto-slot" data-slot="8">
+  <div class="proto-slot-bar">
+    <strong>🎬 原型演示空间 #8｜资料管理双 Tab（集合/单文件）、场景化上传、解析三态 AI 标签与本库维护</strong>
+    <div class="proto-slot-actions">
+      <a class="proto-link-btn" href="materials-admin-prototype.html" target="_blank">↗ 打开后台交互原型</a>
+      <button type="button" class="proto-clear-btn" onclick="clearProtoMedia(this)">✕ 移除媒体</button>
+      <label class="proto-upload-lbl">📂 载入截图 / MP4 视频<input type="file" accept="image/*,video/*" onchange="loadProtoMedia(this)"></label>
+    </div>
+  </div>
+  <div class="proto-slot-stage">
+    <div class="proto-slot-hint">v7.0 无视频底稿占位：展示更名后的「资料管理」双 Tab、场景化上传与标签多选浮层修复</div>
+    <div class="proto-slot-pills">
+      <span class="proto-pill">重点 ①：菜单更名为「资料管理」；设「📁 集合（已归类）」/「📄 单文件（未归类）」双 Tab</span>
+      <span class="proto-pill">重点 ②：集合顶层新增「解析状态」汇总列；仅「解析完成」时编辑弹窗显示「✦ AI 生成标签」</span>
+      <span class="proto-pill">重点 ③：集合内上传锁定库/集合且文件夹平铺；修复标签多选浮层截断；保留「本库维护（AI巡检）」</span>
+    </div>
+    <img class="proto-media-img" alt="原型截图预览">
+    <video class="proto-media-vid" controls preload="metadata"></video>
+  </div>
+</div>
+
+### 5.3.1 本库标签搜索/批量改标、改合删关联文件强预警与后台分页 AI 治理流
+
+<figure class="diagram">
+  <figcaption><span>图 5-3 子组织/部门语料库内嵌标签自治（上轨）与后台专属分页 AI 治理点击处理（下轨）双泳道图</span><span>后台 AI 治理提示严格留在管理端分页处理，绝不暴露给前台；对话式 AI 标签治理助手归入 P1</span></figcaption>
+  <svg viewBox="0 0 940 284" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="m53" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#475569"/></marker>
+      <marker id="m53b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#2563eb"/></marker>
+      <marker id="m53r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#dc2626"/></marker>
+    </defs>
+
+    <rect x="10" y="10" width="920" height="130" fill="#f8fafc" stroke="#cbd5e1"/>
+    <rect x="10" y="140" width="920" height="134" fill="#ffffff" stroke="#cbd5e1"/>
+    <line x1="116" y1="10" x2="116" y2="274" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="63" y="79" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">各库管理员</text>
+    <text x="63" y="211" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">系统与后台AI</text>
+
+    <rect x="132" y="26" width="230" height="60" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="247" y="50" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">① 顶部按本库标签下拉搜索过滤</text>
+    <text x="247" y="68" text-anchor="middle" font-size="10" fill="#475569">列表勾选支持一键批量打标/替标</text>
+
+    <line x1="362" y1="56" x2="398" y2="56" stroke="#475569" stroke-width="1.5" marker-end="url(#m53)"/>
+
+    <rect x="400" y="26" width="214" height="60" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="507" y="50" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">② 点击标签「改名 / 合并 / 删除」</text>
+    <text x="507" y="68" text-anchor="middle" font-size="10" fill="#475569">不单建重型菜单，语料页内直达</text>
+
+    <line x1="507" y1="86" x2="507" y2="154" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#m53r)"/>
+
+    <rect x="386" y="156" width="242" height="64" rx="7" fill="#fff1f2" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <text x="507" y="180" text-anchor="middle" font-size="11" font-weight="700" fill="#b91c1c">强制弹窗警示「共关联 X 份文件」</text>
+    <text x="507" y="199" text-anchor="middle" font-size="10" fill="#dc2626">直接列出这 X 份文件名供管理员核对</text>
+
+    <path d="M 628 188 L 664 188 L 664 56 L 686 56" fill="none" stroke="#2563eb" stroke-width="1.6" marker-end="url(#m53b)"/>
+
+    <rect x="688" y="26" width="226" height="60" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+    <text x="801" y="50" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">★ ③ 确认后全量同步刷新本库</text>
+    <text x="801" y="68" text-anchor="middle" font-size="10" fill="#1e293b">事务更新 X 份文件标签及高频统计</text>
+
+    <rect x="132" y="156" width="230" height="64" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="247" y="180" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">后台 AI 定期巡检组织/子组织库</text>
+    <text x="247" y="199" text-anchor="middle" font-size="10" fill="#475569">发现不同名近似件、改标与近义合标建议</text>
+
+    <path d="M 247 220 L 247 250 L 801 250 L 801 222" fill="none" stroke="#2563eb" stroke-width="1.6" marker-end="url(#m53b)"/>
+
+    <rect x="688" y="156" width="226" height="64" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+    <text x="801" y="180" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">★ 后台 AI 治理分页列表点「处理」</text>
+    <text x="801" y="199" text-anchor="middle" font-size="10" fill="#1e293b">同前台分页交互，仅管理员可见可办</text>
+  </svg>
+</figure>
+
+## 5.4 模块九：文档解析异常修复与业务同义词词典（超管全局兜底）
+
+<div class="proto-slot" data-slot="9">
+  <div class="proto-slot-bar">
+    <strong>🎬 原型演示空间 #9｜后台文档解析异常重解析修复页 &amp; 业务同义词词典配置页</strong>
+    <div class="proto-slot-actions">
+      <a class="proto-link-btn" href="materials-admin-prototype.html" target="_blank">↗ 打开后台交互原型</a>
+      <button type="button" class="proto-clear-btn" onclick="clearProtoMedia(this)">✕ 移除媒体</button>
+      <label class="proto-upload-lbl">📂 载入截图 / MP4 视频<input type="file" accept="image/*,video/*" onchange="loadProtoMedia(this)"></label>
+    </div>
+  </div>
+  <div class="proto-slot-stage">
+    <div class="proto-slot-hint">v7.0 无视频底稿占位：展示超管重解析修复后状态由「解析中/失败」转为「解析完成」并解锁 AI 标签，以及同义词实时注入搜索</div>
+    <div class="proto-slot-pills">
+      <span class="proto-pill">重点 ①：汇总系统解析失败 + 前台员工报错工单</span>
+      <span class="proto-pill">重点 ②：切换工具重新解析刷新向量回显</span>
+      <span class="proto-pill">重点 ③：同义词词条（密评⇄商用密码...）实时注入搜索</span>
+    </div>
+    <img class="proto-media-img" alt="原型截图预览">
+    <video class="proto-media-vid" controls preload="metadata"></video>
+  </div>
+</div>
+
+### 5.4.1 解析异常回流重解析修复 &amp; 业务同义词词典注入三泳道流
+
+<figure class="diagram">
+  <figcaption><span>图 5-4 解析异常回流重解析修复（左轨）与业务同义词词典注入全局搜索（右轨）三泳道图</span><span>超管统一运维兜底，保障全局检索召回率与单文件 AI 阅读准确度</span></figcaption>
+  <svg viewBox="0 0 940 276" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="m54" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#475569"/></marker>
+      <marker id="m54b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#2563eb"/></marker>
+    </defs>
+
+    <rect x="10" y="10" width="920" height="86" fill="#f8fafc" stroke="#cbd5e1"/>
+    <rect x="10" y="96" width="920" height="84" fill="#ffffff" stroke="#cbd5e1"/>
+    <rect x="10" y="180" width="920" height="86" fill="#f8fafc" stroke="#cbd5e1"/>
+    <line x1="116" y1="10" x2="116" y2="266" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="63" y="57" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">前台阅读/搜索</text>
+    <text x="63" y="142" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">系统队列/缓存</text>
+    <text x="63" y="227" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">超级管理员</text>
+
+    <rect x="132" y="24" width="212" height="58" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="238" y="48" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">4.3 阅读页点「反馈解析异常」</text>
+    <text x="238" y="66" text-anchor="middle" font-size="10" fill="#475569">扫描错行或表格文字识别乱码</text>
+
+    <line x1="238" y1="82" x2="238" y2="108" stroke="#475569" stroke-width="1.5" marker-end="url(#m54)"/>
+
+    <rect x="132" y="110" width="212" height="56" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="238" y="134" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">汇总解析失败与员工报错工单</text>
+    <text x="238" y="151" text-anchor="middle" font-size="10" fill="#475569">进入后台「文档解析异常」列表</text>
+
+    <line x1="238" y1="166" x2="238" y2="192" stroke="#2563eb" stroke-width="1.6" marker-end="url(#m54b)"/>
+
+    <rect x="132" y="194" width="212" height="58" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+    <text x="238" y="218" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">★ 切换工具重解析并刷新向量</text>
+    <text x="238" y="236" text-anchor="middle" font-size="10" fill="#1e293b">保存后文件状态恢复为解析成功</text>
+
+    <path d="M 344 223 L 386 223 L 386 53 L 346 53" fill="none" stroke="#2563eb" stroke-width="1.5" marker-end="url(#m54b)"/>
+    <text x="416" y="142" text-anchor="middle" font-size="10" font-weight="600" fill="#1d4ed8">回显正常</text>
+
+    <line x1="466" y1="20" x2="466" y2="256" stroke="#cbd5e1" stroke-dasharray="4 3"/>
+
+    <rect x="498" y="194" width="228" height="58" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+    <text x="612" y="218" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">★ 配置业务简称 ⇄ 标准全称</text>
+    <text x="612" y="236" text-anchor="middle" font-size="10" fill="#1e293b">例：密评 ⇄ 商用密码应用安全性评估</text>
+
+    <line x1="612" y1="194" x2="612" y2="168" stroke="#2563eb" stroke-width="1.6" marker-end="url(#m54b)"/>
+
+    <rect x="498" y="110" width="228" height="56" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="612" y="134" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">即时刷新全局同义词检索缓存</text>
+    <text x="612" y="151" text-anchor="middle" font-size="10" fill="#475569">支持词条增删改查与启停控制</text>
+
+    <path d="M 726 138 L 818 138 L 818 84" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#m54)"/>
+
+    <rect x="706" y="24" width="208" height="58" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="810" y="48" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">4.5 首页全局搜索自动扩词</text>
+    <text x="810" y="66" text-anchor="middle" font-size="10" fill="#475569">员工搜简称精准命中红头全称件</text>
+  </svg>
+</figure>
+
+---
+
+# 06 独立部署接口安全规则与现场讨论拍板议题
+
+<div class="cue-bar"><strong>🔗 收口与拍板：</strong>最后确认独立容器部署的跨模块接口安全规则，并针对 <strong>3 项工程与架构议题</strong>现场讨论拍板即可拆排期开发。</div>
+
+## 6.1 独立容器部署与跨模块接口 3 条安全规则
+
+| 对接维度 | 标准方案与接口安全边界（对齐 12.8 会议纪要 × 收藏方案 A） |
+| :--- | :--- |
+| **1. 独立代码与容器部署** | 资料库作为独立代码模块开发、单独容器部署，避免与主系统在 Python 版本及依赖包上产生冲突；同时规划可独立交付分支，支撑商业化独立交付。前端页面嵌入主系统统一壳层并适配整体 UI 规范。 |
+| **2. 标准 API 与 MCP 鉴权** | 对外提供知识库清单、文件入库、资料检索等标准接口与 MCP 接口（供分身全局调取、工作台/事项联动）；**所有外部调用必须传入当前 `user_id`，严格按该用户角色配置的可见库范围过滤数据**。 |
+| **3. 收藏指向支持问答且底层防重** | 个人资料列表中标记为 `收藏·组织资料` 的记录实时指向组织原文件 ID：**前台点开完全支持单文件 AI 速读/问答与带去工作台/事项，分身与全局搜索也直接从员工有权查看的组织库正常检索该原文件**；底层不将收藏记录重复写入 `Personal_KB` 向量索引，避免同一份文件双份重复召回。 |
+
+## 6.2 本次评审会现场讨论与拍板的 3 项议题
+
+| 序号 | 待讨论拍板议题 | 推荐方案 A（建议优先采用） | 备选方案 B（视底层约束与排期评估） |
+| :--- | :--- | :--- | :--- |
+| **1** | **【架构确认】知识库改为由超管手动新建并关联组织/子组织后，后续是否还需开放“自动预建”或大容量底层分片开关？** | **★ 倾向 A（P0 确定手动建库 + 透明底层扩容）：** P0 已关闭挂靠组织架构自动预建与后台库容/扩库机制，由超管按需手动新建库并关联组织；单库大容量由底层向量库透明分片承载。 | **备选 B：** 后续客户若需大型组织批量初始化，再由超管一键开启已保留的“组织自动预建库”配置开关。 |
+| **2** | **【入库规则】「未归类资料区」上传文件时，若用户不选集合而直接拖入多文件/文件夹的处理口径** | **★ 倾向 A：** 进入具体集合内点上传时，文件夹自动平铺提取顶层文件入当前集合（不新建集合）；在「未归类」上传若留空集合，则全部平铺进入未归类单文件区（禁止子目录嵌套）。 | **备选 B：** 在「未归类」区拖入文件夹时，自动按该文件夹名直接创建一个新集合并归入其中。 |
+| **3** | **【虚挂载边界】组织原文件/集合被管理员「下架」后，员工「我的收藏」虚挂载列表的表现** | **★ 倾向 A：** 虚挂载列表保留该条记录并置灰提示**「源资料已下架」**不可打开预览，允许员工手动取消收藏。 | **备选 B：** 源资料下架瞬间，直接从所有员工「我的收藏」虚挂载列表中静默隐藏。 |
+</script>
+  <script id="initial-decisions" type="application/json">{}</script>
+
+  <script>
+    const docEl = document.getElementById('doc');
+    const sourceEl = document.getElementById('source');
+    const statusEl = document.getElementById('status');
+    const drawerBodyEl = document.getElementById('reviewDrawerBody');
+    const initialMd = document.getElementById('initial-md').textContent.trim();
+    const EXPORT_ID = document.documentElement.getAttribute('data-export-id') || 'base';
+    const STORAGE_KEY = 'materials-prd-review-pro-v7-' + EXPORT_ID;
+    const DECISION_KEY = 'materials-prd-review-decisions-v7-' + EXPORT_ID;
+    let mdText = initialMd;
+    let currentMode = 'read';
+    let sourceDirty = false;
+    let cueVisible = true;
+    let protoVisible = true;
+    let drawerOpen = false;
+    let reviewFilter = 'all';
+
+    const REVIEW_MODULES = [
+      {
+        id: 'mod-1',
+        title: '4.1 文件进入个人资料（场景化上传与解析解耦）',
+        subs: ['已归类顶层仅「＋新建集合」/集合内「上传到当前集合」平铺入集', '上传不预填AI标签，入库先「解析中」后转「解析完成」', '仅「解析完成」后于编辑弹窗开放「✦ AI 生成标签」', '工作台/事项/群聊正式定稿存入，全途径同名确认覆盖']
+      },
+      {
+        id: 'mod-2',
+        title: '4.2 个人资料管理、铃铛AI治理与向外流转',
+        subs: ['二级结构「已归类资料(集合平铺)」与「未归类资料(单文件)」', '已归类顶层支持同时搜集合名与集合内文件名', '高频标签多选跨全部个人资料匹配', 'AI待确认收口至右上角「通知铃铛」（移除定期巡检与原件更新分页）']
+      },
+      {
+        id: 'mod-3',
+        title: '4.3 单文件阅读器与右侧全局唯一AI助手',
+        subs: ['只读预览（个人自传件可覆盖，收藏虚挂载禁用覆盖与贡献）', 'AI速读三段点击直接匹配原文句子滚动高亮', '锁死当前单文件问答 + 带问答与文件去工作台']
+      },
+      {
+        id: 'mod-4',
+        title: '4.4 组织资料（无库筛选）、我的收藏虚挂载与贡献',
+        subs: ['组织资料不暴露库筛选，按角色授权展示单文件与集合（无运维入口）', '同级「我的收藏」虚挂载（不建副本、源更新同步、支持牛皮纸档案袋集合）', '向上贡献克隆独立副本送后台人工审校']
+      },
+      {
+        id: 'mod-5',
+        title: '4.5 首页全局搜索与同义词自动扩展',
+        subs: ['可读范围前置过滤并支持「个人资料 关键词」全局识别', '匹配同义词表扩词、正文高亮片段与右侧原文定位抽屉']
+      },
+      {
+        id: 'mod-6',
+        title: '5.1 知识库管理与前后台账号角色双向同步',
+        subs: ['关闭自动预建库与库容/分片扩库机制', '仅超管可点「＋ 新建知识库」关联顶层组织或子组织', '前后台共享currentUserId双向同步，明标角色标签（普通用户无后台权限）']
+      },
+      {
+        id: 'mod-7',
+        title: '5.2 审核管理（移除自动敏感词拦截，全人工审校）',
+        subs: ['移除系统自动敏感词/脱敏校验拦截，全权人工审校', '驳回必填批注；通过支持直接归入指定组织知识库与集合']
+      },
+      {
+        id: 'mod-8',
+        title: '5.3 资料管理（双Tab、解析三态与标签自治）',
+        subs: ['更名为「资料管理」并设「📁集合」/「📄单文件」双Tab', '集合顶层新增「解析状态」汇总列；仅「解析完成」开放AI生成标签', '集合内上传锁定库/集合且文件夹平铺；修复标签多选浮层截断', '保留「本库维护（AI巡检）」强预警改合删与后台3条分页处理']
+      },
+      {
+        id: 'mod-9',
+        title: '5.4 解析异常与纠错 & 业务同义词词典',
+        subs: ['失败与员工报错汇入超管重切分修复并恢复「解析完成」', '超管维护简称⇄标准全称词典实时注入前台搜索']
+      }
+    ];
+
+    const OPEN_ISSUES = [
+      { id: 'issue-1', targetId: 'sec-open-issues', title: '议题1：手动建库关联组织后，后续是否保留“自动预建”与底层分片开关（倾向A：P0手动建库）' },
+      { id: 'issue-2', targetId: 'sec-open-issues', title: '议题2：「未归类资料区」上传留空集合时文件夹直接平铺入未归类（倾向A）' },
+      { id: 'issue-3', targetId: 'sec-open-issues', title: '议题3：源资料下架后「我的收藏」虚挂载记录的表现（倾向A：置灰保留可移除）' }
+    ];
+
+    const TOTAL_ITEMS = REVIEW_MODULES.length + OPEN_ISSUES.length;
+    const VERDICT_META = {
+      adopted: { label: '✅ 采纳', short: '采纳', cls: 'adopted' },
+      pending: { label: '⏳ 待定', short: '待定', cls: 'pending' },
+      rejected: { label: '❌ 不采纳', short: '不采纳', cls: 'rejected' }
+    };
+
+    let reviewState = {};
+    try {
+      const embedded = JSON.parse(document.getElementById('initial-decisions').textContent || '{}');
+      const localDec = JSON.parse(localStorage.getItem(DECISION_KEY) || 'null');
+      reviewState = localDec || embedded || {};
+    } catch (e) { reviewState = {}; }
+
+    function getEntry(id) {
+      if (!reviewState[id]) reviewState[id] = { verdict: '', subs: {}, note: '' };
+      if (!reviewState[id].subs) reviewState[id].subs = {};
+      return reviewState[id];
+    }
+
+    function headPureText(h) {
+      return [...h.childNodes]
+        .filter(n => !(n.nodeType === 1 && n.dataset && n.dataset.transient === 'true'))
+        .map(n => n.textContent)
+        .join('')
+        .trim();
+    }
+
+    function getCleanDocHtml() {
+      const clone = docEl.cloneNode(true);
+      clone.querySelectorAll('[data-transient="true"]').forEach(n => n.remove());
+      return clone.innerHTML;
+    }
+
+    function persistDecisions() {
+      try {
+        localStorage.setItem(DECISION_KEY, JSON.stringify(reviewState));
+        statusEl.textContent = '✓ 评审批注已自动保存';
+      } catch (e) {}
+      updateHeaderAndInlineBadges();
+      buildTreeNav();
+    }
+
+    const esc = s => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+
+    function inlineMd(s) {
+      return s
+        .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*([^*]+)\*/g, '<em>$1</em>')
+        .replace(/`([^`]+)`/g, '<code>$1</code>')
+        .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>');
+    }
+
+    function renderMd(text) {
+      const lines = text.split(/\r?\n/);
+      let html = '', i = 0;
+      while (i < lines.length) {
+        let line = lines[i];
+        if (!line.trim()) { i++; continue; }
+
+        if (/^<figure\b/.test(line.trim())) {
+          let buf = [line];
+          while (!buf.join('\n').includes('</figure>') && ++i < lines.length) buf.push(lines[i]);
+          html += buf.join('\n');
+          i++;
+          continue;
+        }
+
+        if (/^<div class="(pos-grid|proto-slot|aux-notes|cue-bar)"/.test(line.trim())) {
+          let buf = [line];
+          let depth = (line.match(/<div\b/g) || []).length - (line.match(/<\/div>/g) || []).length;
+          while (depth > 0 && ++i < lines.length) {
+            const cur = lines[i];
+            depth += (cur.match(/<div\b/g) || []).length - (cur.match(/<\/div>/g) || []).length;
+            buf.push(cur);
+          }
+          html += buf.join('\n');
+          i++;
+          continue;
+        }
+
+        let hm = line.match(/^(#{1,4})\s+(.*)$/);
+        if (hm) {
+          html += `<h${hm[1].length}>${inlineMd(esc(hm[2]))}</h${hm[1].length}>`;
+          i++;
+          continue;
+        }
+
+        if (/^---+$/.test(line.trim())) {
+          html += '<hr>';
+          i++;
+          continue;
+        }
+
+        if (/^>\s?/.test(line)) {
+          let q = [];
+          while (i < lines.length && /^>\s?/.test(lines[i])) {
+            q.push(inlineMd(esc(lines[i++].replace(/^>\s?/, ''))));
+          }
+          html += '<blockquote><p>' + q.join('<br>') + '</p></blockquote>';
+          continue;
+        }
+
+        if (line.startsWith('|') && i + 1 < lines.length && /^\|[\s:|-]+\|$/.test(lines[i + 1].trim())) {
+          const parseRow = r => r.trim().replace(/^\||\|$/g, '').split('|').map(c => {
+            const parts = c.trim().split(/<br\s*\/?>/i);
+            return parts.map(p => inlineMd(esc(p))).join('<br>');
+          });
+          html += '<table><thead><tr>' + parseRow(line).map(c => `<th>${c}</th>`).join('') + '</tr></thead><tbody>';
+          i += 2;
+          while (i < lines.length && lines[i].trim().startsWith('|')) {
+            html += '<tr>' + parseRow(lines[i++]).map(c => `<td>${c}</td>`).join('') + '</tr>';
+          }
+          html += '</tbody></table>';
+          continue;
+        }
+
+        if (/^(\d+\.|-|\*)\s+/.test(line)) {
+          const isOl = /^\d+\.\s+/.test(line);
+          const tag = isOl ? 'ol' : 'ul';
+          html += `<${tag}>`;
+          let currentLi = '';
+          let subItems = [];
+          const flushLi = () => {
+            if (!currentLi) return;
+            const subHtml = subItems.length ? `<ul>${subItems.map(si => {
+              const lvl3 = si.children.length ? `<ul>${si.children.map(c => `<li>${c}</li>`).join('')}</ul>` : '';
+              return `<li>${si.text}${lvl3}</li>`;
+            }).join('')}</ul>` : '';
+            html += `<li>${currentLi}${subHtml}</li>`;
+            currentLi = '';
+            subItems = [];
+          };
+          while (i < lines.length && (/^(\d+\.|-|\*)\s+/.test(lines[i]) || /^\s{2,}[-*]\s+/.test(lines[i]))) {
+            let raw = lines[i++];
+            if (/^\s{4,}[-*]\s+/.test(raw)) {
+              const txt = inlineMd(esc(raw.replace(/^\s+[-*]\s+/, '')));
+              if (subItems.length) subItems[subItems.length - 1].children.push(txt);
+              else subItems.push({ text: txt, children: [] });
+            } else if (/^\s{2,}[-*]\s+/.test(raw)) {
+              subItems.push({ text: inlineMd(esc(raw.replace(/^\s+[-*]\s+/, ''))), children: [] });
+            } else {
+              flushLi();
+              currentLi = inlineMd(esc(raw.replace(/^(\d+\.|-|\*)\s+/, '')));
+            }
+          }
+          flushLi();
+          html += `</${tag}>`;
+          continue;
+        }
+
+        let p = [line];
+        i++;
+        while (i < lines.length && lines[i].trim() && !/^(#{1,4}\s|\||---|>\s|<figure|<div class="(pos-grid|proto-slot|aux-notes|cue-bar)"|(\d+\.|-|\*)\s)/.test(lines[i])) {
+          p.push(lines[i++]);
+        }
+        html += '<p>' + inlineMd(esc(p.join('\n'))) + '</p>';
+      }
+      return html;
+    }
+
+    function htmlToMd() {
+      let blocks = [];
+      function inl(el, inTable) {
+        return [...el.childNodes].map(n => {
+          if (n.nodeType === 1 && n.dataset && n.dataset.transient === 'true') return '';
+          if (n.nodeType === 3) return n.textContent;
+          let t = n.tagName;
+          if (t === 'UL') return '';
+          if (t === 'STRONG' || t === 'B') return '**' + inl(n, inTable) + '**';
+          if (t === 'EM' || t === 'I') return '*' + inl(n, inTable) + '*';
+          if (t === 'CODE') return '`' + inl(n, inTable) + '`';
+          if (t === 'A') return `[${inl(n, inTable)}](${n.getAttribute('href') || '#'})`;
+          if (t === 'BR') return inTable ? '<br>' : ' / ';
+          return inl(n, inTable);
+        }).join('');
+      }
+      for (const el of docEl.children) {
+        if (el.dataset && el.dataset.transient === 'true') continue;
+        let t = el.tagName;
+        if (/^H[1-4]$/.test(t)) blocks.push('#'.repeat(+t[1]) + ' ' + inl(el, false));
+        else if (t === 'P') blocks.push(inl(el, false));
+        else if (t === 'HR') blocks.push('---');
+        else if (t === 'BLOCKQUOTE') blocks.push('> ' + inl(el, false));
+        else if (t === 'UL' || t === 'OL') {
+          blocks.push([...el.children].map((li, idx) => {
+            const mainTxt = (t === 'OL' ? (idx + 1) + '. ' : '- ') + inl(li, false);
+            const subUl = li.querySelector(':scope > ul');
+            if (!subUl) return mainTxt;
+            const subTxt = [...subUl.children].map(sli => {
+              const sLine = '  - ' + inl(sli, false);
+              const lvl3Ul = sli.querySelector(':scope > ul');
+              if (!lvl3Ul) return sLine;
+              const l3Txt = [...lvl3Ul.children].map(l3 => '    - ' + inl(l3, false)).join('\n');
+              return sLine + '\n' + l3Txt;
+            }).join('\n');
+            return mainTxt + '\n' + subTxt;
+          }).join('\n'));
+        } else if (t === 'TABLE') {
+          let rows = [...el.rows].map(r => '| ' + [...r.cells].map(c => inl(c, true).replace(/\r?\n/g, ' ').replace(/\|/g, '\\|')).join(' | ') + ' |');
+          if (rows.length) {
+            rows.splice(1, 0, '| ' + Array(el.rows[0].cells.length).fill('---').join(' | ') + ' |');
+            blocks.push(rows.join('\n'));
+          }
+        } else {
+          blocks.push(el.outerHTML.replace(/\r?\n/g, ''));
+        }
+      }
+      return blocks.join('\n\n') + '\n';
+    }
+
+    function loadProtoMedia(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const slot = input.closest('.proto-slot');
+      if (!slot) return;
+      const img = slot.querySelector('.proto-media-img');
+      const vid = slot.querySelector('.proto-media-vid');
+      const hint = slot.querySelector('.proto-slot-hint');
+      const clearBtn = slot.querySelector('.proto-clear-btn');
+
+      if (file.type.startsWith('video/')) {
+        img.style.display = 'none';
+        img.removeAttribute('src');
+        if (file.size <= 25 * 1024 * 1024) {
+          const reader = new FileReader();
+          reader.onload = () => {
+            vid.setAttribute('src', reader.result);
+            vid.style.display = 'block';
+            if (clearBtn) clearBtn.style.display = 'inline-block';
+            if (hint) hint.textContent = '🎬 已内嵌视频演示（导出 HTML 可保留）：' + file.name;
+            statusEl.textContent = '已载入内嵌视频，点保存或导出 HTML 即可固化';
+          };
+          reader.readAsDataURL(file);
+        } else {
+          const url = URL.createObjectURL(file);
+          vid.src = url;
+          vid.style.display = 'block';
+          if (clearBtn) clearBtn.style.display = 'inline-block';
+          if (hint) hint.textContent = '🎬 已载入本地大视频预览（>25MB 仅当次播放）：' + file.name;
+        }
+      } else {
+        vid.pause();
+        vid.style.display = 'none';
+        vid.removeAttribute('src');
+        const reader = new FileReader();
+        reader.onload = () => {
+          img.setAttribute('src', reader.result);
+          img.style.display = 'block';
+          if (clearBtn) clearBtn.style.display = 'inline-block';
+          if (hint) hint.textContent = '🖼️ 已内嵌原型截图（Base64 持久化，导出 HTML 永久保留）：' + file.name;
+          statusEl.textContent = '✓ 已内嵌截图，点击「保存」或「导出 HTML」均永久保留';
+        };
+        reader.readAsDataURL(file);
+      }
+      input.value = '';
+    }
+
+    function clearProtoMedia(btn) {
+      const slot = btn.closest('.proto-slot');
+      if (!slot) return;
+      const img = slot.querySelector('.proto-media-img');
+      const vid = slot.querySelector('.proto-media-vid');
+      const hint = slot.querySelector('.proto-slot-hint');
+      if (img) { img.removeAttribute('src'); img.style.display = 'none'; }
+      if (vid) { vid.pause(); vid.removeAttribute('src'); vid.style.display = 'none'; }
+      btn.style.display = 'none';
+      if (hint) hint.textContent = '已移除媒体，可重新点击右上角载入截图或视频';
+      statusEl.textContent = '已移除演示媒体';
+    }
+
+    function buildTreeNav() {
+      let chapters = [], curChap = null, curGroup = null;
+      const heads = [...docEl.querySelectorAll(':scope > h1, :scope > h2, :scope > h3')];
+      heads.forEach((h, idx) => {
+        const txt = headPureText(h);
+        if (txt.includes('2.2 资料库自身的五层业务架构图')) h.id = 'sec-global-flow';
+        else if (txt.includes('4.1 模块一')) h.id = 'mod-1';
+        else if (txt.includes('4.2 模块二')) h.id = 'mod-2';
+        else if (txt.includes('4.3 模块三')) h.id = 'mod-3';
+        else if (txt.includes('4.4 模块四')) h.id = 'mod-4';
+        else if (txt.includes('4.5 模块五')) h.id = 'mod-5';
+        else if (txt.includes('5.1 模块六')) h.id = 'mod-6';
+        else if (txt.includes('5.2 模块七')) h.id = 'mod-7';
+        else if (txt.includes('5.3 模块八')) h.id = 'mod-8';
+        else if (txt.includes('5.4 模块九')) h.id = 'mod-9';
+        else if (txt.includes('6.2 本次评审会现场讨论')) h.id = 'sec-open-issues';
+        else h.id = 'heading-' + idx;
+
+        if (h.tagName === 'H1' && /^0[1-9]\s/.test(txt)) {
+          curChap = { h, groups: [] };
+          chapters.push(curChap);
+          curGroup = null;
+        } else if (curChap && h.tagName === 'H2') {
+          curGroup = { h, children: [] };
+          curChap.groups.push(curGroup);
+        } else if (curChap && curGroup && h.tagName === 'H3') {
+          curGroup.children.push(h);
+        }
+      });
+
+      const mkLink = (h, lv) => {
+        const st = reviewState[h.id];
+        const badge = (st && st.verdict && VERDICT_META[st.verdict])
+          ? `<span class="nav-verdict ${VERDICT_META[st.verdict].cls}">${VERDICT_META[st.verdict].short}</span>`
+          : '';
+        return `<a class="nav-${lv}" href="#${h.id}">${esc(headPureText(h))}${badge}</a>`;
+      };
+      const navHtml = chapters.map(c => `
+        <details class="nav-chapter" open>
+          <summary>${mkLink(c.h, 1)}</summary>
+          <div class="nav-groups">
+            ${c.groups.map(g => g.children.length ? `
+              <details class="nav-group" open>
+                <summary>${mkLink(g.h, 2)}</summary>
+                <div class="nav-features">${g.children.map(ch => mkLink(ch, 3)).join('')}</div>
+              </details>
+            ` : `<div class="nav-group">${mkLink(g.h, 2)}</div>`).join('')}
+          </div>
+        </details>
+      `).join('');
+
+      const navEl = document.getElementById('nav');
+      if (navEl.innerHTML !== navHtml) navEl.innerHTML = navHtml;
+    }
+
+    function toggleCue() {
+      cueVisible = !cueVisible;
+      document.body.classList.toggle('hide-cue', !cueVisible);
+      document.getElementById('btn-cue').textContent = cueVisible ? '🔗 章节导引：开' : '🔗 章节导引：关';
+    }
+
+    function toggleProto() {
+      protoVisible = !protoVisible;
+      document.body.classList.toggle('hide-proto', !protoVisible);
+      document.getElementById('btn-proto').textContent = protoVisible ? '🎬 演示占位：开' : '🎬 演示占位：关';
+    }
+
+    function toggleReviewDrawer(forceState) {
+      drawerOpen = typeof forceState === 'boolean' ? forceState : !drawerOpen;
+      document.body.classList.toggle('review-open', drawerOpen);
+      document.getElementById('btn-rev-toggle').classList.toggle('active-mode', drawerOpen);
+    }
+
+    function openDrawerAndFocus(reviewId) {
+      if (reviewFilter !== 'all') {
+        reviewFilter = 'all';
+        renderReviewDrawer();
+      }
+      toggleReviewDrawer(true);
+      setTimeout(() => {
+        const card = drawerBodyEl.querySelector(`.r-card[data-review-id="${reviewId}"]`);
+        if (card) {
+          card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          card.classList.add('flash-focus');
+          const ta = card.querySelector('textarea');
+          if (ta) ta.focus({ preventScroll: true });
+          setTimeout(() => card.classList.remove('flash-focus'), 1200);
+        }
+      }, 60);
+    }
+
+    function jumpToArticleSection(secId) {
+      const el = document.getElementById(secId);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function setReviewFilter(f) {
+      reviewFilter = f;
+      document.querySelectorAll('#rdFilters .rd-filter-btn').forEach((b, idx) => {
+        const keys = ['all', 'unvoted', 'adopted', 'pending', 'rejected'];
+        b.classList.toggle('active', keys[idx] === f);
+      });
+      renderReviewDrawer();
+    }
+
+    function setModuleVerdict(id, v) {
+      const entry = getEntry(id);
+      entry.verdict = entry.verdict === v ? '' : v;
+      const modDef = REVIEW_MODULES.find(m => m.id === id);
+      if (modDef && entry.verdict) {
+        modDef.subs.forEach(s => { if (!entry.subs[s]) entry.subs[s] = entry.verdict; });
+      }
+      renderReviewDrawer(id);
+      persistDecisions();
+    }
+
+    function setSubVerdict(modId, subName, v) {
+      const entry = getEntry(modId);
+      entry.subs[subName] = entry.subs[subName] === v ? '' : v;
+      renderReviewDrawer(modId, true);
+      persistDecisions();
+    }
+
+    function updateReviewNote(id, val) {
+      getEntry(id).note = val;
+      persistDecisions();
+    }
+
+    function matchesFilter(entry) {
+      if (reviewFilter === 'all') return true;
+      if (reviewFilter === 'unvoted') return !entry.verdict;
+      return entry.verdict === reviewFilter;
+    }
+
+    function renderCardHtml(def, isIssue, keepSubOpen) {
+      const entry = getEntry(def.id);
+      const secTarget = isIssue ? def.targetId : def.id;
+      const vBtns = ['adopted', 'pending', 'rejected'].map(k => {
+        const on = entry.verdict === k ? `active-${k}` : '';
+        return `<button type="button" class="v-btn ${on}" onclick="setModuleVerdict('${def.id}','${k}')">${VERDICT_META[k].label}</button>`;
+      }).join('');
+
+      let subsHtml = '';
+      if (!isIssue && def.subs && def.subs.length) {
+        const votedCount = def.subs.filter(s => !!entry.subs[s]).length;
+        const diffCount = def.subs.filter(s => entry.subs[s] && entry.subs[s] !== entry.verdict).length;
+        const openAttr = (keepSubOpen || diffCount > 0) ? 'open' : '';
+        subsHtml = `
+          <details class="sub-details" ${openAttr}>
+            <summary>子功能细分表决（已标 ${votedCount}/${def.subs.length}${diffCount ? ` · 含 ${diffCount} 项差异` : ''}）</summary>
+            <div class="sub-list">
+              ${def.subs.map(s => {
+                const sv = entry.subs[s] || '';
+                const safeS = s.replace(/'/g, "\\'");
+                const pills = ['adopted', 'pending', 'rejected'].map(k => {
+                  const pOn = sv === k ? `on-${k}` : '';
+                  return `<button type="button" class="s-pill ${pOn}" onclick="setSubVerdict('${def.id}','${safeS}','${k}')">${VERDICT_META[k].short}</button>`;
+                }).join('');
+                return `<div class="sub-item"><span class="sub-item-name">${esc(s)}</span><span class="sub-pills">${pills}</span></div>`;
+              }).join('')}
+            </div>
+          </details>
+        `;
+      }
+
+      return `
+        <div class="r-card${entry.verdict ? ' state-' + entry.verdict : ''}" data-review-id="${def.id}">
+          <div class="r-card-head">
+            <a class="r-card-link" onclick="jumpToArticleSection('${secTarget}')" title="点击跳转到左侧正文对应位置">${esc(def.title)} ↗</a>
+          </div>
+          <div class="verdict-group">${vBtns}</div>
+          ${subsHtml}
+          <textarea class="review-note" placeholder="添加评审意见 / 接口与排期批注（自动保存）..." oninput="updateReviewNote('${def.id}', this.value)">${esc(entry.note || '')}</textarea>
+        </div>
+      `;
+    }
+
+    function renderReviewDrawer(preserveFocusId, keepSubOpen) {
+      const openSubIds = new Set(
+        [...drawerBodyEl.querySelectorAll('.r-card')].filter(c => {
+          const d = c.querySelector('details.sub-details');
+          return d && d.open;
+        }).map(c => c.dataset.reviewId)
+      );
+      if (keepSubOpen && preserveFocusId) openSubIds.add(preserveFocusId);
+
+      const modCards = REVIEW_MODULES.filter(m => matchesFilter(getEntry(m.id)))
+        .map(m => renderCardHtml(m, false, openSubIds.has(m.id))).join('');
+      const issueCards = OPEN_ISSUES.filter(q => matchesFilter(getEntry(q.id)))
+        .map(q => renderCardHtml(q, true, false)).join('');
+
+      drawerBodyEl.innerHTML = `
+        <div class="rd-sec-label">九大业务模块（4.1 ~ 5.4）</div>
+        ${modCards || '<p style="font-size:12px;color:#94a3b8;margin:6px 4px">当前筛选下无模块</p>'}
+        <div class="rd-sec-label" style="margin-top:14px">6.2 现场讨论与拍板议题（3 项）</div>
+        ${issueCards || '<p style="font-size:12px;color:#94a3b8;margin:6px 4px">当前筛选下无议题</p>'}
+      `;
+    }
+
+    function updateHeaderAndInlineBadges() {
+      const allDefs = [...REVIEW_MODULES, ...OPEN_ISSUES];
+      let totalDone = 0, modDone = 0, issDone = 0, cAd = 0, cPe = 0, cRe = 0;
+      REVIEW_MODULES.forEach(m => { if (getEntry(m.id).verdict) modDone++; });
+      OPEN_ISSUES.forEach(q => { if (getEntry(q.id).verdict) issDone++; });
+      allDefs.forEach(d => {
+        const e = getEntry(d.id);
+        if (e.verdict) {
+          totalDone++;
+          if (e.verdict === 'adopted') cAd++;
+          else if (e.verdict === 'pending') cPe++;
+          else if (e.verdict === 'rejected') cRe++;
+        }
+      });
+
+      const btnToggle = document.getElementById('btn-rev-toggle');
+      const edgeBtn = document.getElementById('reviewEdgeBtn');
+      if (btnToggle) btnToggle.textContent = `💬 评审批注 (${totalDone}/${TOTAL_ITEMS})`;
+      if (edgeBtn) edgeBtn.textContent = `💬 评审批注 (${totalDone}/${TOTAL_ITEMS})`;
+
+      const statTxt = document.getElementById('rdStatText');
+      if (statTxt) statTxt.textContent = `模块已审 ${modDone}/${REVIEW_MODULES.length} · 议题已拍板 ${issDone}/${OPEN_ISSUES.length}（✅${cAd} ⏳${cPe} ❌${cRe}）`;
+      document.getElementById('rdBarAdopted').style.width = ((cAd / TOTAL_ITEMS) * 100) + '%';
+      document.getElementById('rdBarPending').style.width = ((cPe / TOTAL_ITEMS) * 100) + '%';
+      document.getElementById('rdBarRejected').style.width = ((cRe / TOTAL_ITEMS) * 100) + '%';
+
+      REVIEW_MODULES.forEach(m => {
+        const h2 = document.getElementById(m.id);
+        if (!h2) return;
+        let btn = h2.querySelector('.inline-comment-btn');
+        if (!btn) {
+          btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.transient = 'true';
+          btn.setAttribute('contenteditable', 'false');
+          btn.onclick = () => openDrawerAndFocus(m.id);
+          h2.appendChild(btn);
+        }
+        const e = getEntry(m.id);
+        const hasNote = !!(e.note && e.note.trim());
+        btn.className = 'inline-comment-btn' + (e.verdict ? ` has-${e.verdict}` : '');
+        if (e.verdict) {
+          btn.textContent = `${VERDICT_META[e.verdict].label}${hasNote ? ' · 已有批注' : ' · 批注'}`;
+        } else {
+          btn.textContent = hasNote ? '💬 已有批注 · 待表决' : '💬 批注 / 表决';
+        }
+      });
+
+      const hIssues = document.getElementById('sec-open-issues');
+      if (hIssues) {
+        let btn = hIssues.querySelector('.inline-comment-btn');
+        if (!btn) {
+          btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.transient = 'true';
+          btn.setAttribute('contenteditable', 'false');
+          btn.onclick = () => openDrawerAndFocus('issue-1');
+          hIssues.appendChild(btn);
+        }
+        btn.className = 'inline-comment-btn' + (issDone === OPEN_ISSUES.length ? ' has-adopted' : issDone > 0 ? ' has-pending' : '');
+        btn.textContent = `💬 议题表决 (${issDone}/${OPEN_ISSUES.length})`;
+      }
+    }
+
+    function buildMinutesMarkdown() {
+      const now = new Date().toLocaleString('zh-CN', { hour12: false });
+      let lines = [
+        '# 组织智能体｜资料库模块需求评审决议与批注纪要 (v7.0)',
+        '',
+        `- **导出时间**：${now}`,
+        '',
+        '## 一、九大业务模块评审结论',
+        '',
+        '| 模块 | 整体结论 | 子功能细分裁决 | 现场评审意见与修改批注 |',
+        '| --- | --- | --- | --- |'
+      ];
+      REVIEW_MODULES.forEach(m => {
+        const e = getEntry(m.id);
+        const vTxt = e.verdict ? VERDICT_META[e.verdict].label : '⚪ 未表决';
+        const subParts = m.subs.map(s => `${s}：${e.subs[s] ? VERDICT_META[e.subs[s]].short : '未标'}`).join('；');
+        const noteTxt = (e.note || '—').replace(/\r?\n/g, ' ').replace(/\|/g, '\\|');
+        lines.push(`| **${m.title}** | ${vTxt} | ${subParts} | ${noteTxt} |`);
+      });
+      lines.push('', '## 二、6.2 三项现场讨论与拍板议题决议', '', '| 待拍板议题 | 拍板结论 | 现场批注与排期结论 |', '| --- | --- | --- |');
+      OPEN_ISSUES.forEach(q => {
+        const e = getEntry(q.id);
+        const vTxt = e.verdict ? VERDICT_META[e.verdict].label : '⚪ 未表决';
+        const noteTxt = (e.note || '—').replace(/\r?\n/g, ' ').replace(/\|/g, '\\|');
+        lines.push(`| **${q.title}** | ${vTxt} | ${noteTxt} |`);
+      });
+      return lines.join('\n') + '\n';
+    }
+
+    function exportReviewMinutes() {
+      downloadFile('组织智能体_资料库模块需求评审决议纪要_v7.0.md', buildMinutesMarkdown(), 'text/markdown;charset=utf-8');
+      statusEl.textContent = '✓ 已导出评审决议纪要 .md';
+    }
+
+    function mountReviewWidgets() {
+      docEl.querySelectorAll('[data-transient="true"]').forEach(n => n.remove());
+      renderReviewDrawer();
+      updateHeaderAndInlineBadges();
+    }
+
+    function syncCurrent() {
+      if (currentMode === 'source') {
+        if (sourceDirty) {
+          mdText = sourceEl.value;
+          docEl.innerHTML = renderMd(mdText);
+          sourceDirty = false;
+          buildTreeNav();
+          mountReviewWidgets();
+        }
+      } else {
+        mdText = htmlToMd();
+      }
+    }
+
+    function changeMode(next) {
+      syncCurrent();
+      currentMode = next;
+      document.body.classList.toggle('source-mode', next === 'source');
+      document.body.classList.toggle('editing', next === 'edit');
+      docEl.contentEditable = next === 'edit' ? 'true' : 'false';
+      if (next === 'source') {
+        sourceEl.value = mdText;
+        sourceDirty = false;
+      }
+
+      ['read', 'edit', 'source'].forEach(m => {
+        document.getElementById('btn-' + m).classList.toggle('active-mode', m === next);
+      });
+      buildTreeNav();
+      statusEl.textContent = next === 'edit' ? '直接编辑模式（支持改字与载入截图）' : next === 'source' ? 'Markdown 源码模式' : '阅读/投屏模式';
+    }
+
+    function saveLocal() {
+      syncCurrent();
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ html: getCleanDocHtml(), md: mdText }));
+        statusEl.textContent = '✓ 已完整保存（含内嵌截图与图字修改）';
+      } catch (e) {
+        statusEl.textContent = '本地缓存容量已满，请直接点「导出 HTML」保存完整文件';
+      }
+    }
+
+    function downloadFile(name, content, type) {
+      const url = URL.createObjectURL(new Blob([content], { type }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 500);
+    }
+
+    function exportMd() {
+      syncCurrent();
+      const hasAnyDecision = Object.values(reviewState).some(v => v && (v.verdict || v.note || Object.values(v.subs || {}).some(Boolean)));
+      const out = hasAnyDecision ? (mdText + '\n---\n\n' + buildMinutesMarkdown()) : mdText;
+      downloadFile('组织智能体_资料库模块需求评审方案_v7.0.md', out, 'text/markdown;charset=utf-8');
+      statusEl.textContent = '已导出 .md 文件（含评审批注）';
+    }
+
+    function exportHtml() {
+      syncCurrent();
+      const clone = document.documentElement.cloneNode(true);
+      clone.setAttribute('data-export-id', 'exp-' + Date.now());
+      clone.querySelector('#initial-md').textContent = mdText;
+      clone.querySelector('#initial-decisions').textContent = JSON.stringify(reviewState);
+      const cloneDoc = clone.querySelector('#doc');
+      cloneDoc.querySelectorAll('[data-transient="true"]').forEach(n => n.remove());
+      cloneDoc.setAttribute('contenteditable', 'false');
+      cloneDoc.setAttribute('data-frozen-dom', '1');
+      clone.querySelector('#reviewDrawerBody').innerHTML = '';
+      clone.querySelector('#nav').innerHTML = '';
+      clone.querySelector('body').classList.remove('editing', 'source-mode', 'review-open');
+      ['read', 'edit', 'source'].forEach(m => {
+        const b = clone.querySelector('#btn-' + m);
+        if (b) b.classList.toggle('active-mode', m === 'read');
+      });
+      clone.querySelector('#source').textContent = '';
+      downloadFile('组织智能体_资料库模块需求评审方案_v7.0_含图与批注.html', '<!DOCTYPE html>\n' + clone.outerHTML, 'text/html;charset=utf-8');
+      statusEl.textContent = '✓ 已导出 .html 文件（内嵌截图、图字修改与评审批注已永久固化）';
+    }
+
+    function execCmd(c) {
+      docEl.focus();
+      document.execCommand(c, false, null);
+      statusEl.textContent = '已修改，尚未保存';
+    }
+
+    function restoreDefault() {
+      if (confirm('确认恢复初始默认方案内容与清空本地评审批注？未导出的修改将被清除。')) {
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+          localStorage.removeItem(DECISION_KEY);
+        } catch (e) {}
+        docEl.removeAttribute('data-frozen-dom');
+        docEl.innerHTML = renderMd(initialMd);
+        mdText = initialMd;
+        reviewState = {};
+        buildTreeNav();
+        mountReviewWidgets();
+        statusEl.textContent = '已恢复初始默认内容';
+      }
+    }
+
+    docEl.addEventListener('input', e => {
+      if (e.target && e.target.closest && e.target.closest('[data-transient="true"]')) return;
+      statusEl.textContent = '已修改，可点「保存」或「导出 HTML」';
+      buildTreeNav();
+    });
+    sourceEl.addEventListener('input', () => {
+      sourceDirty = true;
+      statusEl.textContent = '源码已修改，尚未保存';
+    });
+
+    // Initialization: respect saved localStorage HTML first, then frozen/Ctrl+S DOM snapshot, else render initialMd
+    let loadedFromHtmlSnapshot = false;
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      if (saved && saved.html) {
+        docEl.innerHTML = saved.html;
+        if (saved.md) mdText = saved.md;
+        loadedFromHtmlSnapshot = true;
+        statusEl.textContent = '已加载本地保存版本';
+      } else if (saved && saved.md) {
+        mdText = saved.md;
+      }
+    } catch (e) {}
+
+    if (!loadedFromHtmlSnapshot) {
+      if (docEl.children.length > 0) {
+        // Preserves full edited DOM (including Base64 images & SVG text edits) from either exportHtml() or browser Ctrl+S
+        docEl.contentEditable = 'false';
+        document.body.classList.remove('editing', 'source-mode');
+        ['read', 'edit', 'source'].forEach(m => {
+          const b = document.getElementById('btn-' + m);
+          if (b) b.classList.toggle('active-mode', m === 'read');
+        });
+        mdText = htmlToMd();
+      } else {
+        docEl.innerHTML = renderMd(mdText);
+      }
+    }
+
+    buildTreeNav();
+    mountReviewWidgets();
+
+    const hdrEl = document.querySelector('header');
+    const syncHdrHeight = () => {
+      if (hdrEl) document.documentElement.style.setProperty('--header-h', hdrEl.offsetHeight + 'px');
+    };
+    syncHdrHeight();
+    if (window.ResizeObserver && hdrEl) new ResizeObserver(syncHdrHeight).observe(hdrEl);
+    window.addEventListener('resize', syncHdrHeight);
+  </script>
+</body>
+</html>

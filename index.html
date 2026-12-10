@@ -270,10 +270,10 @@
           <span class="card-tag tag-blue">员工应用端 · Frontend</span>
           <h2>🧑‍💼 资料库用户前台原型</h2>
           <ul>
-            <li><strong>首页全局检索工作台</strong>：支持多关键词、`个人资料 关键词` 前缀识别、正文片段高亮与右侧原文定位预览；</li>
-            <li><strong>个人资料与 AI 治理</strong>：类目树 + 左侧 Top 8 多选标签、单一上传入口同名覆盖确认、每页 3 条个人 AI 分页；</li>
-            <li><strong>单文件 A4 阅读与唯一 AI</strong>：速读原文定位高亮、锁死单文件问答、工作台/事项/笔记联动；</li>
-            <li><strong>组织资料筛选收藏</strong>：无目录卡片平铺、可搜索复选框多选标签 + 搜索框互补、实时指向原件收藏。</li>
+            <li><strong>个人资料（已归类集合 / 未归类）</strong>：场景化上传、集合与集合内文件联搜、高频多选标签跨个人全量匹配；</li>
+            <li><strong>我的收藏（虚挂载）</strong>：与个人/组织同级，不建副本同步更新，支持牛皮纸档案袋集合与单文件；</li>
+            <li><strong>组织资料 &amp; 全局搜索</strong>：隐藏库筛选，按角色授权展示单文件与集合；首页支持多词与 <code>个人资料</code> 范围识别；</li>
+            <li><strong>通知铃铛 AI 治理</strong>：右上角铃铛集中展示文件口径冲突等待确认项，单文件阅读保留唯一 AI 助手。</li>
           </ul>
         </div>
         <div class="card-actions">
@@ -287,11 +287,10 @@
           <span class="card-tag tag-green">治理管控端 · Admin</span>
           <h2>⚙️ 知识库管理后台原型</h2>
           <ul>
-            <li><strong>三级角色权限联动</strong>：超管 / 组织管理员 / 子组织部门管理员实时切换菜单与可见数据边界；</li>
-            <li><strong>组织架构与部门扩库</strong>：树状组织与自动建库、容量条监测与挂载扩展物理库分片；</li>
-            <li><strong>单级贡献审批</strong>：左栏待审 A4 原文、右栏申请人说明 + 自动敏感词/未脱敏信息校验；</li>
-            <li><strong>本库维护（AI 巡检）</strong>：多选本库标签过滤、强预警改合删（列关联文件清单 + 撤销）、后台专属 3 条分页 AI 治理；</li>
-            <li><strong>解析纠错与同义词</strong>：三步重切分修复与简称全称映射实时注入前台搜索。</li>
+            <li><strong>知识库管理与角色同步</strong>：关闭自动预建与库容机制，超管手动新建库并关联组织；前后台 <code>currentUserId</code> 双向同步；</li>
+            <li><strong>资料管理（双 Tab + 解析三态）</strong>：更名升级「📁 集合（已归类）」/「📄 单文件（未归类）」，集合内锁定上传平铺；</li>
+            <li><strong>AI 生成标签解耦</strong>：上传不预填标签，仅 <code>解析完成</code> 后于编辑弹窗开放 <code>✦ AI 生成标签</code>；</li>
+            <li><strong>审核管理 &amp; 解析/同义词</strong>：移除自动敏感词拦截交由人工审核入库；支持三步重切分纠错与同义词注入。</li>
           </ul>
         </div>
         <div class="card-actions">
@@ -302,18 +301,18 @@
 
       <article class="card">
         <div>
-          <span class="card-tag tag-amber">产研评审 · 含 9 条有声视频</span>
-          <h2>📑 需求评审方案 v6.0（含演示视频）</h2>
+          <span class="card-tag tag-amber">产研评审 · v7.0 无视频最新版</span>
+          <h2>📑 需求评审方案 v7.0（无视频版）</h2>
           <ul>
-            <li><strong>因果推导全链路</strong>：从一句话定位推导出 2 空间 → 3 种库 → 4 类角色 → 前后台 → 9 大模块；</li>
-            <li><strong>标准正交 SVG 图谱</strong>：含五层业务架构跳转图与多泳道流程说明；</li>
-            <li><strong>9 条实录有声视频</strong>：内置 `H.264 + AAC` 中文解说视频，支持点击画面即播、页内/弹窗自由放大缩小与全屏播放；</li>
+            <li><strong>全面对齐 2026-12-10 定稿</strong>：统一「集合」术语、场景化上传、解析三态与 AI 标签解耦规则；</li>
+            <li><strong>前后台全模块更新</strong>：覆盖个人已归类/未归类、我的收藏虚挂载、通知铃铛、资料管理双 Tab 与审核去拦截；</li>
+            <li><strong>轻量化极速加载</strong>：保留完整正交 SVG 架构泳道图与 9 大模块占位，加载仅 164 KB，可随时自传新截图/录屏；</li>
             <li><strong>在线评审表决</strong>：支持右侧逐模块表决采纳/待定/不采纳、填写批注并导出纪要。</li>
           </ul>
         </div>
         <div class="card-actions">
-          <a class="btn btn-primary" href="组织智能体_资料库模块产品需求评审方案_v6.0_含演示视频.html" target="_blank">↗ 打开完整评审方案与视频</a>
-          <button type="button" class="btn" onclick="switchStage('组织智能体_资料库模块产品需求评审方案_v6.0_含演示视频.html', 2)">下方预览</button>
+          <a class="btn btn-primary" href="组织智能体_资料库模块产品需求评审方案_v7.0_无视频版.html" target="_blank">↗ 打开 v7.0 最新评审方案</a>
+          <button type="button" class="btn" onclick="switchStage('组织智能体_资料库模块产品需求评审方案_v7.0_无视频版.html', 2)">下方预览</button>
         </div>
       </article>
     </section>
@@ -323,7 +322,7 @@
         <div class="tab-group" id="stageTabs">
           <button type="button" class="tab-btn active" onclick="switchStage('materials-prototype-lite.html', 0)">🧑‍💼 用户前台</button>
           <button type="button" class="tab-btn" onclick="switchStage('materials-admin-prototype.html', 1)">⚙️ 管理后台</button>
-          <button type="button" class="tab-btn" onclick="switchStage('组织智能体_资料库模块产品需求评审方案_v6.0_含演示视频.html', 2)">📑 需求评审 v6.0（含视频）</button>
+          <button type="button" class="tab-btn" onclick="switchStage('组织智能体_资料库模块产品需求评审方案_v7.0_无视频版.html', 2)">📑 需求评审 v7.0（无视频）</button>
         </div>
         <a id="openCurrentLink" class="btn" style="padding:5px 12px;font-size:12px;" href="materials-prototype-lite.html" target="_blank">↗ 独立标签页全屏打开当前页</a>
       </div>
@@ -337,6 +336,8 @@
       3）在「管理后台」<code>业务同义词词典</code> 添加简称映射后，回到「用户前台」首页全局搜索即可实时命中并高亮定位原文。
       <div class="doc-links">
         <span>📎 配套说明文档：</span>
+        <a href="今日各模块确定更新版本情况.md" target="_blank">今日各模块确定更新版本情况.md (2026-12-10)</a>
+        <a href="组织智能体_资料库模块产品需求评审方案_v6.0_含演示视频.html" target="_blank">v6.0 含视频历史归档版</a>
         <a href="PROTOTYPE_UPDATE_PLAN_方案二对齐P0.md" target="_blank">PROTOTYPE_UPDATE_PLAN_方案二对齐P0.md</a>
         <a href="HANDOFF_需求评审交接文档.md" target="_blank">HANDOFF_需求评审交接文档.md</a>
       </div>
