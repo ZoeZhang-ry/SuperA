@@ -132,10 +132,11 @@
     .panel {
       background: #fff; border: 1px solid var(--border);
       border-radius: var(--radius-lg); box-shadow: var(--shadow-card);
-      margin-bottom: 16px; overflow: hidden;
+      margin-bottom: 16px; overflow: visible;
     }
     .panel-head {
       padding: 11px 16px; background: #f8fafc; border-bottom: 1px solid var(--border);
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
       display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
     }
     .filter-bar {
@@ -219,7 +220,7 @@
     }
     .tag-combo-btn.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); font-weight: 600; }
     .tag-combo-pop {
-      position: absolute; top: calc(100% + 4px); left: 0; width: 268px; z-index: 70;
+      position: absolute; top: calc(100% + 4px); left: 0; width: 268px; z-index: 120;
       background: #fff; border: 1px solid var(--border-strong); border-radius: var(--radius-md);
       box-shadow: var(--shadow-modal); padding: 8px;
     }
@@ -438,7 +439,7 @@
           { id: "m-admin-role", name: "角色管理", scope: "backend", builtIn: true },
           { id: "m-admin-user", name: "用户管理", scope: "backend", builtIn: true },
           { id: "m-admin-menu", name: "菜单管理", scope: "backend", builtIn: true },
-          { id: "m-admin-kb", name: "语料库治理", scope: "backend", builtIn: true },
+          { id: "m-admin-kb", name: "资料管理", scope: "backend", builtIn: true },
           { id: "m-admin-audit", name: "审核管理", scope: "backend", builtIn: true },
           { id: "m-admin-fix", name: "解析异常与纠错", scope: "backend", builtIn: true },
           { id: "m-admin-syn", name: "业务同义词词典", scope: "backend", builtIn: true }
@@ -994,7 +995,14 @@
     function ensureStore() {
       try {
         const raw = localStorage.getItem(STORE_KEY);
-        if (raw) return JSON.parse(raw);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.menus)) {
+            const kbMenu = parsed.menus.find(m => m.id === "m-admin-kb");
+            if (kbMenu && kbMenu.name === "语料库治理") kbMenu.name = "资料管理";
+          }
+          return parsed;
+        }
       } catch (e) {}
       const def = buildDefaultStore();
       try { localStorage.setItem(STORE_KEY, JSON.stringify(def)); } catch (e) {}
@@ -1021,7 +1029,7 @@
     window.addEventListener("storage", (e) => {
       if (e.key === STORE_KEY) {
         try { __lastSyncedStoreJson = localStorage.getItem(STORE_KEY) || ""; } catch (err) {}
-        STORE = ensureStore(); renderAll();
+        STORE = ensureStore(); syncRoleModeFromStoreUser(); renderAll();
       }
     });
     window.addEventListener("focus", () => {
@@ -1030,6 +1038,7 @@
         if (cur !== __lastSyncedStoreJson) {
           __lastSyncedStoreJson = cur;
           STORE = ensureStore();
+          syncRoleModeFromStoreUser();
           renderAll();
         }
       } catch (e) {}
@@ -1038,7 +1047,7 @@
     // 后台状态（覆盖全部 9 个模块的批量选中与快捷筛选）
     const ADM = {
       roleMode: "super", // 'super' | 'org' | 'sub:dept-dg' ...
-      page: "m-admin-kb",
+      page: new URLSearchParams(location.search).get("page") || "m-admin-kb",
       // 语料库快捷筛选
       kbQuery: "",
       kbFilterId: "all",
@@ -1146,8 +1155,10 @@
     function getOrgName(oid) { const o = (STORE.orgs || []).find(x => x.id === oid); return o ? o.name : "集团总部"; }
     function getKbName(kid) { const k = (STORE.kbs || []).find(x => x.id === kid); return k ? k.name : kid; }
 
-    // 同步组织架构与知识库
+    // 隐藏功能开关（后续可能恢复）：挂靠组织架构后自动预建知识库
+    const ENABLE_AUTO_PRECREATE_KB = false;
     function syncKbsWithOrgs() {
+      if (!ENABLE_AUTO_PRECREATE_KB) return 0;
       let added = 0;
       (STORE.orgs || []).forEach(o => {
         const expectedId = o.parentId ? ("Org_KB_" + o.id) : "Org_KB";
@@ -1171,7 +1182,19 @@
       return added;
     }
 
+    function syncRoleModeFromStoreUser() {
+      const u = (STORE.users || []).find(x => x.id === STORE.currentUserId);
+      if (!u) return;
+      if (u.roleId === "role-super") ADM.roleMode = "super";
+      else if (u.roleId === "role-org") ADM.roleMode = "org";
+      else if (u.roleId === "role-sub") ADM.roleMode = "sub:" + (u.orgId || "dept-dg");
+      else ADM.roleMode = "none";
+      const allowed = getAllowedMenusForMode();
+      if (allowed.length && !allowed.includes(ADM.page)) ADM.page = allowed[0];
+    }
+
     function getAllowedMenusForMode() {
+      if (ADM.roleMode === "none") return [];
       let roleId = "role-super";
       if (ADM.roleMode === "org") roleId = "role-org";
       else if (ADM.roleMode.startsWith("sub:")) roleId = "role-sub";
@@ -1184,6 +1207,7 @@
     }
 
     function getManageableKbIds() {
+      if (ADM.roleMode === "none") return [];
       if (ADM.roleMode === "super") return STORE.kbs.filter(k => k.id !== "Personal_KB").map(k => k.id);
       if (ADM.roleMode === "org") {
         const pubs = (STORE.kbs || []).filter(k => k.kbType === "org_public").map(k => k.id);
@@ -1194,11 +1218,23 @@
         const shards = (STORE.kbs || []).filter(k => k.kbType === "org_dept" && k.orgId === deptId).map(k => k.id);
         return shards.length ? shards : ["Org_KB_" + deptId];
       }
-      return ["Org_KB"];
+      return [];
     }
 
     function onRoleSwitch(val) {
       ADM.roleMode = val;
+      if (val === "super") {
+        const u = (STORE.users || []).find(x => x.roleId === "role-super");
+        if (u) STORE.currentUserId = u.id;
+      } else if (val === "org") {
+        const u = (STORE.users || []).find(x => x.roleId === "role-org");
+        if (u) STORE.currentUserId = u.id;
+      } else if (val.startsWith("sub:")) {
+        const deptId = val.split(":")[1];
+        const u = (STORE.users || []).find(x => x.roleId === "role-sub" && x.orgId === deptId);
+        if (u) STORE.currentUserId = u.id;
+      }
+      saveStore();
       ADM.selFiles = []; ADM.selAudits = []; ADM.kbFilterId = "all"; ADM.kbTagFilters = [];
       const allowed = getAllowedMenusForMode();
       if (!allowed.includes(ADM.page)) ADM.page = allowed[0] || "m-admin-kb";
@@ -1230,7 +1266,7 @@
 
       const groups = [
         { title: "组织与权限底座", items: ["m-admin-org", "m-admin-kblist", "m-admin-role", "m-admin-user", "m-admin-menu"] },
-        { title: "语料与审核治理", items: ["m-admin-kb", "m-admin-audit", "m-admin-fix", "m-admin-syn"] }
+        { title: "资料与审核管理", items: ["m-admin-kb", "m-admin-audit", "m-admin-fix", "m-admin-syn"] }
       ];
 
       let html = "";
@@ -1266,14 +1302,21 @@
     function renderHeader() {
       const mObj = STORE.menus.find(m => m.id === ADM.page);
       const subOrgs = (STORE.orgs || []).filter(o => o.parentId);
+      const roleBadge = ADM.roleMode === "super"
+        ? `<span class="tag red">超级管理员</span>`
+        : (ADM.roleMode === "org"
+          ? `<span class="tag blue">组织管理员</span>`
+          : (ADM.roleMode.startsWith("sub:")
+            ? `<span class="tag amber">子组织管理员</span>`
+            : `<span class="tag">普通成员</span>`));
       document.getElementById("adminHeader").innerHTML = `
         <div class="header-title">${escHtml(mObj ? mObj.name : "后台管理")}</div>
         <div class="header-right">
-          <span style="font-size:12px;color:var(--text-secondary);font-weight:600;">管理员视角切换：</span>
+          <span style="font-size:12px;color:var(--text-secondary);font-weight:600;display:inline-flex;align-items:center;gap:6px;">当前角色：${roleBadge}</span>
           <select class="select" onchange="onRoleSwitch(this.value)">
-            <option value="super" ${ADM.roleMode === 'super' ? 'selected' : ''}>超级管理员（张明 · 集团数字化运营总经理）</option>
-            <option value="org" ${ADM.roleMode === 'org' ? 'selected' : ''}>组织管理员（陈建华 · 集团分管副总裁 · 管公共库）</option>
-            ${subOrgs.map(o => `<option value="sub:${o.id}" ${ADM.roleMode === 'sub:' + o.id ? 'selected' : ''}>子组织管理员 · ${escHtml(o.name)}（${escHtml(getUserNameWithTitle(o.managerUserId))}）</option>`).join("")}
+            <option value="super" ${ADM.roleMode === 'super' ? 'selected' : ''}>[超级管理员] 张明 · 集团数字化运营总经理</option>
+            <option value="org" ${ADM.roleMode === 'org' ? 'selected' : ''}>[组织管理员] 陈建华 · 集团分管副总裁 · 管公共库</option>
+            ${subOrgs.map(o => `<option value="sub:${o.id}" ${ADM.roleMode === 'sub:' + o.id ? 'selected' : ''}>[子组织管理员] ${escHtml(o.name)}（${escHtml(getUserNameWithTitle(o.managerUserId))}）</option>`).join("")}
           </select>
           <button class="btn btn-sm" onclick="resetAdminStore()">↻ 重置初始数据</button>
         </div>
@@ -1288,6 +1331,9 @@
     }
 
     function buildAdminPageHtml(pid) {
+      if (ADM.roleMode === "none") {
+        return `<div class="panel"><div style="padding:36px;text-align:center;color:var(--text-secondary);"><strong>当前账号为普通用户，无管理后台访问权限</strong><div style="margin-top:8px;font-size:12px;color:var(--text-muted);">请在右上角切换为「超级管理员 / 组织管理员 / 子组织管理员」，或返回前台切换管理员账号。</div></div></div>`;
+      }
       if (pid === "m-admin-org") return renderOrgPage();
       if (pid === "m-admin-kblist") return renderKbListPage();
       if (pid === "m-admin-role") return renderRolePage();
@@ -1301,6 +1347,17 @@
     }
 
     function renderContent() {
+      const allowed = getAllowedMenusForMode();
+      if (!allowed.length || ADM.roleMode === "none") {
+        const curU = (STORE.users || []).find(x => x.id === STORE.currentUserId);
+        document.getElementById("adminContent").innerHTML = `
+          <div class="panel" style="padding:48px 24px;text-align:center;">
+            <strong style="font-size:15px;">当前前台登录角色「${escHtml(curU ? curU.name : "普通员工")}」无管理后台权限</strong>
+            <div style="font-size:12.5px;color:var(--text-muted);margin-top:8px;">请在前台切换为管理员角色（如 超级管理员 / 组织管理员 / 子组织管理员）后刷新查看对应权限。</div>
+          </div>
+        `;
+        return;
+      }
       document.getElementById("adminContent").innerHTML = buildAdminPageHtml(ADM.page);
     }
 
@@ -1579,8 +1636,7 @@
               ${(ADM.listSearch || ADM.kbListTypeFilter !== 'all' || ADM.kbListStatusFilter !== 'all') ? `<button class="btn btn-sm" onclick="ADM.listSearch='';ADM.kbListTypeFilter='all';ADM.kbListStatusFilter='all';ADM.pageNum.kblist=1;renderContent()">重置筛选</button>` : ""}
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button class="btn btn-sm" onclick="openMountShardModal('')">+ 挂载新物理库到部门</button>
-              <button class="btn btn-primary btn-sm" onclick="const n=syncKbsWithOrgs();renderContent();showToast('已完成组织架构与知识库一键校准，新增 '+n+' 个库')">↻ 与组织架构一键校准匹配</button>
+              ${ADM.roleMode === "super" ? `<button class="btn btn-primary btn-sm" onclick="openCreateOrEditKbModal('')">＋ 新建知识库</button>` : ""}
             </div>
           </div>
           ${ADM.selKbs.length ? `
@@ -1600,20 +1656,18 @@
                   <th style="width:36px;"><input type="checkbox" ${allChecked ? 'checked' : ''} onchange="ADM.selKbs=this.checked?${JSON.stringify(selectable.map(k=>k.id)).replace(/"/g,"'")}:[];renderContent()" /></th>
                   <th style="width:54px;">序号</th>
                   <th>知识库名称</th>
-                  <th>物理库标识</th>
-                  <th>归属组织</th>
+                  <th>知识库标识</th>
+                  <th>关联组织 / 子组织</th>
                   <th>管理员（公司职务）</th>
-                  <th>库容水位 / 读写模式</th>
+                  <th>资料数量</th>
                   <th>状态</th>
-                  <th class="col-sticky-op" style="width:185px;">操作</th>
+                  <th class="col-sticky-op" style="width:190px;">操作</th>
                 </tr>
               </thead>
               <tbody>
                 ${pageItems.length ? pageItems.map((k, idx) => {
-                  const capInfo = getKbCapacityInfo(k);
+                  const fCnt = (STORE.files || []).filter(f => f.kbId === k.id).length;
                   const checked = ADM.selKbs.includes(k.id);
-                  const wm = k.writeMode || "writable";
-                  const fillCls = capInfo.pct >= 98 ? "full" : (capInfo.pct >= 85 ? "warn" : "");
                   return `
                     <tr>
                       <td>${k.id !== 'Personal_KB' ? `<input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleArrItem('selKbs','${k.id}',this.checked)" />` : `-`}</td>
@@ -1623,24 +1677,16 @@
                       <td>${k.orgId ? escHtml(getOrgName(k.orgId)) : "个人单库隔离"}</td>
                       <td>${escHtml(getUserNameWithTitle(k.userId))}</td>
                       <td>
-                        ${k.id === 'Personal_KB' ? `<span style="color:var(--text-muted);font-size:12px;">${capInfo.fCnt} 份（按人隔离）</span>` : `
-                          <div class="cap-bar-wrap">
-                            <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;gap:6px;">
-                              <span>${capInfo.used} / ${capInfo.cap} (${capInfo.pct}%)</span>
-                              ${wm === 'readonly_full' ? `<span class="tag amber">满容只读</span>` : `<span class="tag blue">主写入库</span>`}
-                            </div>
-                            <div class="cap-bar-track"><div class="cap-bar-fill ${fillCls}" style="width:${capInfo.pct}%"></div></div>
-                          </div>
-                        `}
+                        ${k.id === 'Personal_KB' ? `<span style="color:var(--text-muted);font-size:12px;">${fCnt} 份（按人隔离）</span>` : `<span class="tag blue">${fCnt} 份资料</span>`}
                       </td>
                       <td>${k.status === 'paused' ? `<span class="tag amber">已停用</span>` : `<span class="tag green">运行中</span>`}</td>
                       <td class="col-sticky-op">
                         <div class="op-links">
                           ${k.id !== 'Personal_KB' ? `
-                            <button class="op-link" onclick="ADM.kbFilterId='${k.id}';ADM.pageNum.kb=1;switchAdminPage('m-admin-kb')">语料</button>
-                            ${k.orgId ? `<button class="op-link" onclick="openMountShardModal('${k.orgId}')">扩库</button>` : ""}
-                            ${wm === 'readonly_full' ? `<button class="op-link" onclick="setPrimaryWriteShard('${k.id}')">设主写</button>` : ""}
+                            <button class="op-link" onclick="ADM.kbFilterId='${k.id}';ADM.pageNum.kb=1;switchAdminPage('m-admin-kb')">资料</button>
+                            ${ADM.roleMode === "super" ? `<button class="op-link" onclick="openCreateOrEditKbModal('${k.id}')">编辑</button>` : ""}
                             <button class="op-link warn" onclick="toggleSingleKbStatus('${k.id}')">${k.status === 'paused' ? '启用' : '停用'}</button>
+                            ${(ADM.roleMode === "super" && k.id !== "Org_KB") ? `<button class="op-link danger" onclick="deleteAdminKb('${k.id}')">删除</button>` : ""}
                           ` : `<span style="color:var(--text-muted)">系统内置</span>`}
                         </div>
                       </td>
@@ -1653,6 +1699,105 @@
           ${renderAdminPagerBar(pg, "kblist")}
         </div>
       `;
+    }
+
+    function openCreateOrEditKbModal(kbId) {
+      if (ADM.roleMode !== "super") {
+        showToast("仅超级管理员可新建或编辑知识库");
+        return;
+      }
+      const existing = kbId ? (STORE.kbs || []).find(k => k.id === kbId) : null;
+      const orgs = STORE.orgs || [];
+      const users = (STORE.users || []).filter(u => u.role === "superadmin" || u.role === "orgadmin" || u.role === "admin");
+      const allUsers = users.length ? users : (STORE.users || []);
+      openAdminModal(
+        existing ? `编辑知识库 · ${existing.name}` : "新建组织知识库（手动关联组织架构）",
+        `
+          <div class="form-field">
+            <label>知识库名称</label>
+            <input class="input" id="kbModalName" value="${escHtml(existing ? existing.name : "")}" placeholder="例如：数字政府产品部资料库" />
+          </div>
+          <div class="form-field">
+            <label>关联组织 / 子组织对象</label>
+            <select class="select" id="kbModalOrgId" style="width:100%;">
+              ${orgs.map(o => `<option value="${o.id}" ${(existing ? existing.orgId === o.id : !o.parentId) ? 'selected' : ''}>${o.parentId ? '└─ ' : ''}${escHtml(o.name)}（${o.parentId ? '子组织' : '顶层组织'}）</option>`).join("")}
+            </select>
+          </div>
+          <div class="form-grid">
+            <div class="form-field">
+              <label>知识库管理员</label>
+              <select class="select" id="kbModalUserId" style="width:100%;">
+                ${allUsers.map(u => `<option value="${u.id}" ${(existing ? existing.userId === u.id : u.id === STORE.currentUserId) ? 'selected' : ''}>${escHtml(getUserNameWithTitle(u.id))}</option>`).join("")}
+              </select>
+            </div>
+            <div class="form-field">
+              <label>启用状态</label>
+              <select class="select" id="kbModalStatus" style="width:100%;">
+                <option value="active" ${(!existing || existing.status !== 'paused') ? 'selected' : ''}>运行中（启用）</option>
+                <option value="paused" ${(existing && existing.status === 'paused') ? 'selected' : ''}>已停用</option>
+              </select>
+            </div>
+          </div>
+        `,
+        `<button class="btn" onclick="closeAdminModal()">取消</button><button class="btn btn-primary" onclick="saveAdminKbModal('${existing ? existing.id : ''}')">${existing ? '保存修改' : '确认创建'}</button>`
+      );
+    }
+
+    function saveAdminKbModal(kbId) {
+      const name = (document.getElementById("kbModalName")?.value || "").trim();
+      const orgId = document.getElementById("kbModalOrgId")?.value || "";
+      const userId = document.getElementById("kbModalUserId")?.value || STORE.currentUserId;
+      const status = document.getElementById("kbModalStatus")?.value || "active";
+      if (!name) { showToast("请输入知识库名称"); return; }
+      if (!orgId) { showToast("请选择关联组织或子组织"); return; }
+      const orgObj = (STORE.orgs || []).find(o => o.id === orgId);
+      const kbType = (orgObj && !orgObj.parentId) ? "org_public" : "org_dept";
+      STORE.kbs = STORE.kbs || [];
+      if (kbId) {
+        const kb = STORE.kbs.find(k => k.id === kbId);
+        if (kb) {
+          kb.name = name;
+          kb.orgId = orgId;
+          kb.kbType = kbType;
+          kb.userId = userId;
+          kb.status = status;
+        }
+        showToast(`已更新知识库「${name}」`);
+      } else {
+        const nid = "KB_" + Date.now();
+        STORE.kbs.push({
+          id: nid,
+          name,
+          orgId,
+          kbType,
+          userId,
+          status,
+          writeMode: "writable",
+          capacityLimit: 5000
+        });
+        showToast(`已新建知识库「${name}」并关联至 ${getOrgName(orgId)}`);
+      }
+      saveStore();
+      closeAdminModal();
+      renderAll();
+    }
+
+    function deleteAdminKb(kbId) {
+      if (ADM.roleMode !== "super") { showToast("仅超级管理员可删除知识库"); return; }
+      const kb = (STORE.kbs || []).find(k => k.id === kbId);
+      if (!kb) return;
+      if (kb.id === "Personal_KB" || kb.id === "Org_KB") { showToast("系统内置知识库不可删除"); return; }
+      const fCnt = (STORE.files || []).filter(f => f.kbId === kbId).length;
+      if (fCnt > 0) {
+        showToast(`该知识库下仍有 ${fCnt} 份资料，请先转移或清理资料后再删除`);
+        return;
+      }
+      if (!window.confirm(`确认删除知识库「${kb.name}」吗？`)) return;
+      STORE.kbs = STORE.kbs.filter(k => k.id !== kbId);
+      if (ADM.kbFilterId === kbId) ADM.kbFilterId = "all";
+      saveStore();
+      renderAll();
+      showToast(`已删除知识库「${kb.name}」`);
     }
 
     function openMountShardModal(defaultOrgId) {
@@ -2375,11 +2520,11 @@
       const kbs = getManageableKbIds();
       const defaultKb = pkg ? pkg.kbId : (ADM.kbFilterId !== "all" ? ADM.kbFilterId : (kbs[0] || "Org_KB"));
       openAdminModal(
-        pkg ? `编辑类目资料包 · ${pkg.name}` : "新建类目资料包",
+        pkg ? `编辑集合 · ${pkg.name}` : "新建集合",
         `
           <div class="form-field">
-            <label>类目（资料包）名称</label>
-            <input class="input" id="admPkgName" style="width:100%;" value="${escHtml(pkg ? pkg.name : "")}" placeholder="例如：2026密评专项资料包" />
+            <label>集合名称</label>
+            <input class="input" id="admPkgName" style="width:100%;" value="${escHtml(pkg ? pkg.name : "")}" placeholder="例如：2026密评专项集合" />
           </div>
           <div class="form-field" style="margin-top:10px;">
             <label>所属知识库</label>
@@ -2388,7 +2533,7 @@
             </select>
           </div>
           <div class="form-field" style="margin-top:10px;">
-            <label>全局复用权限（保存后将同步应用于该类目包内全部文件，仍支持单文件微调）</label>
+            <label>全局复用权限（保存后将同步应用于该集合内全部文件，仍支持单文件微调）</label>
             <div style="display:flex;gap:16px;padding-top:4px;flex-wrap:wrap;">
               <label><input type="checkbox" id="admPkgDl" ${(!pkg || pkg.allowDownload !== false) ? 'checked' : ''} /> 允许前台下载</label>
               <label><input type="checkbox" id="admPkgFav" ${(!pkg || pkg.allowFavorite !== false) ? 'checked' : ''} /> 允许前台收藏</label>
@@ -2402,7 +2547,7 @@
 
     function saveAdminPackage(pkgId) {
       const name = (document.getElementById("admPkgName")?.value || "").trim();
-      if (!name) { showToast("请输入类目资料包名称"); return; }
+      if (!name) { showToast("请输入集合名称"); return; }
       const kbId = document.getElementById("admPkgKb")?.value || "Org_KB";
       const allowDownload = !!document.getElementById("admPkgDl")?.checked;
       const allowFavorite = !!document.getElementById("admPkgFav")?.checked;
@@ -2422,24 +2567,24 @@
         pkgs.unshift({ id: "pkg-" + Date.now(), name, kbId, allowDownload, allowFavorite, published });
       }
       saveStore(); closeAdminModal(); renderContent();
-      showToast(pkgId ? "类目资料包已更新（包内文件权限已全局同步）" : "类目资料包已创建");
+      showToast(pkgId ? "集合已更新（集合内文件权限已全局同步）" : "集合已创建");
     }
 
     function deleteAdminPackage(pkgId) {
       const p = ensureAdminPackages().find(x => x.id === pkgId);
       if (!p) return;
-      if (!window.confirm(`确定删除类目资料包「${p.name}」吗？包内文件将自动移出为「未归类单文件」。`)) return;
+      if (!window.confirm(`确定删除集合「${p.name}」吗？集合内文件将自动移出为「未归类单文件」。`)) return;
       STORE.adminPackages = STORE.adminPackages.filter(x => x.id !== pkgId);
       (STORE.files || []).forEach(f => { if (f.packageId === pkgId) f.packageId = null; });
       if (ADM.corpusOpenPkgId === pkgId) ADM.corpusOpenPkgId = null;
       saveStore(); renderContent();
-      showToast("已删除类目资料包，包内文件已转为未归类单文件");
+      showToast("已删除集合，集合内文件已转为未归类单文件");
     }
 
     function openBatchPermModal() {
       if (!ADM.selFiles.length) return;
       openAdminModal(
-        `批量设置权限（已选 ${ADM.selFiles.length} 份语料）`,
+        `批量设置权限（已选 ${ADM.selFiles.length} 份资料）`,
         `
           <div style="display:flex;flex-direction:column;gap:10px;padding:6px 0;">
             <label><input type="checkbox" id="batchPermDl" checked /> 允许前台下载</label>
@@ -2469,7 +2614,7 @@
       });
       ADM.selFiles = [];
       saveStore(); renderContent();
-      showToast(newPkgId ? `已将所选文件移入「${getAdminPkgName(newPkgId)}」` : "已将所选文件移出类目（转为未归类单文件）");
+      showToast(newPkgId ? `已将所选文件移入「${getAdminPkgName(newPkgId)}」` : "已将所选文件移出集合（转为未归类单文件）");
     }
 
     function renderCorpusPage() {
@@ -2514,28 +2659,28 @@
       const pageItems = pg.slice;
       const pageFileItems = pageItems.filter(r => r.rowType === "file").map(r => r.file);
       const allChecked = pageFileItems.length > 0 && pageFileItems.every(f => ADM.selFiles.includes(f.id));
-      const targetGovKb = ADM.kbFilterId !== "all" ? ADM.kbFilterId : (manageableKbs[0] || "Org_KB");
 
       return `
-        ${renderKbMaintBanner(manageableKbs, targetGovKb)}
         <div class="panel">
-          <!-- 双 Tab：资料包（已归类） / 单文件（未归类） -->
+          <!-- 双 Tab：集合（已归类） / 单文件（未归类） -->
           <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--border);background:#f8fafc;flex-wrap:wrap;gap:8px;">
             <div style="display:flex;gap:6px;">
-              <button class="btn btn-sm ${isPkgTab ? 'btn-primary' : ''}" onclick="ADM.corpusTab='packages';ADM.corpusOpenPkgId=null;ADM.selFiles=[];ADM.pageNum.kb=1;renderContent()">📁 资料包（已归类 · ${visPkgs.length}）</button>
+              <button class="btn btn-sm ${isPkgTab ? 'btn-primary' : ''}" onclick="ADM.corpusTab='packages';ADM.corpusOpenPkgId=null;ADM.selFiles=[];ADM.pageNum.kb=1;renderContent()">📁 集合（已归类 · ${visPkgs.length}）</button>
               <button class="btn btn-sm ${!isPkgTab ? 'btn-primary' : ''}" onclick="ADM.corpusTab='uncat';ADM.corpusOpenPkgId=null;ADM.selFiles=[];ADM.pageNum.kb=1;renderContent()">📄 单文件（未归类 · ${uncatPool.length}）</button>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              ${(isPkgTab && !activePkgId) ? `<button class="btn btn-sm" onclick="openAdminPackageModal('')">＋ 新建类目包</button>` : ""}
-              <button class="btn btn-primary btn-sm" onclick="openAdminUploadModal()">上传文件</button>
+              ${(isPkgTab && !activePkgId)
+                ? `<button class="btn btn-primary btn-sm" onclick="openAdminPackageModal('')">＋ 新建集合</button>`
+                : `<button class="btn btn-primary btn-sm" onclick="openAdminUploadModal()">上传文件</button>`
+              }
             </div>
           </div>
 
           <!-- 紧凑快捷搜索筛选栏 -->
           <div class="filter-bar">
             <div class="filter-group">
-              ${activePkgId ? `<button class="btn btn-sm" onclick="ADM.corpusOpenPkgId=null;ADM.selFiles=[];ADM.pageNum.kb=1;renderContent()">← 返回资料包列表</button>` : ""}
-              <input class="input" style="width:200px;" placeholder="${(isPkgTab && !activePkgId) ? '搜索资料包名称...' : '搜索文件名或标签...'}" value="${escHtml(ADM.kbQuery)}" oncompositionstart="window.__admIme=true" oncompositionend="window.__admIme=false;onAdmSearchInput(this.value,'kbQuery','kb')" oninput="if(!window.__admIme)onAdmSearchInput(this.value,'kbQuery','kb')" />
+              ${activePkgId ? `<button class="btn btn-sm" onclick="ADM.corpusOpenPkgId=null;ADM.selFiles=[];ADM.pageNum.kb=1;renderContent()">← 返回集合列表</button>` : ""}
+              <input class="input" style="width:200px;" placeholder="${(isPkgTab && !activePkgId) ? '搜索集合名称...' : '搜索文件名或标签...'}" value="${escHtml(ADM.kbQuery)}" oncompositionstart="window.__admIme=true" oncompositionend="window.__admIme=false;onAdmSearchInput(this.value,'kbQuery','kb')" oninput="if(!window.__admIme)onAdmSearchInput(this.value,'kbQuery','kb')" />
               <select class="select" onchange="ADM.kbFilterId=this.value;ADM.corpusOpenPkgId=null;ADM.kbTagFilters=[];ADM.pageNum.kb=1;ADM.admGovPage=1;renderContent()">
                 <option value="all" ${ADM.kbFilterId === 'all' ? 'selected' : ''}>全部可管知识库 (${manageableKbs.length})</option>
                 ${manageableKbs.map(kid => `<option value="${kid}" ${ADM.kbFilterId === kid ? 'selected' : ''}>${escHtml(getKbName(kid))}</option>`).join("")}
@@ -2544,7 +2689,8 @@
               ${(!isPkgTab || activePkgId) ? `
                 <select class="select" onchange="ADM.kbParseFilter=this.value;ADM.pageNum.kb=1;renderContent()">
                   <option value="all" ${ADM.kbParseFilter === 'all' ? 'selected' : ''}>解析状态：全部</option>
-                  <option value="ready" ${ADM.kbParseFilter === 'ready' ? 'selected' : ''}>解析成功</option>
+                  <option value="ready" ${ADM.kbParseFilter === 'ready' ? 'selected' : ''}>解析完成</option>
+                  <option value="parsing" ${ADM.kbParseFilter === 'parsing' ? 'selected' : ''}>解析中</option>
                   <option value="failed" ${ADM.kbParseFilter === 'failed' ? 'selected' : ''}>解析失败（待处理）</option>
                 </select>
               ` : ""}
@@ -2561,8 +2707,8 @@
 
           ${activePkgId ? `
             <div style="padding:9px 16px;background:#fef3c7;border-bottom:1px solid #fde68a;display:flex;align-items:center;justify-content:space-between;font-size:12.5px;">
-              <strong>📂 当前类目资料包：${escHtml(getAdminPkgName(activePkgId))}（共 ${tableRows.length} 份文件 · 支持按单文件粒度自控权限）</strong>
-              <button class="btn btn-sm" onclick="openAdminPackageModal('${activePkgId}')">编辑此资料包与全局权限</button>
+              <strong>📂 当前集合：${escHtml(getAdminPkgName(activePkgId))}（共 ${tableRows.length} 份文件 · 支持按单文件粒度自控权限）</strong>
+              <button class="btn btn-sm" onclick="openAdminPackageModal('${activePkgId}')">编辑此集合与全局权限</button>
             </div>
           ` : ""}
 
@@ -2574,18 +2720,18 @@
             </div>
           ` : ""}
 
-          <!-- 批量编辑：上架 / 下架 / 批量设置权限 / 移入或移出类目 / 批量打标 / 删除 -->
+          <!-- 批量编辑：上架 / 下架 / 批量设置权限 / 移入或移出集合 / 批量打标 / 删除 -->
           ${ADM.selFiles.length ? `
             <div class="batch-bar">
-              <strong>已勾选 ${ADM.selFiles.length} 份语料文件</strong>
+              <strong>已勾选 ${ADM.selFiles.length} 份资料</strong>
               <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
                 <button class="btn btn-primary btn-sm" onclick="batchCorpusPub(true)">批量上架</button>
                 <button class="btn btn-warn btn-sm" onclick="batchCorpusPub(false)">批量下架</button>
                 <button class="btn btn-sm" onclick="openBatchPermModal()">⚙ 批量设置权限</button>
                 <select class="select" style="height:28px;font-size:12px;" onchange="if(this.value){batchMoveCorpusPackage(this.value);this.value='';}">
-                  <option value="">📁 移动 / 移出类目...</option>
+                  <option value="">📁 移动 / 移出集合...</option>
                   ${visPkgs.map(p => `<option value="${p.id}">移入「${escHtml(p.name)}」</option>`).join("")}
-                  <option value="__uncat">移出类目（转为未归类单文件）</option>
+                  <option value="__uncat">移出集合（转为未归类单文件）</option>
                 </select>
                 <button class="btn btn-sm" onclick="openBatchTagModal()">🏷️ 批量打标 / 替标</button>
                 <button class="btn btn-danger btn-sm" onclick="batchCorpusDelete()">批量删除</button>
@@ -2600,9 +2746,10 @@
                 <thead>
                   <tr>
                     <th style="width:50px;">序号</th>
-                    <th>资料包名称</th>
+                    <th>集合名称</th>
                     <th>所属知识库</th>
-                    <th>包内文件数</th>
+                    <th>集合内文件数</th>
+                    <th>解析状态</th>
                     <th>全局权限</th>
                     <th>收藏 / 下载合计</th>
                     <th>上架状态</th>
@@ -2616,12 +2763,21 @@
                     const sumFav = pFiles.reduce((s, x) => s + (x.favCount || 0), 0);
                     const sumDl = pFiles.reduce((s, x) => s + (x.downloadCount || 0), 0);
                     const pub = p.published !== false;
+                    const readyCnt = pFiles.filter(x => (x.parseStatus || "ready") === "ready").length;
+                    const parsingCnt = pFiles.filter(x => x.parseStatus === "parsing").length;
+                    const failCnt = pFiles.filter(x => x.parseStatus === "failed").length;
+                    const pkgParseHtml = !pFiles.length
+                      ? `<span class="tag">暂无文件</span>`
+                      : (failCnt === 0 && parsingCnt === 0
+                        ? `<span class="tag green">全部解析完成</span>`
+                        : `${readyCnt ? `<span class="tag green">完成 ${readyCnt}</span> ` : ""}${parsingCnt ? `<span class="tag blue">解析中 ${parsingCnt}</span> ` : ""}${failCnt ? `<span class="tag red">失败 ${failCnt}</span>` : ""}`);
                     return `
                       <tr>
                         <td><span class="seq-num">#${pg.start + idx + 1}</span></td>
                         <td><span style="font-weight:700;cursor:pointer;color:#92400e;" onclick="ADM.corpusOpenPkgId='${p.id}';ADM.selFiles=[];ADM.pageNum.kb=1;renderContent()">📁 ${escHtml(p.name)}</span></td>
                         <td><span class="tag blue">${escHtml(getKbName(p.kbId))}</span></td>
                         <td><span class="tag amber">${pFiles.length} 份文件</span></td>
+                        <td style="white-space:nowrap;">${pkgParseHtml}</td>
                         <td style="font-size:11.5px;color:var(--text-secondary);white-space:nowrap;">${p.allowDownload !== false ? "可下载" : "禁下载"} · ${p.allowFavorite !== false ? "可收藏" : "禁收藏"}</td>
                         <td style="font-size:12px;white-space:nowrap;">⭐ ${sumFav} / ⬇ ${sumDl}</td>
                         <td>${pub ? `<span class="tag green">已上架</span>` : `<span class="tag">已下架</span>`}</td>
@@ -2634,7 +2790,7 @@
                         </td>
                       </tr>
                     `;
-                  }).join("") : `<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--text-muted);">暂无类目资料包</td></tr>`}
+                  }).join("") : `<tr><td colspan="9" style="text-align:center;padding:24px;color:var(--text-muted);">暂无集合</td></tr>`}
                 </tbody>
               ` : `
                 <thead>
@@ -2654,8 +2810,13 @@
                 <tbody>
                   ${pageItems.length ? pageItems.map((row, idx) => {
                     const f = row.file;
-                    const isFail = f.parseStatus === "failed";
+                    const ps = f.parseStatus || "ready";
+                    const isFail = ps === "failed";
+                    const isParsing = ps === "parsing";
                     const pub = f.published !== false;
+                    const parseTag = isFail
+                      ? `<span class="tag red">解析失败</span>`
+                      : (isParsing ? `<span class="tag blue">解析中</span>` : `<span class="tag green">解析完成</span>`);
                     return `
                       <tr>
                         <td><input type="checkbox" ${ADM.selFiles.includes(f.id) ? 'checked' : ''} onchange="toggleArrItem('selFiles','${f.id}',this.checked)" /></td>
@@ -2663,7 +2824,7 @@
                         <td><span style="font-weight:700;cursor:pointer;color:var(--text-main);" onclick="openPreviewPaperModal('${f.id}')">📄 ${escHtml(f.fileName)}</span></td>
                         <td><span class="tag blue">${escHtml(getKbName(f.kbId))}</span></td>
                         <td>${(f.tags || []).map(t => `<span class="chip">#${escHtml(t)}</span>`).join("") || "-"}</td>
-                        <td>${isFail ? `<span class="tag red">解析失败</span>` : `<span class="tag green">解析成功</span>`}</td>
+                        <td>${parseTag}</td>
                         <td style="font-size:11.5px;color:var(--text-secondary);white-space:nowrap;">${f.allowDownload ? "可下载" : "禁下载"} · ${f.allowFavorite ? "可收藏" : "禁收藏"}</td>
                         <td style="font-size:12px;white-space:nowrap;">⭐ ${f.favCount || 0} / ⬇ ${f.downloadCount || 0}</td>
                         <td>${pub ? `<span class="tag green">已上架</span>` : `<span class="tag">已下架</span>`}</td>
@@ -3235,18 +3396,21 @@
 
     // 批注5：后台上传支持 单文件 / 多文件 / 文件夹（平铺提取文件夹内文件，禁止子目录嵌套）并优先落入部门可写入分片库
     function openAdminUploadModal() {
-      const kbs = getManageableKbIds();
-      let preferred = ADM.kbFilterId !== "all" ? ADM.kbFilterId : (kbs[0] || "Org_KB");
-      const prefObj = (STORE.kbs || []).find(k => k.id === preferred);
-      if (prefObj && prefObj.writeMode === "readonly_full") {
-        const writableShard = (STORE.kbs || []).find(k => k.orgId === prefObj.orgId && k.writeMode !== "readonly_full");
-        if (writableShard) preferred = writableShard.id;
-      }
+      const kbs = getManageableKbIds().filter(kid => {
+        const ko = (STORE.kbs || []).find(x => x.id === kid);
+        return !ko || ko.status !== "paused";
+      });
+      const inPkg = ADM.corpusTab !== "uncat" && !!ADM.corpusOpenPkgId;
+      ADM.upLockMode = inPkg ? "package" : (ADM.corpusTab === "uncat" ? "uncat" : "free");
+      const pkgObj = inPkg ? ensureAdminPackages().find(p => p.id === ADM.corpusOpenPkgId) : null;
+      const preferred = (pkgObj && pkgObj.kbId)
+        ? pkgObj.kbId
+        : ((ADM.kbFilterId !== "all" && kbs.includes(ADM.kbFilterId)) ? ADM.kbFilterId : (kbs[0] || "Org_KB"));
       ADM.upTargetKbId = preferred;
-      ADM.upPackageId = ADM.corpusOpenPkgId || "";
+      ADM.upPackageId = inPkg ? ADM.corpusOpenPkgId : "";
       ADM.upQueue = [];
-      ADM.upAllowDl = true;
-      ADM.upAllowFav = true;
+      ADM.upAllowDl = pkgObj ? (pkgObj.allowDownload !== false) : true;
+      ADM.upAllowFav = pkgObj ? (pkgObj.allowFavorite !== false) : true;
       renderAdminUploadModal();
     }
 
@@ -3260,13 +3424,13 @@
       });
       const createOpt = document.getElementById("admPkgCreateOpt");
       if (createOpt) {
-        createOpt.textContent = q ? `＋ 新建并选中「${val.trim()}」` : "＋ 输入名称后新建资料包";
+        createOpt.textContent = q ? `＋ 新建并选中集合「${val.trim()}」` : "＋ 输入名称后新建集合";
       }
     }
 
     function createAdminPackageFromSearch() {
       const name = (document.getElementById("admPkgSearchInput")?.value || "").trim();
-      if (!name) { showToast("请先输入新类目/资料包名称"); return; }
+      if (!name) { showToast("请先输入新集合名称"); return; }
       const pkgs = ensureAdminPackages();
       const exist = pkgs.find(p => p.name === name);
       if (exist) {
@@ -3278,7 +3442,7 @@
         saveStore();
       }
       renderAdminUploadModal();
-      showToast("已新建并选中资料包「" + name + "」");
+      showToast("已新建并选中集合「" + name + "」");
     }
 
     function recommendAdmTags(fname, kbId) {
@@ -3297,38 +3461,75 @@
       return Array.from(new Set(out.map(t => aliasMap[t] || t)));
     }
 
+    function handleAdmUnifiedDrop(ev) {
+      ev.preventDefault();
+      ev.currentTarget?.classList.remove("dragover");
+      const dt = ev.dataTransfer;
+      if (!dt) return;
+      if (dt.items && dt.items.length) {
+        const files = [];
+        for (const it of dt.items) {
+          const entry = it.webkitGetAsEntry ? it.webkitGetAsEntry() : null;
+          if (entry && entry.isDirectory) {
+            document.getElementById("admRealFolderPicker")?.click();
+            return;
+          }
+          const f = it.getAsFile && it.getAsFile();
+          if (f) files.push(f);
+        }
+        if (files.length) { handleAdmFilesPicked(files, false); return; }
+      }
+      if (dt.files && dt.files.length) handleAdmFilesPicked(dt.files, false);
+    }
+
     function renderAdminUploadModal() {
-      const kbs = getManageableKbIds();
+      const kbs = getManageableKbIds().filter(kid => {
+        const ko = (STORE.kbs || []).find(x => x.id === kid);
+        return !ko || ko.status !== "paused";
+      });
       const pkgs = ensureAdminPackages();
+      const isPkgLocked = ADM.upLockMode === "package";
       openAdminModal(
-        "上传语料文件（支持单文件 / 多文件 / 文件夹平铺提取）",
+        "上传资料文件（统一识别单文件 / 多文件 / 文件夹）",
         `
-          <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
-            <button class="btn btn-primary btn-sm" onclick="document.getElementById('admRealMultiPicker').click()">📄 选择单文件 / 多文件</button>
-            <button class="btn btn-sm" onclick="document.getElementById('admRealFolderPicker').click()">📁 选择文件夹（仅上传文件夹内顶层文件，禁子嵌套）</button>
-            <button class="btn btn-sm" onclick="fillAdmMockBatch()">⚡ 模拟选入 3 份规范文档</button>
+          <div style="border:1.5px dashed var(--border-strong);border-radius:8px;padding:16px;text-align:center;background:#f8fafc;cursor:pointer;margin-bottom:12px;" onclick="document.getElementById('admRealMultiPicker').click()" ondragover="event.preventDefault();this.style.borderColor='var(--primary)'" ondragleave="this.style.borderColor='var(--border-strong)'" ondrop="handleAdmUnifiedDrop(event)">
+            <div style="font-size:13.5px;font-weight:700;color:var(--primary);margin-bottom:4px;">📤 点击或拖拽文件 / 文件夹到此处上传</div>
+            <div style="font-size:11.5px;color:var(--text-muted);">统一入口自动识别单文件、批量文件或文件夹（平铺导入，禁止子目录嵌套）；文件解析完成后可使用 AI 生成标签</div>
+            <div style="margin-top:8px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap;" onclick="event.stopPropagation()">
+              <button type="button" class="btn btn-xs" onclick="document.getElementById('admRealFolderPicker').click()">📁 选取本地文件夹</button>
+              <button type="button" class="btn btn-xs" onclick="fillAdmMockBatch()">⚡ 模拟选入 3 份规范文档</button>
+            </div>
           </div>
           <div class="form-grid" style="margin-bottom:10px;">
             <div class="form-field">
-              <label>目标组织知识库（扩容分片自动路由至主写入库）</label>
-              <select class="select" onchange="ADM.upTargetKbId=this.value">
-                ${kbs.map(kid => {
-                  const ko = (STORE.kbs || []).find(x => x.id === kid);
-                  const suffix = ko && ko.writeMode === "readonly_full" ? "（满容只读）" : "（主写入库）";
-                  return `<option value="${kid}" ${ADM.upTargetKbId === kid ? 'selected' : ''}>${escHtml(getKbName(kid))}${suffix}</option>`;
-                }).join("")}
-              </select>
+              <label>${isPkgLocked ? '目标组织知识库（已随集合锁定）' : '目标组织知识库'}</label>
+              ${isPkgLocked ? `
+                <div style="padding:7px 10px;background:#f8fafc;border:1px solid var(--border);border-radius:6px;font-size:12.5px;font-weight:600;">
+                  🏛️ ${escHtml(getKbName(ADM.upTargetKbId))}
+                </div>
+              ` : `
+                <select class="select" onchange="ADM.upTargetKbId=this.value">
+                  ${kbs.map(kid => `<option value="${kid}" ${ADM.upTargetKbId === kid ? 'selected' : ''}>${escHtml(getKbName(kid))}</option>`).join("")}
+                </select>
+              `}
             </div>
             <div class="form-field">
-              <label>归入类目 / 资料包（支持搜索筛选，多类目时直接搜）</label>
-              <div style="position:relative;">
-                <input class="input" id="admPkgSearchInput" style="width:100%;" value="${escHtml(ADM.upPackageId ? getAdminPkgName(ADM.upPackageId) : '')}" placeholder="输入搜索类目包或新包名（留空=独立单文件）..." onfocus="document.getElementById('admPkgDropdown').style.display='block'" oninput="filterAdmPkgDropdown(this.value)" />
-                <div id="admPkgDropdown" style="display:none;position:absolute;top:100%;left:0;right:0;z-index:20;background:#fff;border:1px solid var(--border-strong);border-radius:6px;box-shadow:0 6px 18px rgba(15,23,42,0.12);max-height:180px;overflow-y:auto;margin-top:3px;padding:4px;">
-                  <div style="padding:6px 8px;cursor:pointer;font-size:12px;border-radius:4px;" onmousedown="ADM.upPackageId='';renderAdminUploadModal()">📄 不归类（作为独立单文件）</div>
-                  ${pkgs.map(p => `<div class="adm-pkg-opt" data-name="${escHtml(p.name.toLowerCase())}" style="padding:6px 8px;cursor:pointer;font-size:12px;border-radius:4px;${ADM.upPackageId===p.id?'background:#eff6ff;color:#1d4ed8;font-weight:700;':''}" onmousedown="ADM.upPackageId='${p.id}';renderAdminUploadModal()">📁 ${escHtml(p.name)}</div>`).join("")}
-                  <div id="admPkgCreateOpt" style="padding:6px 8px;cursor:pointer;font-size:12px;border-radius:4px;color:#1d4ed8;font-weight:700;border-top:1px dashed var(--border);margin-top:3px;" onmousedown="createAdminPackageFromSearch()">＋ 新建并选中此资料包</div>
+              <label>${isPkgLocked ? '归入集合（已锁定当前集合）' : '归入集合（可选，留空=未归类单文件）'}</label>
+              ${isPkgLocked ? `
+                <div style="padding:7px 10px;background:#f8fafc;border:1px solid var(--border);border-radius:6px;font-size:12.5px;font-weight:600;">
+                  📁 ${escHtml(getAdminPkgName(ADM.upPackageId))}
+                  <span style="display:block;font-size:11px;font-weight:400;color:var(--text-muted);margin-top:2px;">已在当前集合内，上传文件夹将直接平铺提取文件归入此集合</span>
                 </div>
-              </div>
+              ` : `
+                <div style="position:relative;">
+                  <input class="input" id="admPkgSearchInput" style="width:100%;" value="${escHtml(ADM.upPackageId ? getAdminPkgName(ADM.upPackageId) : '')}" placeholder="输入搜索集合或新集合名（留空=未归类单文件）..." onfocus="document.getElementById('admPkgDropdown').style.display='block'" oninput="filterAdmPkgDropdown(this.value)" />
+                  <div id="admPkgDropdown" style="display:none;position:absolute;top:100%;left:0;right:0;z-index:20;background:#fff;border:1px solid var(--border-strong);border-radius:6px;box-shadow:0 6px 18px rgba(15,23,42,0.12);max-height:180px;overflow-y:auto;margin-top:3px;padding:4px;">
+                    <div style="padding:6px 8px;cursor:pointer;font-size:12px;border-radius:4px;" onmousedown="ADM.upPackageId='';renderAdminUploadModal()">📄 不归类（作为独立单文件）</div>
+                    ${pkgs.map(p => `<div class="adm-pkg-opt" data-name="${escHtml(p.name.toLowerCase())}" style="padding:6px 8px;cursor:pointer;font-size:12px;border-radius:4px;${ADM.upPackageId===p.id?'background:#eff6ff;color:#1d4ed8;font-weight:700;':''}" onmousedown="ADM.upPackageId='${p.id}';renderAdminUploadModal()">📁 ${escHtml(p.name)}</div>`).join("")}
+                    <div id="admPkgCreateOpt" style="padding:6px 8px;cursor:pointer;font-size:12px;border-radius:4px;color:#1d4ed8;font-weight:700;border-top:1px dashed var(--border);margin-top:3px;" onmousedown="createAdminPackageFromSearch()">＋ 新建并选中此集合</div>
+                  </div>
+                </div>
+              `}
             </div>
             <div class="form-field">
               <label>默认权限控制</label>
@@ -3347,8 +3548,8 @@
               </div>
               <div class="up-bar"><div style="width:100%"></div></div>
               <div style="display:flex;align-items:center;gap:6px;margin-top:4px;">
-                <span style="font-size:11.5px;color:var(--text-secondary);white-space:nowrap;">AI 推荐高频标签：</span>
-                <input class="input" style="flex:1;padding:3px 8px;font-size:12px;" value="${escHtml(it.tags.join(', '))}" oninput="ADM.upQueue[${i}].tags=this.value.split(/[,，]/).map(x=>x.trim()).filter(Boolean)" />
+                <span style="font-size:11.5px;color:var(--text-secondary);white-space:nowrap;">手动标签：</span>
+                <input class="input" style="flex:1;padding:3px 8px;font-size:12px;" placeholder="可选，逗号分隔（文件解析完成后可使用 AI 生成标签）" value="${escHtml(it.tags.join(', '))}" oninput="ADM.upQueue[${i}].tags=this.value.split(/[,，]/).map(x=>x.trim()).filter(Boolean)" />
               </div>
             </div>
           `).join("") : `<div style="padding:20px;text-align:center;border:1px dashed var(--border-strong);border-radius:6px;color:var(--text-muted);">请选择本地单文件、多文件或整个文件夹上传</div>`}
@@ -3366,7 +3567,7 @@
         if (nested.length) showToast("已自动过滤子目录嵌套文件 " + nested.length + " 份，仅保留文件夹内顶层文件");
         arr = arr.filter(f => (f.webkitRelativePath || "").split("/").filter(Boolean).length <= 2);
         const folderName = (arr[0]?.webkitRelativePath || "").split("/").filter(Boolean)[0];
-        if (folderName && !ADM.upPackageId) {
+        if (ADM.upLockMode !== "package" && folderName && !ADM.upPackageId) {
           const pkgs = ensureAdminPackages();
           let pkg = pkgs.find(p => p.name === folderName);
           if (!pkg) {
@@ -3382,7 +3583,7 @@
         const ext = low.endsWith(".pdf") ? "PDF" : ((low.endsWith(".xlsx") || low.endsWith(".xls")) ? "表格" : "Word");
         ADM.upQueue.push({
           fileName: f.name, ext, sizeBytes: f.size || 620000,
-          tags: recommendAdmTags(f.name),
+          tags: [],
           chunksContent: [`《${f.name}》正文第一条：经后台统一流水线解析入库的权威规范条款。`, `《${f.name}》正文第二条：配套执行口径与监督核查要求。`]
         });
       });
@@ -3397,7 +3598,7 @@
       ].forEach(s => {
         ADM.upQueue.push({
           ...s,
-          tags: recommendAdmTags(s.fileName),
+          tags: [],
           chunksContent: [`《${s.fileName}》第一部分：总体技术指标与财政评审前置要求。`, `《${s.fileName}》第二部分：交付验收核对标准与常见不合规项清单。`]
         });
       });
@@ -3432,7 +3633,7 @@
             docType: it.ext === "表格" ? "excel_sheet" : (it.ext === "PDF" ? "gov_redhead" : "word_doc"),
             sizeBytes: it.sizeBytes,
             ossUrl: "oss://kb/org/" + it.fileName,
-            parseStatus: "ready",
+            parseStatus: "parsing",
             chunksContent: it.chunksContent,
             belongType: kbId === "Org_KB" ? "org_public" : "org_dept",
             kbId,
@@ -3452,41 +3653,60 @@
           };
           STORE.files.unshift(nf);
           enqueueAdminAiGovPrompt(nf, "后台上传");
+          setTimeout(() => {
+            const target = (STORE.files || []).find(x => x.id === nf.id);
+            if (target && target.parseStatus === "parsing") {
+              target.parseStatus = "ready";
+              saveStore();
+              if (ADM.page === "m-admin-kb") renderContent();
+            }
+          }, 1800);
         }
       });
       const n = ADM.upQueue.length;
       ADM.upQueue = [];
       saveStore(); closeAdminModal(); renderAll();
-      showToast(`成功上传入库 ${n} 份语料文件`);
+      showToast(`已提交入库 ${n} 份资料文件，正在后台解析...`);
     }
 
     function openEditCorpusModal(fid) {
       const f = STORE.files.find(x => x.id === fid);
       if (!f) return;
       const pkgs = ensureAdminPackages();
+      const ps = f.parseStatus || "ready";
+      const parseBadge = ps === "failed"
+        ? `<span class="tag red">解析失败</span>`
+        : (ps === "parsing" ? `<span class="tag blue">解析中</span>` : `<span class="tag green">解析完成</span>`);
       openAdminModal(
-        `编辑语料属性与权限 · ${f.fileName}`,
+        `编辑资料属性与权限 · ${f.fileName}`,
         `
+          <div class="form-field">
+            <label>文件解析状态</label>
+            <div style="display:flex;align-items:center;gap:8px;">
+              ${parseBadge}
+              <span style="font-size:11.5px;color:var(--text-muted);">${ps === "ready" ? "已完成解析，可使用 AI 生成标签" : "仅解析完成后可使用 AI 生成标签"}</span>
+            </div>
+          </div>
           <div class="form-field">
             <label>文件名称</label>
             <input class="input" id="edCorpName" value="${escHtml(f.fileName)}" />
           </div>
           <div class="form-field">
-            <label>归属资料包（不选则为未归类单文件，也可在此直接新建）</label>
+            <label>归属集合（不选则为未归类单文件，也可在此直接新建）</label>
             <select class="select" id="edCorpPkgSel" style="width:100%;" onchange="document.getElementById('edCorpNewPkgWrap').style.display=this.value==='__new'?'flex':'none'">
               <option value="">未归类单文件</option>
               ${pkgs.map(p => `<option value="${p.id}" ${f.packageId === p.id ? 'selected' : ''}>📁 ${escHtml(p.name)}</option>`).join("")}
-              <option value="__new">＋ 新建资料包并归入...</option>
+              <option value="__new">＋ 新建集合并归入...</option>
             </select>
             <div id="edCorpNewPkgWrap" style="display:none;gap:6px;margin-top:6px;">
-              <input class="input" id="edCorpNewPkgName" style="flex:1;" placeholder="输入新资料包名称..." />
+              <input class="input" id="edCorpNewPkgName" style="flex:1;" placeholder="输入新集合名称..." />
             </div>
           </div>
           <div class="form-field">
-            <label>AI 可控高频标签（逗号分隔）</label>
+            <label>文件标签（逗号分隔）</label>
             <div style="display:flex;gap:8px;">
               <input class="input" id="edCorpTags" style="flex:1;" value="${escHtml((f.tags || []).join(', '))}" />
-              <button class="btn btn-sm" onclick="document.getElementById('edCorpTags').value=recommendAdmTags('${escHtml(f.fileName)}', '${f.kbId}').join(', ')">✦ AI 重新生成</button>
+              ${ps === "ready" ? `<button class="btn btn-sm" onclick="document.getElementById('edCorpTags').value=recommendAdmTags('${escHtml(f.fileName)}', '${f.kbId}').join(', ')">✦ AI 生成标签</button>` : ""}
             </div>
           </div>
           <div class="form-field">
@@ -3515,7 +3735,7 @@
       const pkgSelVal = document.getElementById("edCorpPkgSel")?.value || "";
       if (pkgSelVal === "__new") {
         const newPkgName = (document.getElementById("edCorpNewPkgName")?.value || "").trim();
-        if (!newPkgName) { showToast("请输入新资料包名称"); return; }
+        if (!newPkgName) { showToast("请输入新集合名称"); return; }
         const pkgs = ensureAdminPackages();
         let pkg = pkgs.find(p => p.name === newPkgName);
         if (!pkg) {
@@ -3715,8 +3935,16 @@
               </div>
 
               <div class="modal-section">
-                <div class="modal-section-title">② 人工审核批注说明（全权由人工复核把关，退回时必填）</div>
-                <textarea class="textarea" id="auditRejectTa" rows="6" style="width:100%;" placeholder="请人工审阅左侧原文后输入复核意见或退回整改要求...">${escHtml(it.rejectRemark || "")}</textarea>
+                <div class="modal-section-title">② 发布归属集合（审核通过后直接发布到指定集合或未归类单文件）</div>
+                <select class="select" id="auditTargetPkgSel" style="width:100%;">
+                  <option value="">未归类单文件</option>
+                  ${ensureAdminPackages().map(p => `<option value="${p.id}">📁 ${escHtml(p.name)}</option>`).join("")}
+                </select>
+              </div>
+
+              <div class="modal-section">
+                <div class="modal-section-title">③ 人工审核批注说明（全权由人工复核把关，退回时必填）</div>
+                <textarea class="textarea" id="auditRejectTa" rows="5" style="width:100%;" placeholder="请人工审阅左侧原文后输入复核意见或退回整改要求...">${escHtml(it.rejectRemark || "")}</textarea>
               </div>
             </div>
           </div>
@@ -3730,7 +3958,7 @@
       );
     }
 
-    function publishApprovedAuditItem(ord, it) {
+    function publishApprovedAuditItem(ord, it, targetPkgId = null) {
       const writeKbId = resolveWritableShardForKb(ord.targetKbId);
       ord.targetKbId = writeKbId;
       const exist = STORE.files.find(f => f.kbId === writeKbId && f.fileName === it.fileName);
@@ -3739,6 +3967,7 @@
         exist.chunksContent = JSON.parse(JSON.stringify(it.chunksContent || []));
         exist.tags = it.tags || exist.tags || ["部门共享"];
         exist.remark = ord.reason || exist.remark;
+        if (targetPkgId !== undefined) exist.packageId = targetPkgId || null;
         exist.parseStatus = "ready";
         exist.published = true;
         exist.updatedAt = "刚刚审核覆盖入库";
@@ -3757,6 +3986,7 @@
           chunksContent: JSON.parse(JSON.stringify(it.chunksContent || [])),
           belongType: writeKbId === "Org_KB" ? "org_public" : "org_dept",
           kbId: writeKbId,
+          packageId: targetPkgId || null,
           categoryId: null,
           tags: it.tags || ["部门共享"],
           remark: ord.reason,
@@ -3785,7 +4015,8 @@
       if (decision === "rejected") {
         it.rejectRemark = remark;
       } else {
-        publishApprovedAuditItem(ord, it);
+        const targetPkgId = document.getElementById("auditTargetPkgSel")?.value || null;
+        publishApprovedAuditItem(ord, it, targetPkgId);
       }
       saveStore(); closeAdminModal(); renderAll();
       showToast(decision === "approved" ? "已审核通过并生成独立副本发布至部门资料库" : "已附批注退回给申请人");
@@ -4119,6 +4350,7 @@
       if (ADM.kbTagComboOpen) { ADM.kbTagComboOpen = false; renderContent(); }
     });
 
+    syncRoleModeFromStoreUser();
     renderAll();
   </script>
 </body>

@@ -110,6 +110,29 @@
       width: 8px; height: 8px; border-radius: 50%;
       background: #ef4444; box-shadow: 0 0 0 2px #fff;
     }
+    .personal-folder-card {
+      background: #fff;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      border-radius: 12px;
+      height: 276px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      display: flex; flex-direction: column; overflow: hidden;
+      cursor: pointer; transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+    .personal-folder-card:hover {
+      border-color: rgba(22, 100, 255, 0.28);
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.09);
+      transform: translateY(-3px);
+    }
+    .personal-folder-card .card-hover-ops { opacity: 0; transition: opacity 0.15s; }
+    .personal-folder-card:hover .card-hover-ops { opacity: 1; }
+    .personal-folder-top {
+      height: 120px; background: linear-gradient(180deg, #f4f7fc 0%, #eaf0fb 100%);
+      border-bottom: 1px solid rgba(22, 100, 255, 0.08);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--primary); flex-shrink: 0;
+    }
+
     .kraft-folder-card {
       background: linear-gradient(180deg, #faf6ee 0%, #f3ecde 100%);
       border: 1px solid rgba(146, 64, 14, 0.14);
@@ -774,7 +797,7 @@
           { id: "m-admin-role", name: "角色管理", scope: "backend", builtIn: true },
           { id: "m-admin-user", name: "用户管理", scope: "backend", builtIn: true },
           { id: "m-admin-menu", name: "菜单管理", scope: "backend", builtIn: true },
-          { id: "m-admin-kb", name: "语料库治理", scope: "backend", builtIn: true },
+          { id: "m-admin-kb", name: "资料管理", scope: "backend", builtIn: true },
           { id: "m-admin-audit", name: "审核管理", scope: "backend", builtIn: true },
           { id: "m-admin-fix", name: "解析异常与纠错", scope: "backend", builtIn: true },
           { id: "m-admin-syn", name: "业务同义词词典", scope: "backend", builtIn: true }
@@ -1338,6 +1361,10 @@
             });
           }
           if (!Array.isArray(parsed.favorites)) parsed.favorites = def.favorites;
+          if (Array.isArray(parsed.menus)) {
+            const kbMenu = parsed.menus.find(m => m.id === "m-admin-kb");
+            if (kbMenu && kbMenu.name === "语料库治理") kbMenu.name = "资料管理";
+          }
           if (!Array.isArray(parsed.adminPackages)) {
             parsed.adminPackages = def.adminPackages;
             const szIds = ["f-org-policy", "f-org-crypto", "f-org-template"];
@@ -2009,9 +2036,30 @@
           </button>
           <button class="sym-btn" style="width:auto;padding:4px 6px;font-size:12px;" onclick="resetDemoStore()" title="重置演示数据">↻</button>
         </div>
-        <select class="select" style="width:100%;border:none;background:#f2f3f5;font-size:12px;padding:5px 8px;" onchange="switchCurrentUser(this.value)" title="切换演示账号">
-          ${STORE.users.map(usr => `<option value="${usr.id}" ${usr.id === u.id ? 'selected' : ''}>${esc(usr.name)} · ${esc(usr.title || '')}</option>`).join("")}
-        </select>
+        ${(() => {
+          const getRoleBadge = (usr) => {
+            const roleObj = usr ? (STORE.roles || []).find(r => r.id === usr.roleId) : null;
+            const roleName = roleObj ? roleObj.name : "普通用户";
+            if (!usr) return { text: roleName, cls: "background:#f1f5f9;color:#475569;border:1px solid #e2e8f0;" };
+            if (usr.roleId === "role-super") return { text: roleName, cls: "background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;" };
+            if (usr.roleId === "role-org") return { text: roleName, cls: "background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;" };
+            if (usr.roleId === "role-sub") return { text: roleName, cls: "background:#fffbeb;color:#b45309;border:1px solid #fde68a;" };
+            return { text: roleName, cls: "background:#f1f5f9;color:#475569;border:1px solid #e2e8f0;" };
+          };
+          const curRb = getRoleBadge(u);
+          return `
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;gap:6px;">
+              <span style="font-size:11px;color:var(--text-muted);font-weight:600;">当前角色</span>
+              <span style="font-size:11px;font-weight:700;padding:1px 6px;border-radius:4px;${curRb.cls}">${curRb.text}</span>
+            </div>
+            <select class="select" style="width:100%;border:none;background:#f2f3f5;font-size:12px;padding:5px 8px;" onchange="switchCurrentUser(this.value)" title="切换演示账号">
+              ${STORE.users.map(usr => {
+                const rb = getRoleBadge(usr);
+                return `<option value="${usr.id}" ${usr.id === u.id ? 'selected' : ''}>[${rb.text}] ${esc(usr.name)} · ${esc(usr.title || '')}</option>`;
+              }).join("")}
+            </select>
+          `;
+        })()}
       `;
     }
 
@@ -2651,12 +2699,15 @@
       if (!UI.activeTags.length && UI.personalMode !== "uncat" && (!UI.categoryId || (UI.categoryId !== "uncat" && !cats.some(c => c.id === UI.categoryId)))) {
         UI.categoryId = null;
         const fq = (UI.personalFolderQuery || "").trim().toLowerCase();
-        const filteredCats = fq ? cats.filter(c => c.name.toLowerCase().includes(fq)) : cats;
+        const filteredCats = fq ? cats.filter(c => {
+          if (c.name.toLowerCase().includes(fq)) return true;
+          return allPersonalFiles.some(f => f.categoryId === c.id && (f.fileName || "").toLowerCase().includes(fq));
+        }) : cats;
         return `
           <div class="filter-toolbar">
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
               <strong>已归类资料（${cats.length} 个集合）</strong>
-              <input class="input" style="width:220px;" value="${esc(UI.personalFolderQuery)}" placeholder="搜索集合名称..." oninput="UI.personalFolderQuery=this.value;renderMainBody()" />
+              <input class="input" style="width:240px;" value="${esc(UI.personalFolderQuery)}" placeholder="搜索集合名称或集合内文件名..." oninput="UI.personalFolderQuery=this.value;renderMainBody()" />
               ${fq ? `<button class="btn btn-sm" onclick="UI.personalFolderQuery='';renderMainBody()">清空</button>` : ""}
             </div>
             <button class="btn btn-primary btn-sm" onclick="openCategoryModal('')">${ico('plus', 14)} 新建集合</button>
@@ -2666,36 +2717,33 @@
             <div class="book-grid">
               ${filteredCats.map(c => {
                 const cFiles = allPersonalFiles.filter(f => f.categoryId === c.id);
+                const matchedInCat = fq ? cFiles.filter(f => (f.fileName || "").toLowerCase().includes(fq)) : [];
                 const cTags = Array.from(new Set(cFiles.flatMap(x => x.tags || []))).slice(0, 3);
                 const isFav = isTargetFavorited("package", c.id);
                 return `
-                  <div class="kraft-folder-card" onclick="goPersonalCategory('${c.id}')">
-                    <div class="kraft-flap">
-                      <span style="font-size:11.5px;font-weight:700;color:#78350f;">集合</span>
-                      <span class="kraft-seal">封</span>
+                  <div class="personal-folder-card" onclick="goPersonalCategory('${c.id}')">
+                    <div class="personal-folder-top">
+                      ${ico('folderOpen', 42)}
                     </div>
-                    <div class="kraft-cover-center">
-                      <div class="kraft-songti-title" title="${esc(c.name)}">${esc(c.name)}</div>
+                    <div class="book-body">
+                      <div class="book-title" title="${esc(c.name)}">${esc(c.name)}</div>
+                      <div class="book-meta-line"><span>${cFiles.length} 份文件</span></div>
+                      ${matchedInCat.length ? `<div style="font-size:11px;color:var(--primary);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${esc(matchedInCat.map(x=>x.fileName).join('、'))}">命中文件：${esc(matchedInCat[0].fileName)}${matchedInCat.length > 1 ? ` 等${matchedInCat.length}份` : ''}</div>` : ""}
+                      <div style="margin-top:auto;">${cTags.slice(0, 2).map(t => `<span class="tag-chip">${esc(t)}</span>`).join("")}</div>
                     </div>
-                    <div style="background:rgba(255,255,255,0.82);border-top:1px solid rgba(146,64,14,0.1);padding:9px 14px;display:flex;flex-direction:column;gap:5px;">
-                      <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
-                        <span style="font-size:12px;color:var(--text-muted);">${cFiles.length} 份文件</span>
-                        ${cTags.slice(0, 2).map(t => `<span class="tag-chip">${esc(t)}</span>`).join("")}
-                      </div>
-                      <div class="card-hover-ops" style="display:flex;align-items:center;justify-content:space-between;font-size:12px;padding-top:3px;" onclick="event.stopPropagation()">
-                        <span style="display:flex;gap:8px;">
-                          <button class="op-txt" onclick="openCategoryModal('${c.id}')">重命名</button>
-                          <button class="op-txt" onclick="toggleFavoritePackage('${c.id}','personal')">${isFav ? '已收藏' : '收藏'}</button>
-                          <button class="op-txt danger" onclick="deleteCategory('${c.id}')">删除</button>
-                        </span>
-                        <span style="color:var(--primary);font-weight:600;cursor:pointer;" onclick="goPersonalCategory('${c.id}')">打开 →</span>
-                      </div>
+                    <div class="book-foot card-hover-ops" onclick="event.stopPropagation()">
+                      <span style="display:flex;gap:8px;">
+                        <button class="op-txt" onclick="openCategoryModal('${c.id}')">重命名</button>
+                        <button class="op-txt" onclick="toggleFavoritePackage('${c.id}','personal')">${isFav ? '已收藏' : '收藏'}</button>
+                        <button class="op-txt danger" onclick="deleteCategory('${c.id}')">删除</button>
+                      </span>
+                      <span style="color:var(--primary);font-weight:600;cursor:pointer;" onclick="goPersonalCategory('${c.id}')">打开 →</span>
                     </div>
                   </div>
                 `;
               }).join("")}
             </div>
-          ` : `<div class="panel"><div class="panel-body" style="text-align:center;color:var(--text-muted);padding:32px;">暂无匹配的类目文件夹</div></div>`}
+          ` : `<div class="panel"><div class="panel-body" style="text-align:center;color:var(--text-muted);padding:32px;">暂无匹配的集合或文件</div></div>`}
         `;
       }
 
@@ -3480,6 +3528,10 @@
 
       const cards = favs.map(fav => {
         if (fav.type === "package") {
+          if (fav.space === "org") {
+            const orgPkg = (STORE.adminPackages || []).find(p => p.id === fav.targetId);
+            if (orgPkg && orgPkg.published === false) return "";
+          }
           const pkgFiles = fav.space === "personal"
             ? getPersonalFiles().filter(f => f.categoryId === fav.targetId)
             : getVisibleOrgFiles().filter(f => f.packageId === fav.targetId);
@@ -3885,7 +3937,10 @@
     // ==================== 6. 上传文件（限10个、5个一分页、单/多文件/文件夹禁子嵌套、进度条、自动推荐标签跟随） ====================
     function openUploadModal() {
       UI.uploadPage = 1;
-      UI.uploadCatId = (UI.nav === "personal" && UI.categoryId !== "uncat") ? UI.categoryId : "";
+      const inCat = UI.nav === "personal" && UI.personalMode !== "uncat" && UI.categoryId && UI.categoryId !== "uncat";
+      const inUncat = UI.nav === "personal" && (UI.personalMode === "uncat" || UI.categoryId === "uncat");
+      UI.uploadLockMode = inCat ? "category" : (inUncat ? "uncat" : "free");
+      UI.uploadCatId = inCat ? UI.categoryId : "";
       UI.uploadRemark = "";
       UI.uploadQueue = [];
       renderUploadModalContent();
@@ -3953,7 +4008,7 @@
         `
           <div class="upload-drop" id="unifiedUploadDropZone" onclick="document.getElementById('realMultiFilePicker').click()" ondragover="event.preventDefault();this.classList.add('dragover')" ondragleave="this.classList.remove('dragover')" ondrop="handleUnifiedUploadDrop(event)">
             <div style="font-size:13.5px;font-weight:700;color:var(--primary);margin-bottom:4px;">📤 点击或拖拽文件 / 文件夹到此处上传</div>
-            <div style="font-size:11.5px;color:var(--text-muted);">系统自动识别单文件、批量文件或文件夹（平铺导入，禁止子目录嵌套），上传后自动对齐组织推荐标签</div>
+            <div style="font-size:11.5px;color:var(--text-muted);">统一入口自动识别单文件、批量文件或文件夹（平铺导入，禁止子目录嵌套）；文件解析完成后可使用 AI 生成标签</div>
             <div style="margin-top:8px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap;" onclick="event.stopPropagation()">
               <button type="button" class="btn btn-xs" onclick="document.getElementById('realFolderPicker').click()">📁 选取本地文件夹</button>
               <button type="button" class="btn btn-xs" onclick="fillMockBatchUpload(7)">⚡ 模拟选入 7 份文件（体验 5 份分页）</button>
@@ -3961,15 +4016,23 @@
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
             <div>
-              <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">归入个人类目 / 文件夹（支持搜索与直接新增）</label>
-              <div style="position:relative;">
-                <input class="input" id="frontUpCatSearchInput" style="width:100%;" value="${esc(UI.uploadCatId ? (cats.find(c=>c.id===UI.uploadCatId)?.name || '') : '')}" placeholder="输入搜索类目或新名称（留空=未归类资料）..." onfocus="document.getElementById('frontUpCatDropdown').style.display='block'" oninput="filterFrontUploadCatDropdown(this.value)" />
-                <div id="frontUpCatDropdown" style="display:none;position:absolute;top:100%;left:0;right:0;z-index:20;background:#fff;border:1px solid var(--border-strong);border-radius:6px;box-shadow:0 6px 18px rgba(15,23,42,0.12);max-height:170px;overflow-y:auto;margin-top:3px;padding:4px;">
-                  <div style="padding:6px 8px;cursor:pointer;font-size:12px;border-radius:4px;" onmousedown="UI.uploadCatId='';renderUploadModalContent()">📄 未归类资料</div>
-                  ${cats.map(c => `<div class="front-up-cat-opt" data-name="${esc(c.name.toLowerCase())}" style="padding:6px 8px;cursor:pointer;font-size:12px;border-radius:4px;${UI.uploadCatId===c.id?'background:#eff6ff;color:#1d4ed8;font-weight:700;':''}" onmousedown="UI.uploadCatId='${c.id}';renderUploadModalContent()">📁 ${esc(c.name)}</div>`).join("")}
-                  <div id="frontUpCatCreateOpt" style="padding:6px 8px;cursor:pointer;font-size:12px;border-radius:4px;color:#1d4ed8;font-weight:700;border-top:1px dashed var(--border);margin-top:3px;" onmousedown="createCatFromUploadSearch()">＋ 新建并选中此类目</div>
+              ${UI.uploadLockMode === "category" ? `
+                <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">归入个人集合（已锁定）</label>
+                <div style="padding:7px 10px;background:#f8fafc;border:1px solid var(--border);border-radius:6px;font-size:12.5px;color:var(--text-main);font-weight:600;">
+                  📁 ${esc(cats.find(c=>c.id===UI.uploadCatId)?.name || '当前集合')}
+                  <span style="display:block;font-size:11px;font-weight:400;color:var(--text-muted);margin-top:2px;">已在当前集合内，上传文件夹将直接平铺提取文件归入此集合</span>
                 </div>
-              </div>
+              ` : `
+                <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">归入个人集合（可选，留空=未归类资料）</label>
+                <div style="position:relative;">
+                  <input class="input" id="frontUpCatSearchInput" style="width:100%;" value="${esc(UI.uploadCatId ? (cats.find(c=>c.id===UI.uploadCatId)?.name || '') : '')}" placeholder="输入搜索集合或新名称（留空=未归类资料）..." onfocus="document.getElementById('frontUpCatDropdown').style.display='block'" oninput="filterFrontUploadCatDropdown(this.value)" />
+                  <div id="frontUpCatDropdown" style="display:none;position:absolute;top:100%;left:0;right:0;z-index:20;background:#fff;border:1px solid var(--border-strong);border-radius:6px;box-shadow:0 6px 18px rgba(15,23,42,0.12);max-height:170px;overflow-y:auto;margin-top:3px;padding:4px;">
+                    <div style="padding:6px 8px;cursor:pointer;font-size:12px;border-radius:4px;" onmousedown="UI.uploadCatId='';renderUploadModalContent()">📄 未归类资料</div>
+                    ${cats.map(c => `<div class="front-up-cat-opt" data-name="${esc(c.name.toLowerCase())}" style="padding:6px 8px;cursor:pointer;font-size:12px;border-radius:4px;${UI.uploadCatId===c.id?'background:#eff6ff;color:#1d4ed8;font-weight:700;':''}" onmousedown="UI.uploadCatId='${c.id}';renderUploadModalContent()">📁 ${esc(c.name)}</div>`).join("")}
+                    <div id="frontUpCatCreateOpt" style="padding:6px 8px;cursor:pointer;font-size:12px;border-radius:4px;color:#1d4ed8;font-weight:700;border-top:1px dashed var(--border);margin-top:3px;" onmousedown="createCatFromUploadSearch()">＋ 新建并选中此集合</div>
+                  </div>
+                </div>
+              `}
             </div>
             <div>
               <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">备注（选填）</label>
@@ -4007,11 +4070,8 @@
                 </div>
                 <div style="padding-top:6px;border-top:1px dashed #e2e8f0;">
                   <div style="display:flex;align-items:center;gap:6px;">
-                    <span style="font-size:11.5px;color:var(--text-secondary);white-space:nowrap;">文件标签：</span>
-                    <input class="input" style="flex:1;padding:3px 8px;font-size:12px;" value="${esc(item.tags.join(', '))}" oninput="updateUploadItemTags('${item.uid}', this.value)" />
-                  </div>
-                  <div style="margin-top:4px;display:flex;flex-wrap:wrap;gap:4px;">
-                    ${top8.slice(0, 6).map(t => `<button type="button" class="side-tag" style="font-size:10.5px;padding:1px 6px;" onclick="addQuickTagToUploadItem('${item.uid}','${esc(t)}')">+ ${esc(t)}</button>`).join("")}
+                    <span style="font-size:11.5px;color:var(--text-secondary);white-space:nowrap;">手动标签：</span>
+                    <input class="input" style="flex:1;padding:3px 8px;font-size:12px;" value="${esc(item.tags.join(', '))}" placeholder="可选，逗号分隔（文件解析完成后可使用 AI 生成标签）" oninput="updateUploadItemTags('${item.uid}', this.value)" />
                   </div>
                 </div>
               </div>
@@ -4074,7 +4134,7 @@
         const nested = incoming.filter(f => (f.webkitRelativePath || "").split("/").filter(Boolean).length > 2);
         if (nested.length) showToast("已拦截子目录嵌套文件 " + nested.length + " 份（仅允许单层文件夹内文件）");
         const folderName = (incoming[0]?.webkitRelativePath || "").split("/").filter(Boolean)[0];
-        if (folderName && !UI.uploadCatId) {
+        if (UI.uploadLockMode !== "category" && folderName && !UI.uploadCatId) {
           const u = currentUser();
           let cat = getUserCategories().find(c => c.name === folderName);
           if (!cat) {
@@ -4097,7 +4157,7 @@
         UI.uploadQueue.push({
           uid: "up-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
           fileName: f.name, ext, sizeBytes: f.size || 480000, progress: 100,
-          tags: generateAiTagsForFile(f.name),
+          tags: [],
           chunksContent: [`《${f.name}》第一部分：核心业务规范与建设要求。`, `《${f.name}》第二部分：预算核算标准与合规验收边界。`]
         });
       });
@@ -4118,7 +4178,7 @@
         if (UI.uploadQueue.length >= 10) return;
         UI.uploadQueue.push({
           uid: "up-m-" + Date.now() + "-" + i, fileName: s.name, ext: s.ext, sizeBytes: s.size, progress: 100,
-          tags: generateAiTagsForFile(s.name),
+          tags: [],
           chunksContent: [`一、适用范围：《${s.name}》适用于2026年度市级信息化立项与验收审查。`, `二、执行红线：严格遵循云资源三年核算期上限与国密四层合规要求。`]
         });
       });
@@ -4237,7 +4297,6 @@
         <div class="panel">
           <div class="panel-head">
             <strong>贡献审批进度（${rows.length}）</strong>
-            <a class="btn btn-sm" href="materials-admin-prototype.html" target="_blank">↗ 去后台审核</a>
           </div>
           ${UI.selAudits.length ? `
             <div class="batch-bar">
