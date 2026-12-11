@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-export-id="v7-20261210">
+<html lang="zh-CN" data-export-id="v7-20261211">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -607,7 +607,7 @@
     <article id="doc" contenteditable="false"></article>
   </main>
 
-  <script id="initial-md" type="text/plain"># 组织智能体｜资料库模块产品需求评审方案（v7.0 · 2026-12-10 定稿对齐）
+  <script id="initial-md" type="text/plain"># 组织智能体｜资料库模块产品需求评审方案（v7.0 · 2026-12-11 终版定稿对齐）
 
 - **全篇推理主线**：**01 定位 ➔ 现实需求分析 ➔ 层层推导出空间、库、角色、前后台与核心模块** ➔ **02 在组织智能体里的位置与五层业务架构** ➔ **03 核心架构设计（超管手动建库关联组织 &amp; 为什么严禁业务部门拆建多子库）** ➔ **04 前台五大模块分步业务流** ➔ **05 后台四大管控模块标准泳道** ➔ **06 前后台 AI 治理全分支流转机制（独立专项）** ➔ **07 接口安全规则与现场讨论议题**。
 
@@ -637,7 +637,7 @@
 
 | 现实需求方 | 手里有什么资料 | 核心诉求（要解决什么问题） |
 | :--- | :--- | :--- |
-| **1. 员工个人** | 自己搜集的参考材料、写完的交付成品 | 随手存进来，按个人「集合」或未归类整理，找得快、读得懂；**自己没主动交出去之前，别人看不到** |
+| **1. 员工个人** | 自己搜集的参考材料、写完的交付成品 | 随手存进来，按个人「文件夹」或未归类整理，找得快、读得懂；**自己没主动交出去之前，别人看不到** |
 | **2. 子组织** | 本子组织的业务规范、测算标准、标杆案例 | **默认只给本子组织授权范围人员查看**；员工交上来的文件**须人工双栏审阅把关**；人员调动后组织资料仍完整留存、好维护 |
 | **3. 整个单位** | 全单位通用的红头制度与通用办法 | **统一权威发布，全员都能看**，同一份制度在全单位只有一个最新有效口径 |
 | **4. 分身 AI** | 本身不产资料，调用资料回答员工提问 | **严格只用提问员工有权看的资料作答**；同一份文件不能新旧多版本打架；每句关键结论必须能对应到原文出处 |
@@ -728,7 +728,7 @@
 
     <rect x="252" y="312" width="216" height="92" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
     <text x="360" y="332" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">前台 5 模块 + 6.1 铃铛AI治理</text>
-    <text x="360" y="351" text-anchor="middle" font-size="10" fill="#1e293b">【存】4.1 场景上传 ｜【管】4.2 个人集合</text>
+    <text x="360" y="351" text-anchor="middle" font-size="10" fill="#1e293b">【存】4.1 场景上传 ｜【管】4.2 个人文件夹</text>
     <text x="360" y="369" text-anchor="middle" font-size="10" fill="#1e293b">【流】4.4 组织资料与虚挂载我的收藏</text>
     <text x="360" y="387" text-anchor="middle" font-size="10" fill="#1e293b">【用】4.3 阅读 ｜ 4.5 搜 ｜ 6.1 🔔治理</text>
 
@@ -744,9 +744,9 @@
 
 | 功能域（由需求归纳） | 落地的具体模块（第 04 / 05 / 06 章） | P0 本期必做（最小闭环） | P1 延后或明确不做 |
 | :--- | :--- | :--- | :--- |
-| **1. 存**<br>*文件怎么进来* | • 前台 `4.1 文件进入个人资料`<br>• 后台直传（含于 `5.1 / 5.3`） | • **场景化上传与标签解耦**：前后台已归类/集合顶层仅`＋新建集合`；具体集合内`上传到当前集合`并平铺提取单层文件夹；未归类区可选集合或留空<br>• **上传禁预填/推荐 AI 标签**（仅保留可选手动标签）；入库先进 `解析中(parsing)`，完成后才转为 `解析完成(ready)`<br>• 工作台/事项/群聊定稿右键存入；**全途径同名文件一律弹窗确认直接覆盖** | • 不做历史版本 V1/V2<br>• 不做多级子目录嵌套（路径深度 > 2 自动拦截） |
-| **2. 管**<br>*文件怎么整理不乱* | • 前台 `4.2 个人集合与未归类`<br>• 后台 `5.3 资料管理双Tab与标签`<br>• 专项 `06 前后台 AI 治理全分支` | • 个人资料设 **「已归类资料（集合）」**（顶层搜集合名+集合内文件名）与 **「未归类资料」**；高频多选标签跨全部个人资料匹配<br>• **仅 `解析完成(ready)` 后在编辑/属性弹窗开放 `✦ AI 生成标签`**<br>• **前台🔔通知铃铛 3 分支**（`classify / sim_dup / conflict`；已移除标签巡检与收藏更新）；**后台 3 分支**严格隔离（`≥5`高频护栏，改合删强制列 `X` 份文件） | • **对话式「✦ AI 标签治理助手」**（自然语言预览影响面，归入 P1）<br>• 不做组织库多级子目录<br>• 不做法规废止提醒 |
-| **3. 流**<br>*跨空间流转与谁能看* | • 前台 `4.4 组织资料与虚挂载收藏`<br>• 后台 `5.1 建库与角色`、`5.2 人工审核` | • 前台全局导轨留**唯一「后台」入口**，前后台共享 `currentUserId` 与角色标签双向同步（普通用户禁入后台）<br>• 仅超管可手动`＋新建知识库`并关联组织（关闭自动预建与库容分片机制）；组织资料**隐藏按库筛选**，按角色授权混排单文件与「集合」<br>• **「我的收藏」与个人/组织同级且采用虚挂载**（不建副本、不入向量、源更新实时穿透、禁覆盖与贡献）<br>• 向上贡献克隆新 ID 独立副本送**全人工双栏审批**（移除自动敏词拦截，右侧选归属集合） | • 不做个人对个人私下分享<br>• 关闭自动预建库与库容 5000/分片扩库（保留代码开关） |
+| **1. 存**<br>*文件怎么进来* | • 前台 `4.1 文件进入个人资料`<br>• 后台直传（含于 `5.1 / 5.3`） | • **场景化上传与标签解耦**：前后台已归类/文件夹顶层仅`＋新建文件夹`；具体文件夹内`上传到当前文件夹`并平铺提取单层文件夹；默认文件夹可选文件夹或留空<br>• **上传禁预填/推荐 AI 标签**（仅保留可选手动标签）；入库先进 `解析中(parsing)`，完成后才转为 `解析完成(ready)`<br>• 工作台/事项/群聊定稿右键存入；**全途径同名文件一律弹窗确认直接覆盖** | • 不做历史版本 V1/V2<br>• 不做多级子目录嵌套（路径深度 > 2 自动拦截） |
+| **2. 管**<br>*文件怎么整理不乱* | • 前台 `4.2 个人文件夹与未归类`<br>• 后台 `5.3 资料管理双Tab与标签`<br>• 专项 `06 前后台 AI 治理全分支` | • 个人资料设 **「个人自建文件夹」**（顶层搜文件夹名+文件夹内文件名）与 **「默认文件夹」**；高频多选标签跨全部个人资料匹配<br>• **仅 `解析完成(ready)` 后在编辑/属性弹窗开放 `✦ AI 生成标签`**<br>• **前台🔔通知铃铛 3 分支**（`classify / sim_dup / conflict`；已移除标签巡检与收藏更新）；**后台 3 分支**严格隔离（`≥5`高频护栏，改合删强制列 `X` 份文件） | • **对话式「✦ AI 标签治理助手」**（自然语言预览影响面，归入 P1）<br>• 不做组织库多级子目录<br>• 不做法规废止提醒 |
+| **3. 流**<br>*跨空间流转与谁能看* | • 前台 `4.4 组织资料与虚挂载收藏`<br>• 后台 `5.1 建库与角色`、`5.2 人工审核` | • 前台全局导轨留**唯一「后台」入口**，前后台共享 `currentUserId` 与角色标签双向同步（普通用户禁入后台）<br>• 仅超管可手动`＋新建知识库`并关联组织（关闭自动预建与库容分片机制）；组织资料**隐藏按库筛选**，按角色授权混排单文件与「文件夹」<br>• **「我的收藏」与个人/组织同级且采用虚挂载**（不建副本、不入向量、源更新实时穿透、禁覆盖与贡献）<br>• 向上贡献克隆新 ID 独立副本送**全人工双栏审批**（移除自动敏词拦截，右侧选归属文件夹） | • 不做个人对个人私下分享<br>• 关闭自动预建库与库容 5000/分片扩库（保留代码开关） |
 | **4. 用**<br>*怎么被查与被 AI 用* | • 前台 `4.3 单文件阅读与唯一 AI`、`4.5 全局搜索`<br>• 后台 `5.4 解析修复与同义词` | • 单文件只读预览 + 右侧锁单文件 AI 助手（仅 `ready` 态解锁 AI 问答与 `✦ AI 生成标签`；从收藏打开隐藏覆盖与贡献）<br>• 携带文件/问答上下文去工作台、事项、笔记；首页全局搜支持同义词扩展及`个人资料`范围识别<br>• 后台 `资料管理` `failed` 文件直跳 `5.4` 三步分块纠错 workbench<br>• 独立容器部署提供标准 REST API 与 MCP 接口 | • 不做库内在线编辑<br>• 不做跨文件多文件混合问答（统一交由分身全局承接） |
 
 ---
@@ -818,7 +818,7 @@
     <text x="72" y="51" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">1. 接入层</text>
     <line x1="124" y1="26" x2="124" y2="68" stroke="#cbd5e1"/>
     <rect x="136" y="29" width="170" height="36" rx="5" fill="#ffffff" stroke="#94a3b8"/>
-    <text x="221" y="51" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">场景化上传(集合锁定/未归类)</text>
+    <text x="221" y="51" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">场景化上传(文件夹锁定/未归类)</text>
     <rect x="316" y="29" width="146" height="36" rx="5" fill="#ffffff" stroke="#94a3b8"/>
     <text x="389" y="51" text-anchor="middle" font-size="10.5" fill="#334155">工作台最终成品右键存入</text>
     <rect x="472" y="29" width="146" height="36" rx="5" fill="#ffffff" stroke="#94a3b8"/>
@@ -877,7 +877,7 @@
     <a class="jump-node" href="#mod-7">
       <rect class="node-card" x="262" y="166" width="122" height="42" rx="5" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
       <text x="323" y="185" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">5.2 人工审核 ↗</text>
-      <text x="323" y="200" text-anchor="middle" font-size="9" fill="#475569">无敏词拦截/选集合</text>
+      <text x="323" y="200" text-anchor="middle" font-size="9" fill="#475569">无敏词拦截/选文件夹</text>
     </a>
     <a class="jump-node" href="#mod-8">
       <rect class="node-card" x="390" y="166" width="128" height="42" rx="5" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
@@ -945,10 +945,10 @@
 
 <div class="cue-bar"><strong>🔗 承接上章 → 开启下章：</strong>本章专门把数据层的「固定库结构设计」与不让子组织/部门按业务拆建多个子库的 4 条底层理由一次讲透，后面第 04 ~ 06 章所有前后台与 AI 治理模块均围绕这一库结构展开。</div>
 
-## 3.1 库的建设方式：空间 ➔ 超管建库关联组织 ➔ 集合与单文件
+## 3.1 库的建设方式：空间 ➔ 超管建库关联组织 ➔ 文件夹与单文件
 
 <figure class="diagram">
-  <figcaption><span>图 3-1 两大业务空间、三类知识库与「集合 / 单文件」正交结构图</span><span>同库内统一用单层「集合」（已归类 / 未归类）聚合分组；单文件始终为解析、覆盖、审批与上下架最小原子</span></figcaption>
+  <figcaption><span>图 3-1 两大业务空间、三类知识库与「文件夹 / 单文件」正交结构图</span><span>同库内统一用单层「文件夹」（自建文件夹 / 默认文件夹）聚合分组；单文件始终为解析、覆盖、审批与上下架最小原子</span></figcaption>
   <svg viewBox="0 0 940 176" xmlns="http://www.w3.org/2000/svg">
     <defs>
       <marker id="m31a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#475569"/></marker>
@@ -964,17 +964,17 @@
 
     <rect x="236" y="22" width="332" height="54" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
     <text x="402" y="45" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">个人资料：固定每人 1 个个人库（Personal_KB）</text>
-    <text x="402" y="63" text-anchor="middle" font-size="10" fill="#475569">仅本人读写 · 分为「已归类资料（集合）」与「未归类资料」</text>
+    <text x="402" y="63" text-anchor="middle" font-size="10" fill="#475569">仅本人读写 · 分为「个人自建文件夹」与「默认文件夹」</text>
 
     <rect x="236" y="92" width="332" height="60" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
     <text x="402" y="115" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">★ 组织资料：超管手动建公共库/子组织库并关联组织</text>
-    <text x="402" y="135" text-anchor="middle" font-size="10" fill="#1e293b">关闭自动预建与库容分片 · 库内用单层「集合」+多维标签组织</text>
+    <text x="402" y="135" text-anchor="middle" font-size="10" fill="#1e293b">关闭自动预建与库容分片 · 库内用单层「文件夹」+多维标签组织</text>
 
     <path d="M 568 49 L 592 49 L 592 88 L 616 88" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#m31a)"/>
     <path d="M 568 122 L 592 122 L 592 88" fill="none" stroke="#2563eb" stroke-width="1.6"/>
 
     <rect x="620" y="52" width="292" height="72" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
-    <text x="766" y="78" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">最小原子：单文件（File）+ 可选「集合」</text>
+    <text x="766" y="78" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">最小原子：单文件（File）+ 可选「文件夹」</text>
     <text x="766" y="98" text-anchor="middle" font-size="10" fill="#475569">新入库先进 parsing 后 ready · ready 解锁✦AI打标</text>
   </svg>
 </figure>
@@ -1043,15 +1043,18 @@
 
 ---
 
-# 04 前台五大业务模块实现逻辑（顺着单文件使用流程展开）
+# 04 前台五大业务模块实现逻辑
 
-<div class="cue-bar"><strong>🔗 承接架构层落地前台：</strong>顺着普通员工使用一份资料的自然顺序——<strong>① 场景化入库（4.1） ➔ ② 个人资料「已归类集合 / 未归类」与流出（4.2） ➔ ③ 单文件阅读与唯一 AI（4.3） ➔ ④ 组织资料无库筛选与「我的收藏（虚挂载）」（4.4） ➔ ⑤ 首页全局搜索（4.5）</strong>，重要子模块均配独立演示占位槽。</div>
+<!-- v7-2026-12-11-sync-note -->
+<div class="cue-bar"><strong>✨ 2026-12-11 终版定稿同步要点：</strong>① 左侧栏采用手风琴单开（「个人资料」含默认文件夹与自建文件夹、「组织资料」、「我的收藏」），底部展示个人空间配额进度条（≥80% 触发清理建议）；② 左侧「流转与回收」新增 <strong>「✦ 智能整理」</strong> 单时段单类聚焦抽屉（对齐笔记体验），铃铛保持极简仅承接审批气泡；③ 「我的收藏」支持单文件选夹/建夹与整文件夹「同步原文件夹 / 转为自建收藏夹」双模式；④ 后台角色管理只管功能身份与菜单入口，资源可见性（挂载组织 + 本部门负责人 + 跨组织特批单人）统一在「知识库管理」配置；⑤ 后台「资料管理」取消未归类单文件 Tab 与文件夹级下载/收藏开关，改为文件粒度批量设置下载权限。</div>（顺着单文件使用流程展开）
+
+<div class="cue-bar"><strong>🔗 承接架构层落地前台：</strong>顺着普通员工使用一份资料的自然顺序——<strong>① 场景化入库（4.1） ➔ ② 个人资料「自建文件夹 / 默认文件夹」与流出（4.2） ➔ ③ 单文件阅读与唯一 AI（4.3） ➔ ④ 组织资料无库筛选与「我的收藏（虚挂载）」（4.4） ➔ ⑤ 首页全局搜索（4.5）</strong>，重要子模块均配独立演示占位槽。</div>
 
 ## 4.1 模块一：文件进入个人资料（场景化上传、标签解耦与外部存入）
 
 <div class="proto-slot" data-slot="1">
   <div class="proto-slot-bar">
-    <strong>🎬 原型演示空间 #1｜场景化上传锁定（集合内/未归类）、同名覆盖与上传/AI 标签解耦</strong>
+    <strong>🎬 原型演示空间 #1｜场景化上传锁定（文件夹内/未归类）、同名覆盖与上传/AI 标签解耦</strong>
     <div class="proto-slot-actions">
       <a class="proto-link-btn" href="materials-prototype-lite.html" target="_blank">↗ 打开前台交互原型</a>
       <button type="button" class="proto-clear-btn" onclick="clearProtoMedia(this)">✕ 移除媒体</button>
@@ -1061,8 +1064,8 @@
   <div class="proto-slot-stage">
     <div class="proto-slot-hint">支持点击右上角按钮选择本地 .png/.jpg 截图（自动转 Base64 导出不丢）或 .mp4/.webm 录屏</div>
     <div class="proto-slot-pills">
-      <span class="proto-pill">重点 ①：已归类顶层仅「＋新建集合」；集合内「上传到当前集合」平铺文件夹</span>
-      <span class="proto-pill">重点 ②：未归类区支持选集合或留空；全途径同名确认直接覆盖</span>
+      <span class="proto-pill">重点 ①：已归类顶层仅「＋新建文件夹」；文件夹内「上传到当前文件夹」平铺文件夹</span>
+      <span class="proto-pill">重点 ②：默认文件夹支持选文件夹或留空；全途径同名确认直接覆盖</span>
       <span class="proto-pill">重点 ③：上传禁预填/推荐 AI 标签；先 parsing，ready 后解锁✦AI打标</span>
     </div>
     <img class="proto-media-img" alt="原型截图预览">
@@ -1073,7 +1076,7 @@
 ### 4.1.1 场景化入库锁定、同名覆盖判断与解析/打标解耦流
 
 <figure class="diagram">
-  <figcaption><span>图 4-1 个人资料场景化入库、同名覆盖与「先解析 ready 后 AI 打标」双泳道流程图</span><span>上传弹窗不再预填 AI 标签或推荐高频标签；仅在具体集合内部或未归类区开放对应上传入口</span></figcaption>
+  <figcaption><span>图 4-1 个人资料场景化入库、同名覆盖与「先解析 ready 后 AI 打标」双泳道流程图</span><span>上传弹窗不再预填 AI 标签或推荐高频标签；仅在具体文件夹内部或默认文件夹开放对应上传入口</span></figcaption>
   <svg viewBox="0 0 940 238" xmlns="http://www.w3.org/2000/svg">
     <defs>
       <marker id="m41f" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#475569"/></marker>
@@ -1089,7 +1092,7 @@
 
     <rect x="128" y="26" width="214" height="68" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
     <text x="235" y="51" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">① 场景化上传或外部右键存入</text>
-    <text x="235" y="71" text-anchor="middle" font-size="10" fill="#475569">集合内锁当前集合平铺/未归类可选集合</text>
+    <text x="235" y="71" text-anchor="middle" font-size="10" fill="#475569">文件夹内锁当前文件夹平铺/未归类可选文件夹</text>
 
     <line x1="235" y1="94" x2="235" y2="134" stroke="#475569" stroke-width="1.5" marker-end="url(#m41f)"/>
 
@@ -1120,15 +1123,15 @@
 
 <div class="aux-notes">
   <ul>
-    <li><strong>场景锁定与标签解耦</strong>：工作台最终产物、事项归档文件、群聊正式文档右键存入个人库后分别标记<code>工作台·沉淀</code>、<code>事项·沉淀</code>、<code>群聊·沉淀</code>；集合内拖入文件夹<strong>不建新集合</strong>，直接平铺提取顶层文件入当前集合；上传弹窗已全面取消 AI 标签预填，统一在<code>parseStatus === "ready"</code>后于编辑弹窗按需使用<code>✦ AI 生成标签</code>。</li>
+    <li><strong>场景锁定与标签解耦</strong>：工作台最终产物、事项归档文件、群聊正式文档右键存入个人库后分别标记<code>工作台·沉淀</code>、<code>事项·沉淀</code>、<code>群聊·沉淀</code>；文件夹内拖入文件夹<strong>不建新文件夹</strong>，直接平铺提取顶层文件入当前文件夹；上传弹窗已全面取消 AI 标签预填，统一在<code>parseStatus === "ready"</code>后于编辑弹窗按需使用<code>✦ AI 生成标签</code>。</li>
   </ul>
 </div>
 
-## 4.2 模块二：个人资料「已归类集合 / 未归类」、联搜多选与流出
+## 4.2 模块二：个人资料「自建文件夹 / 默认文件夹」、联搜多选与流出
 
 <div class="proto-slot" data-slot="2">
   <div class="proto-slot-bar">
-    <strong>🎬 原型演示空间 #2｜个人资料（已归类资料 / 未归类资料）、联搜集合与内部文件、Top 8 多选及 4 出口流出</strong>
+    <strong>🎬 原型演示空间 #2｜个人资料（已归类资料 / 默认文件夹）、联搜文件夹与内部文件、Top 8 多选及 4 出口流出</strong>
     <div class="proto-slot-actions">
       <a class="proto-link-btn" href="materials-prototype-lite.html" target="_blank">↗ 打开前台交互原型</a>
       <button type="button" class="proto-clear-btn" onclick="clearProtoMedia(this)">✕ 移除媒体</button>
@@ -1136,9 +1139,9 @@
     </div>
   </div>
   <div class="proto-slot-stage">
-    <div class="proto-slot-hint">一级「个人资料」下分为「已归类资料（集合平铺）」与「未归类资料（单文件）」，支持高频标签多选跨全部个人资料匹配</div>
+    <div class="proto-slot-hint">一级「个人资料」下分为「个人自建文件夹（手风琴展开）」与「默认文件夹（兜底区）」，支持高频标签多选跨全部个人资料匹配</div>
     <div class="proto-slot-pills">
-      <span class="proto-pill">重点 ①：已归类顶层平铺牛皮纸集合，搜集合名同步检索内部文件名并高亮命中</span>
+      <span class="proto-pill">重点 ①：已归类顶层平铺牛皮纸集合，搜文件夹名同步检索内部文件名并高亮命中</span>
       <span class="proto-pill">重点 ②：左栏个人高频标签 Top 8 支持多选且跨全部个人资料匹配</span>
       <span class="proto-pill">重点 ③：勾选文件流出（去事项 / 去工作台 / 贡献所属子组织 / 删下）</span>
     </div>
@@ -1147,10 +1150,10 @@
   </div>
 </div>
 
-### 4.2.1 个人集合与未归类组织、联搜多选及勾选 4 出口分流
+### 4.2.1 个人文件夹与未归类组织、联搜多选及勾选 4 出口分流
 
 <figure class="diagram">
-  <figcaption><span>图 4-2 个人资料「已归类 / 未归类」定位、联搜多选筛选与勾选 4 出口流转双泳道图</span><span>已归类顶层搜框联动检索集合内文件；高频标签多选跨全部个人资料匹配；「我的收藏」独立同级不混入个人库</span></figcaption>
+  <figcaption><span>图 4-2 个人资料「自建文件夹 / 默认文件夹」定位、联搜多选筛选与勾选 4 出口流转双泳道图</span><span>已归类顶层搜框联动检索文件夹内文件；高频标签多选跨全部个人资料匹配；「我的收藏」独立同级不混入个人库</span></figcaption>
   <svg viewBox="0 0 940 242" xmlns="http://www.w3.org/2000/svg">
     <defs>
       <marker id="m42f" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#475569"/></marker>
@@ -1164,20 +1167,20 @@
     <text x="59" y="178" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">系统与下游</text>
 
     <rect x="124" y="26" width="224" height="64" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
-    <text x="236" y="51" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">① 已归类资料(集合) / 未归类资料</text>
-    <text x="236" y="70" text-anchor="middle" font-size="10" fill="#475569">标题行不可点；删集合文件自动退回未归类</text>
+    <text x="236" y="51" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">① 个人自建文件夹 / 默认文件夹</text>
+    <text x="236" y="70" text-anchor="middle" font-size="10" fill="#475569">标题行不可点；删文件夹文件自动退回默认文件夹</text>
 
     <line x1="348" y1="58" x2="386" y2="58" stroke="#475569" stroke-width="1.5" marker-end="url(#m42f)"/>
 
     <rect x="388" y="26" width="248" height="64" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
-    <text x="512" y="51" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">★ ② 联搜集合名与文件 + Top 8 多选</text>
-    <text x="512" y="70" text-anchor="middle" font-size="9.5" fill="#1e293b">高频标签多选跨全部个人资料匹配；集合可全选收藏</text>
+    <text x="512" y="51" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">★ ② 联搜文件夹名与文件 + Top 8 多选</text>
+    <text x="512" y="70" text-anchor="middle" font-size="9.5" fill="#1e293b">高频标签多选跨全部个人资料匹配；文件夹可全选收藏</text>
 
     <line x1="636" y1="58" x2="674" y2="58" stroke="#475569" stroke-width="1.5" marker-end="url(#m42f)"/>
 
     <rect x="676" y="26" width="238" height="64" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
     <text x="795" y="51" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">出口 1：移动集合 / 下载 / 进回收站</text>
-    <text x="795" y="70" text-anchor="middle" font-size="10" fill="#475569">集合内全选⭐收藏合并存为整集合虚挂载包</text>
+    <text x="795" y="70" text-anchor="middle" font-size="10" fill="#475569">文件夹内全选⭐收藏合并存为整文件夹虚挂载包</text>
 
     <!-- Orthogonal Bus from Step 2 down to Exits 2, 3, 4 -->
     <path d="M 512 90 L 512 108 L 236 108 L 236 130" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#m42f)"/>
@@ -1196,7 +1199,7 @@
     <text x="795" y="157" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">★ 出口 4：贡献所属子组织库</text>
     <text x="795" y="176" text-anchor="middle" font-size="10" fill="#1e293b">克隆新ID副本送 5.2 人工审阅(收藏态禁贡献)</text>
 
-    <text x="124" y="218" font-size="10" fill="#64748b">边界约束：已归类顶层仅留「＋新建集合」（无上传），具体集合内才显「上传到当前集合」；无个人间私下分享。</text>
+    <text x="124" y="218" font-size="10" fill="#64748b">边界约束：已归类顶层仅留「＋新建文件夹」（无上传），具体文件夹内才显「上传到当前文件夹」；无个人间私下分享。</text>
   </svg>
 </figure>
 
@@ -1204,7 +1207,7 @@
 
 <div class="proto-slot" data-slot="3">
   <div class="proto-slot-bar">
-    <strong>🎬 原型演示空间 #3｜单文件 A4 原文预览 + 右栏全局唯一 AI 助手（速读跳原文 / 锁单文件问答）</strong>
+    <strong>🎬 原型演示空间 #3｜个人「✦ 智能整理」单时段单类聚焦抽屉、个人空间配额预警与极简通知铃铛</strong>
     <div class="proto-slot-actions">
       <a class="proto-link-btn" href="materials-prototype-lite.html" target="_blank">↗ 打开前台交互原型</a>
       <button type="button" class="proto-clear-btn" onclick="clearProtoMedia(this)">✕ 移除媒体</button>
@@ -1342,13 +1345,13 @@
     <!-- Bottom Contrast Strip -->
     <rect x="10" y="186" width="450" height="96" rx="7" fill="#f8fafc" stroke="#cbd5e1"/>
     <text x="24" y="208" font-size="11" font-weight="700" fill="#0f172a">个人资料（已归类集合 + 未归类 ➔ 跨全空间高标多选）</text>
-    <text x="24" y="229" font-size="10" fill="#475569">• 已有「已归类资料（集合）」「未归类资料」，集合顶层搜集合+内部文件名</text>
+    <text x="24" y="229" font-size="10" fill="#475569">• 已有「个人自建文件夹」「默认文件夹」，文件夹顶层搜集合+内部文件名</text>
     <text x="24" y="248" font-size="10" fill="#475569">• 左侧个人高频标签 Top 8 支持多选，且跨全部个人资料联合匹配</text>
     <text x="24" y="267" font-size="10" font-weight="600" fill="#334155">• 无需下拉框，保持个人工作区清爽聚焦</text>
 
     <rect x="480" y="186" width="450" height="96" rx="7" fill="#eff6ff" stroke="#2563eb"/>
     <text x="494" y="208" font-size="11" font-weight="700" fill="#1d4ed8">★ 组织资料（纯权限混排 + 隐藏库筛 + 双控件互补）</text>
-    <text x="494" y="229" font-size="10" fill="#1e293b">• 按账号角色自动聚合多组织/公共库集合与散装单文件（不显库筛选）</text>
+    <text x="494" y="229" font-size="10" fill="#1e293b">• 按账号角色自动聚合多组织/公共库文件夹与散装单文件（不显库筛选）</text>
     <text x="494" y="248" font-size="10" fill="#1e293b">• 同时提供：「多选标签下拉框（含标签计数）」+「关键词/#标签搜索框」</text>
     <text x="494" y="267" font-size="10" font-weight="700" fill="#1d4ed8">  + 格式下拉；筛选生效时直接穿透集合展示命中单文件</text>
   </svg>
@@ -1409,7 +1412,7 @@
     <text x="697" y="61" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1d4ed8">克隆新ID</text>
     <rect x="736" y="44" width="178" height="48" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
     <text x="825" y="65" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">子组织库独立副本 (file_B)</text>
-    <text x="825" y="81" text-anchor="middle" font-size="9.5" fill="#1e293b">可选归属集合，独立向量</text>
+    <text x="825" y="81" text-anchor="middle" font-size="9.5" fill="#1e293b">可选归属文件夹，独立向量</text>
     <text x="496" y="113" font-size="10" fill="#334155">• 审批入库后，员工修改、覆盖或删除个人 file_A，组织库 file_B 不受影响</text>
     <text x="496" y="131" font-size="10" fill="#334155">• 若目标组织库已有同名文件，审核通过直接覆盖原件并重建向量</text>
     <text x="496" y="149" font-size="10" fill="#475569">• 仅「个人自建/工作台·事项·群聊沉淀件」可提交贡献，收藏不可贡献</text>
@@ -1484,33 +1487,33 @@
 
 # 05 后台四大管控模块与跨角色标准泳道
 
-<div class="cue-bar"><strong>🔗 从前台切入后台管控：</strong>前后台共享账号角色并保留唯一导轨入口（普通用户直访阻断）。先对齐<strong>后台三级管理员分工（5.0）</strong>，再逐一展开<strong>手动建库与角色同步（5.1）、人工双栏审批（5.2）、资料管理双 Tab 与标签自治（5.3）、解析修复与同义词（5.4）</strong>四条标准网格泳道（后台 AI 治理巡检流程单独在第 06 章展开）。</div>
+<div class="cue-bar"><strong>🔗 从前台切入后台管控：</strong>前后台共享账号角色并保留唯一导轨入口（普通用户直访阻断）。先对齐<strong>后台三级管理员分工（5.0）</strong>，再逐一展开<strong>手动建库与角色同步（5.1）、人工双栏审批（5.2）、资料管理纯文件夹载体 与标签自治（5.3）、解析修复与同义词（5.4）</strong>四条标准网格泳道（后台 AI 治理巡检流程单独在第 06 章展开）。</div>
 
 ## 5.0 后台三级管理员职责总览
 
 <figure class="diagram">
-  <figcaption><span>图 5-0 后台三类管理员的管辖范围、权限同步与菜单隔离对应图</span><span>关闭自动预建与库容机制；建库权、角色范围与删空库权统一收口在超级管理员；菜单「资料管理」已替换旧称「语料库治理」</span></figcaption>
+  <figcaption><span>图 5-0 后台三类管理员的管辖范围、权限同步与菜单隔离对应图</span><span>关闭自动预建与库容机制；建库权、角色范围与删空库权统一收口在超级管理员；菜单「资料管理」已替换旧称「资料管理」</span></figcaption>
   <svg viewBox="0 0 940 162" xmlns="http://www.w3.org/2000/svg">
     <rect x="10" y="10" width="920" height="142" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
 
     <rect x="24" y="24" width="286" height="114" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
     <text x="167" y="46" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">① 子组织管理员（客户各子组织）</text>
     <text x="167" y="68" text-anchor="middle" font-size="10" fill="#475569">• 菜单：资料管理(限本子组织)+审核+异常纠错</text>
-    <text x="167" y="88" text-anchor="middle" font-size="10" fill="#475569">• 审核本子组织投稿(选集合)；处理本库AI巡检</text>
-    <text x="167" y="108" text-anchor="middle" font-size="10" fill="#475569">• 维护本库「集合」与标签；支持改合删强预警</text>
+    <text x="167" y="88" text-anchor="middle" font-size="10" fill="#475569">• 审核本子组织投稿(选文件夹)；处理本库AI巡检</text>
+    <text x="167" y="108" text-anchor="middle" font-size="10" fill="#475569">• 维护本库「文件夹」与标签；支持改合删强预警</text>
     <text x="167" y="126" text-anchor="middle" font-size="9.5" fill="#b91c1c">（无新建知识库按钮，不可自行修改跨库范围）</text>
 
     <rect x="326" y="24" width="286" height="114" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
     <text x="469" y="46" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">② 组织管理员（客户全单位总部）</text>
     <text x="469" y="68" text-anchor="middle" font-size="10" fill="#475569">• 后台菜单：仅「资料管理」（组织公共库范围）</text>
-    <text x="469" y="88" text-anchor="middle" font-size="10" fill="#475569">• 维护公共库集合/单文件、上架与同名覆盖</text>
+    <text x="469" y="88" text-anchor="middle" font-size="10" fill="#475569">• 维护公共库文件夹/单文件、上架与同名覆盖</text>
     <text x="469" y="108" text-anchor="middle" font-size="10" fill="#475569">• 维护公共库标签与本库维护(AI巡检)</text>
     <text x="469" y="126" text-anchor="middle" font-size="9.5" fill="#64748b">（无新建库、无审核菜单、无组织架构配置权）</text>
 
     <rect x="628" y="24" width="288" height="114" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
     <text x="772" y="46" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">★ ③ 超级管理员（全局运维配权）</text>
     <text x="772" y="68" text-anchor="middle" font-size="10" fill="#1e293b">• 唯一可在「知识库管理」＋新建知识库并关联组织</text>
-    <text x="772" y="88" text-anchor="middle" font-size="10" fill="#1e293b">• 配置角色「可见库范围 × 前后台联动菜单」</text>
+    <text x="772" y="88" text-anchor="middle" font-size="10" fill="#1e293b">• 配置角色「功能身份 × 菜单入口（资源权限归KB管理）」</text>
     <text x="772" y="108" text-anchor="middle" font-size="10" fill="#1e293b">• 前后台共享 currentUserId 与角色标签实时同步</text>
     <text x="772" y="126" text-anchor="middle" font-size="9.5" fill="#1d4ed8">（已关闭自动预建库与库容水位/分片扩库机制）</text>
   </svg>
@@ -1520,7 +1523,7 @@
 
 <div class="proto-slot" data-slot="6">
   <div class="proto-slot-bar">
-    <strong>🎬 原型演示空间 #6｜知识库手动新建关联组织（已关自动预建与库容）、角色双维授权与前后台账号角色双向同步</strong>
+    <strong>🎬 原型演示空间 #6｜后台角色纯功能身份化 & 知识库「挂载组织 + 数据负责人 + 跨组织特批查看」分层联动</strong>
     <div class="proto-slot-actions">
       <a class="proto-link-btn" href="materials-admin-prototype.html" target="_blank">↗ 打开后台交互原型</a>
       <button type="button" class="proto-clear-btn" onclick="clearProtoMedia(this)">✕ 移除媒体</button>
@@ -1539,10 +1542,10 @@
   </div>
 </div>
 
-### 5.1.1 超管手动建库关联、角色双维配权与前后台同步门禁泳道
+### 5.1.1 超管手动建库关联、角色功能身份 × KB部门/跨组织配权与前后台同步门禁泳道
 
 <figure class="diagram">
-  <figcaption><span>图 5-1 超管手动建库关联组织、配置角色双维权限与两级管理员生效边界三泳道图</span><span>关闭自动预建与库容水位（代码保留预建开关）；角色同时联动前台导轨「后台」入口与可见组织范围</span></figcaption>
+  <figcaption><span>图 5-1 超管手动建库关联组织、配置角色功能身份 × KB部门/跨组织授权与两级管理员生效边界三泳道图</span><span>关闭自动预建与库容水位（代码保留预建开关）；角色同时联动前台导轨「后台」入口与可见组织范围</span></figcaption>
   <svg viewBox="0 0 940 296" xmlns="http://www.w3.org/2000/svg">
     <defs>
       <marker id="m51" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#475569"/></marker>
@@ -1571,13 +1574,13 @@
     <line x1="608" y1="57" x2="646" y2="57" stroke="#2563eb" stroke-width="1.6" marker-end="url(#m51b)"/>
 
     <rect x="648" y="26" width="264" height="62" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-    <text x="780" y="50" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">★ ③ 角色配置可见范围 × 联动菜单</text>
+    <text x="780" y="50" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">★ ③ 角色纯功能身份 + KB挂载组织/跨组织</text>
     <text x="780" y="69" text-anchor="middle" font-size="9.5" fill="#1e293b">含任一 m-admin-* 方在全局导轨显唯一「后台」入口</text>
 
     <path d="M 730 88 L 730 149 L 664 149" fill="none" stroke="#2563eb" stroke-width="1.5" marker-end="url(#m51b)"/>
     <rect x="380" y="119" width="282" height="60" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
     <text x="521" y="143" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">④-A 登录后仅见公共库「资料管理」</text>
-    <text x="521" y="162" text-anchor="middle" font-size="9.5" fill="#475569">集合与单文件双 Tab 管理；无建库无审核菜单</text>
+    <text x="521" y="162" text-anchor="middle" font-size="9.5" fill="#475569">纯文件夹载体（无未归类Tab） 管理；无建库无审核菜单</text>
 
     <path d="M 830 88 L 830 240 L 664 240" fill="none" stroke="#2563eb" stroke-width="1.5" marker-end="url(#m51b)"/>
     <rect x="380" y="210" width="282" height="60" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
@@ -1590,7 +1593,7 @@
 
 <div class="proto-slot" data-slot="7">
   <div class="proto-slot-bar">
-    <strong>🎬 原型演示空间 #7｜后台审核管理全人工双栏审阅（无敏感词自动拦截）、选发布归属集合与同名覆盖/入库</strong>
+    <strong>🎬 原型演示空间 #7｜后台审核管理全人工双栏审阅（无敏感词自动拦截）、选发布归属文件夹与同名覆盖/入库</strong>
     <div class="proto-slot-actions">
       <a class="proto-link-btn" href="materials-admin-prototype.html" target="_blank">↗ 打开后台交互原型</a>
       <button type="button" class="proto-clear-btn" onclick="clearProtoMedia(this)">✕ 移除媒体</button>
@@ -1598,10 +1601,10 @@
     </div>
   </div>
   <div class="proto-slot-stage">
-    <div class="proto-slot-hint">已移除系统自动敏感词/脱敏校验拦截环节，全权交由管理员双栏对照 A4 原文人工复核、选定发布归属集合及退回/上架</div>
+    <div class="proto-slot-hint">已移除系统自动敏感词/脱敏校验拦截环节，全权交由管理员双栏对照 A4 原文人工复核、选定发布归属文件夹及退回/上架</div>
     <div class="proto-slot-pills">
       <span class="proto-pill">重点 ①：左 A4 仿真原文 + 右上传说明与批注框全人工把关（无系统自动敏感词拦截）</span>
-      <span class="proto-pill">重点 ②：右侧支持「发布归属集合」选择器（可归入已有集合或留空作未归类单文件）</span>
+      <span class="proto-pill">重点 ②：右侧支持「发布归属文件夹」选择器（可归入已有集合或留空作文件夹内文件）</span>
       <span class="proto-pill">重点 ③：同库同名直接覆盖（虚挂载收藏实时更新），不同名新上架推 6.2 巡检</span>
     </div>
     <img class="proto-media-img" alt="原型截图预览">
@@ -1609,7 +1612,7 @@
   </div>
 </div>
 
-### 5.2.1 克隆独立副本、全人工双栏审校与归属集合上架三泳道流
+### 5.2.1 克隆独立副本、全人工双栏审校与归属文件夹上架三泳道流
 
 <figure class="diagram">
   <figcaption><span>图 5-2 个人文件贡献至所属子组织库：克隆副本、人工双栏审校（无自动敏词拦截）与同名覆盖入库三泳道图</span><span>通过后按审核员选定集合落库（同库同名直接覆盖，「我的收藏」虚挂载实时同步最新版）；异名进 6.2 后台巡检</span></figcaption>
@@ -1658,7 +1661,7 @@
     <path d="M 634 151 L 664 151 L 664 248 L 682 248" fill="none" stroke="#2563eb" stroke-width="1.6" marker-end="url(#m52b)"/>
     <rect x="684" y="218" width="232" height="60" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
     <text x="800" y="242" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">★ ⑤-B 通过：归入指定集合上架</text>
-    <text x="800" y="260" text-anchor="middle" font-size="9.5" fill="#1e293b">或留空作未归类单文件(支持列表批量通过)</text>
+    <text x="800" y="260" text-anchor="middle" font-size="9.5" fill="#1e293b">或留空作文件夹内文件(支持列表批量通过)</text>
 
     <line x1="800" y1="218" x2="800" y2="182" stroke="#475569" stroke-width="1.5" marker-end="url(#m52)"/>
     <rect x="684" y="122" width="232" height="58" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
@@ -1667,11 +1670,11 @@
   </svg>
 </figure>
 
-## 5.3 模块八：后台「资料管理」双 Tab、解析三态与标签自治
+## 5.3 模块八：后台「资料管理」纯文件夹载体、解析三态与标签自治
 
 <div class="proto-slot" data-slot="8">
   <div class="proto-slot-bar">
-    <strong>🎬 原型演示空间 #8｜「资料管理」双 Tab（集合/单文件）、解析汇总与三态、场景上传、多选标签筛选与强预警</strong>
+    <strong>🎬 原型演示空间 #8｜后台「资料管理」纯文件夹载体（必填说明）、移除文件夹下载开关改为文件粒度批量设置</strong>
     <div class="proto-slot-actions">
       <a class="proto-link-btn" href="materials-admin-prototype.html" target="_blank">↗ 打开后台交互原型</a>
       <button type="button" class="proto-clear-btn" onclick="clearProtoMedia(this)">✕ 移除媒体</button>
@@ -1679,21 +1682,21 @@
     </div>
   </div>
   <div class="proto-slot-stage">
-    <div class="proto-slot-hint">原「语料库治理」更名为「资料管理」；设「📁 集合（已归类）」与「📄 单文件（未归类）」双 Tab，修复多选标签浮层溢出裁剪</div>
+    <div class="proto-slot-hint">原「资料管理」更名为「资料管理」；设「📁 集合（已归类）」与「📄 文件粒度批量管理」纯文件夹载体，修复多选标签浮层溢出裁剪</div>
     <div class="proto-slot-pills">
-      <span class="proto-pill">重点 ①：集合顶层仅「＋新建集合」+「解析状态」汇总列；集合内上传锁定库与集合并继承权限平铺文件夹</span>
+      <span class="proto-pill">重点 ①：文件夹顶层仅「＋新建文件夹」+「解析状态」汇总列；文件夹内上传锁定库与集合并继承权限平铺文件夹</span>
       <span class="proto-pill">重点 ②：文件筛选/列表支持三态（解析完成/解析中/解析失败）；编辑弹窗显只读解析状态且仅 ready 开放✦AI生成标签</span>
-      <span class="proto-pill">重点 ③：支持批量上下架/改权/移集合/打替标/删；改合删标签强预警列出关联 X 份文件名（AI 巡检独立见 6.2）</span>
+      <span class="proto-pill">重点 ③：支持批量上下架/改权/移文件夹/打替标/删；改合删标签强预警列出关联 X 份文件名（AI 巡检独立见 6.2）</span>
     </div>
     <img class="proto-media-img" alt="原型截图预览">
     <video class="proto-media-vid" controls preload="metadata"></video>
   </div>
 </div>
 
-### 5.3.1 「资料管理」双 Tab 批量治理、解析解耦与改合删标签强预警流
+### 5.3.1 「资料管理」纯文件夹载体 批量治理、解析解耦与改合删标签强预警流
 
 <figure class="diagram">
-  <figcaption><span>图 5-3 后台「资料管理」集合/单文件双 Tab、解析三态解锁 AI 打标与标签强预警双泳道图</span><span>已将菜单分组更新为「资料与审核管理」并迁移旧缓存；修复 .panel 溢出导致的多选标签浮层截断</span></figcaption>
+  <figcaption><span>图 5-3 后台「资料管理」文件夹/单文件纯文件夹载体、解析三态解锁 AI 打标与标签强预警双泳道图</span><span>已将菜单分组更新为「资料与审核管理」并迁移旧缓存；修复 .panel 溢出导致的多选标签浮层截断</span></figcaption>
   <svg viewBox="0 0 940 228" xmlns="http://www.w3.org/2000/svg">
     <defs>
       <marker id="m53" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#475569"/></marker>
@@ -1708,8 +1711,8 @@
     <text x="63" y="170" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">系统校验执行</text>
 
     <rect x="132" y="28" width="224" height="64" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
-    <text x="244" y="52" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">① 集合/单文件双 Tab + 标签多选</text>
-    <text x="244" y="71" text-anchor="middle" font-size="9.5" fill="#475569">集合含解析汇总 · 批量改权/上下架/移集合</text>
+    <text x="244" y="52" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">① 集合/单文件纯文件夹载体 + 标签多选</text>
+    <text x="244" y="71" text-anchor="middle" font-size="9.5" fill="#475569">集合含解析汇总 · 批量改权/上下架/移文件夹</text>
 
     <line x1="356" y1="60" x2="394" y2="60" stroke="#475569" stroke-width="1.5" marker-end="url(#m53)"/>
 
@@ -1867,16 +1870,16 @@
     <!-- Branch 1: y=54..114 -->
     <rect x="20" y="54" width="216" height="60" rx="6" fill="#f8fafc" stroke="#94a3b8"/>
     <text x="128" y="77" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">分支1：未归类件建议归类</text>
-    <text x="128" y="96" text-anchor="middle" font-size="9.5" fill="#475569">未归类区 upload 或外部沉淀未选集合</text>
+    <text x="128" y="96" text-anchor="middle" font-size="9.5" fill="#475569">默认文件夹 upload 或外部沉淀未选文件夹</text>
     <line x1="236" y1="84" x2="262" y2="84" stroke="#475569" stroke-width="1.5" marker-end="url(#m61)"/>
 
     <rect x="264" y="54" width="244" height="60" rx="6" fill="#eff6ff" stroke="#2563eb"/>
     <text x="386" y="77" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">「未归类建议归类」页签</text>
-    <text x="386" y="96" text-anchor="middle" font-size="9.5" fill="#1e293b">匹配已有个人「集合」+ 建议理由摘要</text>
+    <text x="386" y="96" text-anchor="middle" font-size="9.5" fill="#1e293b">匹配已有个人「文件夹」+ 建议理由摘要</text>
     <line x1="508" y1="84" x2="534" y2="84" stroke="#2563eb" stroke-width="1.5" marker-end="url(#m61b)"/>
 
     <rect x="536" y="54" width="220" height="60" rx="6" fill="#ffffff" stroke="#94a3b8"/>
-    <text x="646" y="77" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">采纳 / 弹窗改选集合 / 忽略</text>
+    <text x="646" y="77" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">采纳 / 弹窗改选文件夹 / 忽略</text>
     <text x="646" y="96" text-anchor="middle" font-size="9.5" fill="#475569">支持顶部「一键批量采纳归类建议」</text>
     <line x1="756" y1="84" x2="778" y2="84" stroke="#475569" stroke-width="1.5" marker-end="url(#m61)"/>
 
@@ -2053,9 +2056,9 @@
 
 | 序号 | 待讨论拍板议题 | 推荐方案 A（建议优先采用） | 备选方案 B（视底层约束与排期评估） |
 | :--- | :--- | :--- | :--- |
-| **1** | **【架构讨论】关闭自动预建库与库容分片机制后，超管手动建库关联组织是否长期维持？代码预建开关何时启用？** | **★ 倾向 A（维持超管手动建库 + 关闭库容水位/分片机制）：** P0 由超级管理员在「知识库管理」手动创建并关联顶层/子组织节点（库内通过「集合」与标签组织），海量文件由底层向量引擎原生扩展支撑（代码层保留 `ENABLE_AUTO_PRECREATE_KB` 开关便于远期大客户组织树初始化开启）。 | **备选 B（若某大型集团下辖上百子组织需初始化建库）：** 开放超级管理员按组织树勾选批量一键预建开关，但仍保持无库容水位与无分片扩容，仅按组织权责隔离。 |
-| **2** | **未归类区留空集合拖入「本地文件夹」与集合内「上传到当前集合」平铺规则是否一致？** | **★ 倾向 A：** 具体集合内拖入文件夹**不新建集合**，直接平铺提取顶层单文件入当前集合；未归类区支持选择/新建集合或留空作未归类单文件，前后台统一拦截路径深度 `> 2` 的嵌套子目录（零深层嵌套复杂度）。 | **备选 B：** 未归类区允许将单层文件夹名自动转为 1 个同名单层集合并同步归入该集合，仅具体集合内锁定平铺。 |
-| **3** | **组织原文件被管理员下架/删除或撤权后，「我的收藏」虚挂载条目的展示策略** | **★ 倾向 A：** 因为「我的收藏」是虚挂载指针，原件下架、解析失败或用户被撤销该库可见权限时，收藏列表查询层**实时隐匿**该文件（若收藏的是集合，集合内动态只展示当前有权且已上架文件），确保 0 失效内容泄露。 | **备选 B：** 保留一条置灰占位项并标「原资料已下架 / 暂无权限」，仅允许用户点击取消收藏移除。 |
+| **1** | **【架构讨论】关闭自动预建库与库容分片机制后，超管手动建库关联组织是否长期维持？代码预建开关何时启用？** | **★ 倾向 A（维持超管手动建库 + 关闭库容水位/分片机制）：** P0 由超级管理员在「知识库管理」手动创建并关联顶层/子组织节点（库内通过「文件夹」与标签组织），海量文件由底层向量引擎原生扩展支撑（代码层保留 `ENABLE_AUTO_PRECREATE_KB` 开关便于远期大客户组织树初始化开启）。 | **备选 B（若某大型集团下辖上百子组织需初始化建库）：** 开放超级管理员按组织树勾选批量一键预建开关，但仍保持无库容水位与无分片扩容，仅按组织权责隔离。 |
+| **2** | **默认文件夹留空集合拖入「本地文件夹」与文件夹内「上传到当前文件夹」平铺规则是否一致？** | **★ 倾向 A：** 具体文件夹内拖入文件夹**不新建文件夹**，直接平铺提取顶层单文件入当前文件夹；默认文件夹支持选择/新建文件夹或留空作文件夹内文件，前后台统一拦截路径深度 `> 2` 的嵌套子目录（零深层嵌套复杂度）。 | **备选 B：** 默认文件夹允许将单层文件夹名自动转为 1 个同名单层集合并同步归入该文件夹，仅具体文件夹内锁定平铺。 |
+| **3** | **组织原文件被管理员下架/删除或撤权后，「我的收藏」虚挂载条目的展示策略** | **★ 倾向 A：** 因为「我的收藏」是虚挂载指针，原件下架、解析失败或用户被撤销该库可见权限时，收藏列表查询层**实时隐匿**该文件（若收藏的是集合，文件夹内动态只展示当前有权且已上架文件），确保 0 失效内容泄露。 | **备选 B：** 保留一条置灰占位项并标「原资料已下架 / 暂无权限」，仅允许用户点击取消收藏移除。 |
 </script>
   <script id="initial-decisions" type="application/json">{}</script>
 
@@ -2080,12 +2083,12 @@
       {
         id: 'mod-1',
         title: '4.1 场景化上传、同名覆盖与 AI 打标解耦',
-        subs: ['已归类顶层仅＋新建集合；集合内锁定上传平铺提取文件夹', '未归类区可选集合或留空；工作台/事项/群聊右键存入', '全途径同名弹窗直接覆盖（不做V1/V2）', '上传禁预填AI标签，parsing➔ready后编辑弹窗开放✦AI打标']
+        subs: ['已归类顶层仅＋新建文件夹；文件夹内锁定上传平铺提取文件夹', '默认文件夹可选文件夹或留空；工作台/事项/群聊右键存入', '全途径同名弹窗直接覆盖（不做V1/V2）', '上传禁预填AI标签，parsing➔ready后编辑弹窗开放✦AI打标']
       },
       {
         id: 'mod-2',
         title: '4.2 个人资料（已归类集合/未归类）、联搜多选与流出',
-        subs: ['一级下设已归类资料（集合）与未归类资料（单文件）', '已归类顶层同时搜集合名与集合内文件名并高亮命中', '个人高频标签Top8支持多选且跨全部个人资料匹配', '勾选4出口流出（移动集合/事项/工作台/贡献所属子组织）']
+        subs: ['一级下设个人自建文件夹与默认文件夹（兜底区）', '已归类顶层同时搜文件夹名与文件夹内文件名并高亮命中', '个人高频标签Top8支持多选且跨全部个人资料匹配', '勾选4出口流出（移动集合/事项/工作台/贡献所属子组织）']
       },
       {
         id: 'mod-3',
@@ -2095,7 +2098,7 @@
       {
         id: 'mod-4',
         title: '4.4 组织资料无库筛选、同级我的收藏虚挂载与贡献',
-        subs: ['隐藏按库筛选，按角色范围混排集合与单文件（多选标签互补）', '同级我的收藏虚挂载零副本、源更新实时穿透、禁覆写贡献', '向上贡献克隆新ID独立副本（个人删改零影响）']
+        subs: ['隐藏按库筛选，按角色范围混排文件夹与单文件（多选标签互补）', '同级我的收藏虚挂载零副本、源更新实时穿透、禁覆写贡献', '向上贡献克隆新ID独立副本（个人删改零影响）']
       },
       {
         id: 'mod-5',
@@ -2109,13 +2112,13 @@
       },
       {
         id: 'mod-7',
-        title: '5.2 个人贡献全人工双栏审批与归属集合上架',
-        subs: ['已移除系统自动敏词拦截，全人工左A4原文+右说明批注复核', '右侧新增「发布归属集合」选择器，驳回必填批注', '通过后同库同名直接覆盖（虚挂载收藏同步），异名上架推6.2']
+        title: '5.2 个人贡献全人工双栏审批与归属文件夹上架',
+        subs: ['已移除系统自动敏词拦截，全人工左A4原文+右说明批注复核', '右侧新增「发布归属文件夹」选择器，驳回必填批注', '通过后同库同名直接覆盖（虚挂载收藏同步），异名上架推6.2']
       },
       {
         id: 'mod-8',
-        title: '5.3 后台「资料管理」双 Tab、解析三态与标签自治',
-        subs: ['原语料库治理更名资料管理；双Tab集合(含解析汇总)/单文件', '集合内锁定上传继承权限；筛选/编辑支持解析三态与ready解锁打标', '改合删标签强预警列X份文件 + 修复多选浮层截断 + 撤销上一步']
+        title: '5.3 后台「资料管理」纯文件夹载体、解析三态与标签自治',
+        subs: ['原资料管理更名资料管理；双Tab文件夹(含解析汇总)/单文件', '文件夹内锁定上传继承权限；筛选/编辑支持解析三态与ready解锁打标', '改合删标签强预警列X份文件 + 修复多选浮层截断 + 撤销上一步']
       },
       {
         id: 'mod-9',
@@ -2136,7 +2139,7 @@
 
     const OPEN_ISSUES = [
       { id: 'issue-1', targetId: 'sec-open-issues', title: '议题1：关闭自动预建与库容分片后，超管手动建库关联组织口径与预建开关启用时机（倾向A）' },
-      { id: 'issue-2', targetId: 'sec-open-issues', title: '议题2：未归类区拖入文件夹与集合内平铺对齐，及深层嵌套子目录拦截规则（倾向A）' },
+      { id: 'issue-2', targetId: 'sec-open-issues', title: '议题2：默认文件夹拖入文件夹与文件夹内平铺对齐，及深层嵌套子目录拦截规则（倾向A）' },
       { id: 'issue-3', targetId: 'sec-open-issues', title: '议题3：组织原件下架或撤权后，员工「我的收藏」虚挂载条目呈现策略（倾向A：实时隐匿防误用）' }
     ];
 
