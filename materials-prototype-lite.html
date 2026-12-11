@@ -312,9 +312,17 @@
       padding: 10px 14px; background: #FAFBFD; border: 1px solid var(--border); border-left: 3px solid var(--border-strong);
       border-radius: 8px; margin-bottom: 12px; font-size: 12.5px; color: var(--text-secondary); line-height: 1.55;
     }
-    .folder-desc-banner.org-highlight {
-      padding: 12px 16px; background: #EEF3FE; border: 1px solid #BACDFA; border-left: 4px solid #2457D6;
-      color: #0E1A33; font-size: 13px; box-shadow: 0 1px 3px rgba(36, 87, 214, 0.08);
+    .org-folder-guide {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 12px 16px; background: #FAFBFD; border: 1px solid #E1E6EF;
+      border-radius: 10px; margin-bottom: 12px;
+    }
+    .org-folder-guide-pill {
+      flex-shrink: 0; font-size: 11px; font-weight: 600; color: #2457D6;
+      background: #EEF3FE; padding: 2px 8px; border-radius: 999px; line-height: 1.6;
+    }
+    .org-folder-guide-text {
+      font-size: 13px; color: #535C70; line-height: 1.6;
     }
     /* 通知中心右侧抽屉（万境空间 420px + 单层分段器） */
     .right-drawer.notif-wide.open { width: 420px; }
@@ -1605,6 +1613,7 @@
       // AI治理待确认分类标签与每页3条分页状态
       govTab: "all",         // 'all' | 'classify' | 'sim_dup' | 'conflict'
       govPage: 1,
+      organizeFocusType: "sim_dup", // 智能整理单时段聚焦类型：'sim_dup' | 'classify' | 'conflict'
       // 全列表 100% 批量勾选集合
       selHomeRecent: [],
       selPersonal: [],
@@ -1771,25 +1780,19 @@
 
     function getVisibleOrgKbIds() {
       const u = currentUser();
-      const r = currentRole();
-      const scopes = r.visibleDataScopes || [];
-      const allowedOrgs = new Set();
-      if (scopes.includes("own_org") && u.orgId) allowedOrgs.add(u.orgId);
-      if (scopes.includes("custom_orgs") && Array.isArray(r.customOrgIds)) {
-        r.customOrgIds.forEach(oid => allowedOrgs.add(oid));
-      }
       const ids = new Set();
-      // 按所属组织聚合可见分片物理库（兼容 paused / disabled 停用同步）
+      // 新版权限模型：资源可见性由「知识库本身」的归属部门(orgId) + 特批跨部门人员(extraViewerUserIds) + 维护负责人(maintainerUserIds)决定
       (STORE.kbs || []).forEach(k => {
         if (k.status === "paused" || k.status === "disabled") return;
-        if (k.kbType === "org_public" && scopes.includes("org_public")) ids.add(k.id);
-        else if (k.kbType === "org_dept" && k.orgId && allowedOrgs.has(k.orgId)) ids.add(k.id);
+        if (u.roleId === "role-super") { ids.add(k.id); return; }
+        if (k.kbType === "org_public") { ids.add(k.id); return; }
+        if (k.orgId && u.orgId && k.orgId === u.orgId) { ids.add(k.id); return; }
+        if (Array.isArray(k.extraViewerUserIds) && k.extraViewerUserIds.includes(u.id)) { ids.add(k.id); return; }
+        if (Array.isArray(k.maintainerUserIds) && k.maintainerUserIds.includes(u.id)) { ids.add(k.id); return; }
+        if (k.userId && k.userId === u.id) { ids.add(k.id); return; }
       });
-      if (scopes.includes("org_public") && !(STORE.kbs || []).some(k => k.id === "Org_KB")) ids.add("Org_KB");
-      allowedOrgs.forEach(oid => {
-        const kid = "Org_KB_" + oid;
-        if (!(STORE.kbs || []).some(k => k.id === kid)) ids.add(kid);
-      });
+      if (!(STORE.kbs || []).some(k => k.id === "Org_KB")) ids.add("Org_KB");
+      if (u.orgId && !(STORE.kbs || []).some(k => k.id === "Org_KB_" + u.orgId)) ids.add("Org_KB_" + u.orgId);
       return Array.from(ids);
     }
 
@@ -2310,8 +2313,13 @@
       `;
 
       // 流转与回收（保持上方文件夹展开状态独立，不强制收起）
+      const orgPendingCnt = getPendingAiGovTasks().length;
       html += `
         <div class="sec-divider-title">流转与回收</div>
+        <button class="acc-header ${UI.drawerMode === 'organize' ? 'active' : ''}" onclick="openOrganizeDrawer()">
+          <span style="display:inline-flex;align-items:center;gap:8px;"><span style="color:var(--primary);">✦</span> 智能整理</span>
+          ${orgPendingCnt ? `<span style="font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:#EEF3FE;color:#2457D6;">${orgPendingCnt}</span>` : ""}
+        </button>
         <button class="acc-header ${!UI.openFileId && UI.nav === 'audits' ? 'active' : ''}" onclick="goNav('audits')">
           <span style="display:inline-flex;align-items:center;gap:8px;">${ico('audit', 14)} 贡献审批进度</span>
           ${myAudits ? `<span style="font-size:11px;color:var(--text-muted);">${myAudits}</span>` : ""}
@@ -2539,7 +2547,7 @@
         else if (UI.previousNav === "favorites") backLabel = "返回我的收藏";
         else if (UI.previousNav === "personal") {
           const cat = STORE.categories.find(c => c.id === UI.categoryId);
-          backLabel = "返回 " + (UI.categoryId === "uncat" ? "未归类资料" : (cat ? cat.name : "个人资料"));
+          backLabel = "返回 " + (UI.categoryId === "uncat" ? "默认文件夹" : (cat ? cat.name : "个人资料"));
         }
 
         // 顶栏不再重复印文件名（文件名仅在下方 A4 仿真纸张内作为文档唯一主标题呈现！）
@@ -2554,6 +2562,7 @@
             ${(isPersonal || f.allowDownload) ? `
               <button class="btn btn-sm" onclick="downloadSingleFile('${f.id}')">⬇ 下载</button>
             ` : `<span class="badge badge-amber">受控仅在线预览</span>`}
+            ${(isPersonal && UI.previousNav !== "favorites") ? `<button class="btn btn-sm" style="color:var(--danger);" onclick="moveSingleToTrash('${f.id}')">🗑 删除</button>` : ""}
             <button class="btn btn-sm" onclick="jumpToTasks(['${f.id}'])">📋 去事项</button>
             <button class="btn btn-sm" onclick="jumpToAvatar(['${f.id}'], '')">🤖 去分身</button>
             <button class="btn btn-sm" onclick="jumpToWorkbench(['${f.id}'], '')">⊞ 去工作台</button>
@@ -2566,12 +2575,12 @@
 
       let title = "首页";
       if (UI.nav === "personal") {
-        if (UI.categoryId === "uncat" || UI.personalMode === "uncat") title = "个人资料 / 未归类资料";
+        if (UI.categoryId === "uncat" || UI.personalMode === "uncat") title = "个人资料 / 默认文件夹";
         else if (UI.categoryId) {
           const cat = STORE.categories.find(c => c.id === UI.categoryId);
-          title = "个人资料 / 已归类资料 / " + (cat ? cat.name : "");
+          title = "个人资料 / " + (cat ? cat.name : "");
         } else {
-          title = "个人资料 / 已归类资料";
+          title = "个人资料";
         }
       } else if (UI.nav === "org") title = "组织资料";
       else if (UI.nav === "favorites") title = UI.favOpenPkg ? ("我的收藏 / " + UI.favOpenPkg.title) : "我的收藏";
@@ -3894,9 +3903,9 @@
         const pkgFav = isTargetFavorited("package", pkg.id);
 
         return `
-          <div class="folder-desc-banner org-highlight">
-            <div style="font-weight:700;color:#1D46B2;margin-bottom:3px;font-size:12.5px;">📌 组织使用指引 · 文件夹说明</div>
-            <div>${esc(pkg.description || "该组织文件夹由管理员维护，用于统一查阅与引用相关规范资料。")}</div>
+          <div class="org-folder-guide">
+            <span class="org-folder-guide-pill">使用指引</span>
+            <div class="org-folder-guide-text">${esc(pkg.description || "该组织文件夹由管理员维护，用于统一查阅与引用相关规范资料。")}</div>
           </div>
           <div class="panel">
             <div class="panel-head">
@@ -4791,6 +4800,132 @@
       if (UI.bellPopOpen) { UI.bellPopOpen = false; renderTopbar(); }
     });
 
+    function openOrganizeDrawer() {
+      const pending = getPendingAiGovTasks();
+      const order = ["sim_dup", "classify", "conflict"];
+      if (!pending.some(g => g.type === UI.organizeFocusType)) {
+        const first = order.find(t => pending.some(g => g.type === t));
+        if (first) UI.organizeFocusType = first;
+      }
+      UI.drawerMode = (UI.drawerMode === "organize") ? null : "organize";
+      renderSidebar();
+      renderRightDrawer();
+    }
+
+    function cycleOrganizeFocus() {
+      const pending = getPendingAiGovTasks();
+      const order = ["sim_dup", "classify", "conflict"];
+      const avail = order.filter(t => pending.some(g => g.type === t));
+      if (avail.length > 1) {
+        const idx = avail.indexOf(UI.organizeFocusType);
+        UI.organizeFocusType = avail[(idx + 1) % avail.length];
+      }
+      renderRightDrawer();
+    }
+
+    function refreshOrganizeDrawer() {
+      renderRightDrawer();
+      showToast("已刷新当前时段整理建议");
+    }
+
+    function renderOrganizeDrawerHtml() {
+      const pending = getPendingAiGovTasks();
+      const order = ["sim_dup", "classify", "conflict"];
+      const availTypes = order.filter(t => pending.some(g => g.type === t));
+      if (!availTypes.includes(UI.organizeFocusType) && availTypes.length) {
+        UI.organizeFocusType = availTypes[0];
+      }
+      const focusType = UI.organizeFocusType || "sim_dup";
+      const items = pending.filter(g => g.type === focusType);
+      const personalCount = getPersonalFiles().length;
+      const typeMeta = {
+        sim_dup: { title: "相似冗余清理", badge: "高度相似", badgeBg: "#FFF7E0", badgeColor: "#8A6100", hint: "当前时段仅聚焦：相似文件去重，消除资料碎片。" },
+        classify: { title: "默认文件夹归类", badge: "智能归类", badgeBg: "#EEF3FE", badgeColor: "#2457D6", hint: "当前时段仅聚焦：默认文件夹待归类文件整理。" },
+        conflict: { title: "组织更新同步", badge: "版本更新", badgeBg: "#ECFDF5", badgeColor: "#047857", hint: "当前时段仅聚焦：已收藏组织资料的新版同步。" }
+      }[focusType] || { title: "整理建议", badge: "整理建议", badgeBg: "#EEF3FE", badgeColor: "#2457D6", hint: "" };
+
+      const cardsHtml = items.length ? items.map(g => {
+        if (g.type === "sim_dup") {
+          const f1 = STORE.files.find(x => x.id === g.fileId);
+          const f2 = STORE.files.find(x => x.id === g.compareFileId);
+          return `
+            <div style="background:#fff;border:1px solid #E1E6EF;border-radius:10px;padding:12px 14px;margin-bottom:10px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+                <span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;background:${typeMeta.badgeBg};color:${typeMeta.badgeColor};">${typeMeta.badge} · ${esc(g.similarity || "高相似")}</span>
+                <span style="font-size:11px;color:var(--text-muted);">删旧留新 · 进回收站</span>
+              </div>
+              <div style="font-size:12.5px;color:var(--text);line-height:1.55;margin-bottom:10px;">
+                建议保留 <strong>《${esc(f1 ? f1.fileName : g.fileName)}》</strong>，清理相似旧稿 <strong>《${esc(f2 ? f2.fileName : "历史副本")}》</strong>。
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                <button class="btn btn-primary btn-sm" onclick="openDiffDrawer('${g.id}')">比对并处理</button>
+                <button class="btn btn-sm" style="border:none;background:transparent;color:var(--text-muted);" onclick="ignoreGovernance('${g.id}')">保留独立</button>
+              </div>
+            </div>
+          `;
+        }
+        if (g.type === "classify") {
+          const cat = STORE.categories.find(c => c.id === g.suggestedCategoryId);
+          return `
+            <div style="background:#fff;border:1px solid #E1E6EF;border-radius:10px;padding:12px 14px;margin-bottom:10px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+                <span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;background:${typeMeta.badgeBg};color:${typeMeta.badgeColor};">${typeMeta.badge}</span>
+                <span style="font-size:11px;color:var(--text-muted);">默认文件夹 → ${esc(cat ? cat.name : "目标文件夹")}</span>
+              </div>
+              <div style="font-size:12.5px;color:var(--text);line-height:1.55;margin-bottom:10px;">
+                建议将 <strong>《${esc(g.fileName)}》</strong> 归入 <strong>「${esc(cat ? cat.name : "推荐文件夹")}」</strong>。
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                <button class="btn btn-primary btn-sm" onclick="adoptGovernance('${g.id}')">一键归入</button>
+                <button class="btn btn-sm" style="border:none;background:transparent;color:var(--text-muted);" onclick="ignoreGovernance('${g.id}')">暂不移动</button>
+              </div>
+            </div>
+          `;
+        }
+        return `
+          <div style="background:#fff;border:1px solid #E1E6EF;border-radius:10px;padding:12px 14px;margin-bottom:10px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+              <span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;background:${typeMeta.badgeBg};color:${typeMeta.badgeColor};">${typeMeta.badge}</span>
+              <span style="font-size:11px;color:var(--text-muted);">我的收藏 · 组织已发布新版</span>
+            </div>
+            <div style="font-size:12.5px;color:var(--text);line-height:1.55;margin-bottom:10px;">
+              您收藏的 <strong>《${esc(g.fileName)}》</strong> 已有组织最新有效版本，建议同步替换。
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <button class="btn btn-primary btn-sm" onclick="replaceFavWithLatest('${g.id}')">同步最新版本</button>
+              <button class="btn btn-sm" style="border:none;background:transparent;color:var(--text-muted);" onclick="ignoreGovernance('${g.id}')">保留当前</button>
+            </div>
+          </div>
+        `;
+      }).join("") : `
+        <div style="padding:36px 16px;text-align:center;color:var(--text-muted);background:#FAFBFD;border:1px dashed #E1E6EF;border-radius:10px;">
+          <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px;">当前时段暂无待整理项</div>
+          <div style="font-size:12px;">已扫描 ${personalCount} 份个人资料，结构保持整洁。</div>
+        </div>
+      `;
+
+      return `
+        <div class="drawer-head">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <button class="btn btn-xs" style="border:none;background:transparent;font-size:14px;" onclick="UI.drawerMode=null;renderSidebar();renderRightDrawer()">✕</button>
+            <span style="color:var(--primary);font-size:15px;">✦</span>
+            <strong style="font-size:14px;">整理建议</strong>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            ${availTypes.length > 1 ? `<button class="btn btn-xs" onclick="cycleOrganizeFocus()">下一类 (${availTypes.indexOf(focusType) + 1}/${availTypes.length})</button>` : ""}
+            <button class="btn btn-xs" onclick="refreshOrganizeDrawer()">↻ 刷新</button>
+          </div>
+        </div>
+        <div class="drawer-scroll">
+          <div style="background:#FAFBFD;border:1px solid #E1E6EF;border-radius:10px;padding:12px 14px;margin-bottom:12px;">
+            <div style="font-size:13.5px;font-weight:700;color:var(--text);margin-bottom:3px;">${items.length} 条可采纳的整理建议 · ${typeMeta.title}</div>
+            <div style="font-size:11.5px;color:var(--text-muted);">已扫描 ${personalCount} 份个人资料 · ${typeMeta.hint}</div>
+          </div>
+          ${cardsHtml}
+        </div>
+      `;
+    }
+
     function renderRightDrawer() {
       const dr = document.getElementById("rightDrawer");
       if (!UI.drawerMode) { dr.className = "right-drawer"; dr.innerHTML = ""; return; }
@@ -4798,6 +4933,12 @@
       if (UI.drawerMode === "notifications") {
         dr.className = "right-drawer notif-wide open";
         dr.innerHTML = renderNotifDrawerHtml();
+        return;
+      }
+
+      if (UI.drawerMode === "organize") {
+        dr.className = "right-drawer notif-wide open";
+        dr.innerHTML = renderOrganizeDrawerHtml();
         return;
       }
 

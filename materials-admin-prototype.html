@@ -1215,13 +1215,26 @@
     function getManageableKbIds() {
       if (ADM.roleMode === "none") return [];
       if (ADM.roleMode === "super") return STORE.kbs.filter(k => k.id !== "Personal_KB").map(k => k.id);
+      const curId = STORE.currentUserId;
       if (ADM.roleMode === "org") {
-        const pubs = (STORE.kbs || []).filter(k => k.kbType === "org_public").map(k => k.id);
+        const pubs = (STORE.kbs || []).filter(k =>
+          k.id !== "Personal_KB" && (
+            k.kbType === "org_public" ||
+            (Array.isArray(k.maintainerUserIds) && k.maintainerUserIds.includes(curId)) ||
+            k.userId === curId
+          )
+        ).map(k => k.id);
         return pubs.length ? pubs : ["Org_KB"];
       }
       if (ADM.roleMode.startsWith("sub:")) {
         const deptId = ADM.roleMode.split(":")[1];
-        const shards = (STORE.kbs || []).filter(k => k.kbType === "org_dept" && k.orgId === deptId).map(k => k.id);
+        const shards = (STORE.kbs || []).filter(k =>
+          k.id !== "Personal_KB" && (
+            (k.kbType === "org_dept" && k.orgId === deptId) ||
+            (Array.isArray(k.maintainerUserIds) && k.maintainerUserIds.includes(curId)) ||
+            k.userId === curId
+          )
+        ).map(k => k.id);
         return shards.length ? shards : ["Org_KB_" + deptId];
       }
       return [];
@@ -1663,8 +1676,8 @@
                   <th style="width:54px;">序号</th>
                   <th>知识库名称</th>
                   <th>知识库标识</th>
-                  <th>关联组织 / 子组织</th>
-                  <th>管理员（公司职务）</th>
+                  <th>归属部门 / 跨部门特批只读</th>
+                  <th>维护负责人（多选）</th>
                   <th>资料数量</th>
                   <th>状态</th>
                   <th class="col-sticky-op" style="width:190px;">操作</th>
@@ -1674,14 +1687,19 @@
                 ${pageItems.length ? pageItems.map((k, idx) => {
                   const fCnt = (STORE.files || []).filter(f => f.kbId === k.id).length;
                   const checked = ADM.selKbs.includes(k.id);
+                  const extraViewers = Array.isArray(k.extraViewerUserIds) ? k.extraViewerUserIds : [];
+                  const maintainers = (Array.isArray(k.maintainerUserIds) && k.maintainerUserIds.length) ? k.maintainerUserIds : (k.userId ? [k.userId] : []);
                   return `
                     <tr>
                       <td>${k.id !== 'Personal_KB' ? `<input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleArrItem('selKbs','${k.id}',this.checked)" />` : `-`}</td>
                       <td><span class="seq-num">#${pg.start + idx + 1}</span></td>
                       <td><strong>${escHtml(k.name)}</strong></td>
                       <td><code>${escHtml(k.id)}</code></td>
-                      <td>${k.orgId ? escHtml(getOrgName(k.orgId)) : "个人单库隔离"}</td>
-                      <td>${escHtml(getUserNameWithTitle(k.userId))}</td>
+                      <td>
+                        <div>${k.orgId ? escHtml(getOrgName(k.orgId)) : "个人单库隔离"}</div>
+                        ${extraViewers.length ? `<div style="font-size:11px;color:#2457D6;margin-top:2px;">+ 特批只读 ${extraViewers.length} 人（${extraViewers.map(uid => escHtml(getUserName(uid))).join("、")}）</div>` : ""}
+                      </td>
+                      <td>${maintainers.map(uid => `<span class="tag slate" style="margin:1px 3px 1px 0;">${escHtml(getUserName(uid))}</span>`).join("")}</td>
                       <td>
                         ${k.id === 'Personal_KB' ? `<span style="color:var(--text-muted);font-size:12px;">${fCnt} 份（按人隔离）</span>` : `<span class="tag blue">${fCnt} 份资料</span>`}
                       </td>
@@ -1707,6 +1725,17 @@
       `;
     }
 
+    let KB_MODAL_STATE = {
+      orgId: "",
+      orgSearch: "",
+      maintSearch: "",
+      maintainerIds: [],
+      crossOrgId: "",
+      crossOrgSearch: "",
+      crossUserSearch: "",
+      extraViewerIds: []
+    };
+
     function openCreateOrEditKbModal(kbId) {
       if (ADM.roleMode !== "super") {
         showToast("仅超级管理员可新建或编辑知识库");
@@ -1714,27 +1743,27 @@
       }
       const existing = kbId ? (STORE.kbs || []).find(k => k.id === kbId) : null;
       const orgs = STORE.orgs || [];
-      const users = (STORE.users || []).filter(u => u.role === "superadmin" || u.role === "orgadmin" || u.role === "admin");
-      const allUsers = users.length ? users : (STORE.users || []);
+      const defaultOrgId = existing ? (existing.orgId || (orgs[0] && orgs[0].id) || "") : ((orgs[0] && orgs[0].id) || "");
+      const otherOrgs = orgs.filter(o => o.id !== defaultOrgId);
+      const curMaints = existing ? ((Array.isArray(existing.maintainerUserIds) && existing.maintainerUserIds.length) ? existing.maintainerUserIds.slice() : [existing.userId].filter(Boolean)) : [];
+      const curExtra = existing && Array.isArray(existing.extraViewerUserIds) ? existing.extraViewerUserIds.slice() : [];
+      KB_MODAL_STATE = {
+        orgId: defaultOrgId,
+        orgSearch: "",
+        maintSearch: "",
+        maintainerIds: curMaints,
+        crossOrgId: (otherOrgs[0] && otherOrgs[0].id) || "",
+        crossOrgSearch: "",
+        crossUserSearch: "",
+        extraViewerIds: curExtra
+      };
       openAdminModal(
-        existing ? `编辑知识库 · ${existing.name}` : "新建组织知识库（手动关联组织架构）",
+        existing ? `编辑知识库 · ${existing.name}` : "新建组织知识库",
         `
-          <div class="form-field">
-            <label>知识库名称</label>
-            <input class="input" id="kbModalName" value="${escHtml(existing ? existing.name : "")}" placeholder="例如：数字政府产品部资料库" />
-          </div>
-          <div class="form-field">
-            <label>关联组织 / 子组织对象</label>
-            <select class="select" id="kbModalOrgId" style="width:100%;">
-              ${orgs.map(o => `<option value="${o.id}" ${(existing ? existing.orgId === o.id : !o.parentId) ? 'selected' : ''}>${o.parentId ? '└─ ' : ''}${escHtml(o.name)}（${o.parentId ? '子组织' : '顶层组织'}）</option>`).join("")}
-            </select>
-          </div>
           <div class="form-grid">
             <div class="form-field">
-              <label>知识库管理员</label>
-              <select class="select" id="kbModalUserId" style="width:100%;">
-                ${allUsers.map(u => `<option value="${u.id}" ${(existing ? existing.userId === u.id : u.id === STORE.currentUserId) ? 'selected' : ''}>${escHtml(getUserNameWithTitle(u.id))}</option>`).join("")}
-              </select>
+              <label>知识库名称</label>
+              <input class="input" id="kbModalName" value="${escHtml(existing ? existing.name : "")}" placeholder="例如：数字政府产品部资料库" />
             </div>
             <div class="form-field">
               <label>启用状态</label>
@@ -1744,18 +1773,145 @@
               </select>
             </div>
           </div>
+          <div id="kbModalDynamicBody"></div>
         `,
-        `<button class="btn" onclick="closeAdminModal()">取消</button><button class="btn btn-primary" onclick="saveAdminKbModal('${existing ? existing.id : ''}')">${existing ? '保存修改' : '确认创建'}</button>`
+        `<button class="btn" onclick="closeAdminModal()">取消</button><button class="btn btn-primary" onclick="saveAdminKbModal('${existing ? existing.id : ''}')">${existing ? '保存修改' : '确认创建'}</button>`,
+        "wide"
       );
+      renderKbModalDynamicBody();
+    }
+
+    function renderKbModalDynamicBody() {
+      const box = document.getElementById("kbModalDynamicBody");
+      if (!box) return;
+      const orgs = STORE.orgs || [];
+      const allUsers = STORE.users || [];
+      const orgQ = (KB_MODAL_STATE.orgSearch || "").trim().toLowerCase();
+      const filteredOrgs = orgs.filter(o => !orgQ || o.name.toLowerCase().includes(orgQ));
+      if (!filteredOrgs.some(o => o.id === KB_MODAL_STATE.orgId) && filteredOrgs.length && !orgQ) {
+        KB_MODAL_STATE.orgId = filteredOrgs[0].id;
+      }
+
+      // 组织数据负责人候选：仅从「当前挂载组织」内人员选取（若该组织暂无成员，则提示并回退到具备后台权限的人员）
+      const mountOrgObj = orgs.find(o => o.id === KB_MODAL_STATE.orgId);
+      const isRootOrg = mountOrgObj && !mountOrgObj.parentId;
+      const deptUsers = isRootOrg
+        ? allUsers.filter(u => {
+            const r = (STORE.roles || []).find(x => x.id === u.roleId);
+            return u.orgId === KB_MODAL_STATE.orgId || (r && (r.manageMenuIds || []).some(m => m.startsWith("m-admin-")));
+          })
+        : allUsers.filter(u => u.orgId === KB_MODAL_STATE.orgId);
+      const maintQ = (KB_MODAL_STATE.maintSearch || "").trim().toLowerCase();
+      const filteredMaintUsers = deptUsers.filter(u => !maintQ || getUserNameWithTitle(u.id).toLowerCase().includes(maintQ));
+
+      // 可跨组织查看：组织筛选（排除当前已挂载组织） + 该组织人员筛选
+      const crossOrgs = orgs.filter(o => o.id !== KB_MODAL_STATE.orgId);
+      const cOrgQ = (KB_MODAL_STATE.crossOrgSearch || "").trim().toLowerCase();
+      const filteredCrossOrgs = crossOrgs.filter(o => !cOrgQ || o.name.toLowerCase().includes(cOrgQ));
+      if (!crossOrgs.some(o => o.id === KB_MODAL_STATE.crossOrgId)) {
+        KB_MODAL_STATE.crossOrgId = (filteredCrossOrgs[0] && filteredCrossOrgs[0].id) || (crossOrgs[0] && crossOrgs[0].id) || "";
+      }
+      const cUserQ = (KB_MODAL_STATE.crossUserSearch || "").trim().toLowerCase();
+      const crossOrgUsers = allUsers.filter(u => u.orgId === KB_MODAL_STATE.crossOrgId && (!cUserQ || getUserNameWithTitle(u.id).toLowerCase().includes(cUserQ)));
+
+      box.innerHTML = `
+        <div class="modal-section">
+          <div class="modal-section-title">1. 挂载组织（默认该部门全员可看）</div>
+          <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px;">
+            <input class="input" style="width:190px;height:30px;font-size:12px;" placeholder="🔍 搜索组织/部门..." value="${escHtml(KB_MODAL_STATE.orgSearch)}" oninput="KB_MODAL_STATE.orgSearch=this.value;renderKbModalDynamicBody()" />
+            <select class="select" style="flex:1;height:30px;font-size:12.5px;" onchange="onKbMountOrgChange(this.value)">
+              ${filteredOrgs.length ? filteredOrgs.map(o => `<option value="${o.id}" ${o.id === KB_MODAL_STATE.orgId ? 'selected' : ''}>${o.parentId ? '└─ ' : ''}${escHtml(o.name)}（${o.parentId ? '子组织 · 默认全员可看' : '顶层组织 · 默认全员可看'}）</option>`).join("") : `<option value="">无匹配组织</option>`}
+            </select>
+          </div>
+        </div>
+
+        <div class="modal-section">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+            <div class="modal-section-title" style="margin-bottom:0;">2. 组织数据负责人（在挂载组织「${escHtml(getOrgName(KB_MODAL_STATE.orgId))}」里多选）</div>
+            <input class="input" style="width:180px;height:26px;font-size:12px;" placeholder="🔍 搜本部门人员..." value="${escHtml(KB_MODAL_STATE.maintSearch)}" oninput="KB_MODAL_STATE.maintSearch=this.value;renderKbModalDynamicBody()" />
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:96px;overflow-y:auto;padding:4px 0;">
+            ${filteredMaintUsers.length ? filteredMaintUsers.map(u => `
+              <label style="font-size:12px;display:flex;align-items:center;gap:6px;">
+                <input type="checkbox" ${KB_MODAL_STATE.maintainerIds.includes(u.id) ? 'checked' : ''} onchange="toggleKbModalArr('maintainerIds','${u.id}',this.checked)" />
+                <span>${escHtml(getUserNameWithTitle(u.id))}</span>
+              </label>
+            `).join("") : `<div style="grid-column:1/-1;color:var(--text-muted);font-size:12px;padding:6px 0;">该组织下暂无匹配人员</div>`}
+          </div>
+        </div>
+
+        <div class="modal-section">
+          <div class="modal-section-title">3. 可跨组织查看（先选跨组织，再选该组织人员 · 可搜索）</div>
+          <div style="display:grid;grid-template-columns:1fr 1.35fr;gap:10px;align-items:start;">
+            <div style="border:1px solid #E1E6EF;border-radius:8px;padding:8px;background:#FAFBFD;">
+              <input class="input" style="width:100%;height:26px;font-size:12px;margin-bottom:6px;" placeholder="🔍 搜索其他组织..." value="${escHtml(KB_MODAL_STATE.crossOrgSearch)}" oninput="KB_MODAL_STATE.crossOrgSearch=this.value;renderKbModalDynamicBody()" />
+              <select class="select" size="4" style="width:100%;height:92px;font-size:12px;" onchange="KB_MODAL_STATE.crossOrgId=this.value;KB_MODAL_STATE.crossUserSearch='';renderKbModalDynamicBody()">
+                ${filteredCrossOrgs.length ? filteredCrossOrgs.map(o => `<option value="${o.id}" ${o.id === KB_MODAL_STATE.crossOrgId ? 'selected' : ''}>${escHtml(o.name)}</option>`).join("") : `<option disabled>无匹配组织</option>`}
+              </select>
+            </div>
+            <div style="border:1px solid #E1E6EF;border-radius:8px;padding:8px;background:#fff;">
+              <input class="input" style="width:100%;height:26px;font-size:12px;margin-bottom:6px;" placeholder="🔍 搜索「${escHtml(getOrgName(KB_MODAL_STATE.crossOrgId))}」人员..." value="${escHtml(KB_MODAL_STATE.crossUserSearch)}" oninput="KB_MODAL_STATE.crossUserSearch=this.value;renderKbModalDynamicBody()" />
+              <div style="max-height:92px;overflow-y:auto;display:flex;flex-direction:column;gap:5px;">
+                ${crossOrgUsers.length ? crossOrgUsers.map(u => `
+                  <label style="font-size:12px;display:flex;align-items:center;gap:6px;">
+                    <input type="checkbox" ${KB_MODAL_STATE.extraViewerIds.includes(u.id) ? 'checked' : ''} onchange="toggleKbModalArr('extraViewerIds','${u.id}',this.checked)" />
+                    <span>${escHtml(getUserNameWithTitle(u.id))}</span>
+                  </label>
+                `).join("") : `<div style="color:var(--text-muted);font-size:12px;padding:6px 0;">该组织下暂无匹配人员</div>`}
+              </div>
+            </div>
+          </div>
+          ${KB_MODAL_STATE.extraViewerIds.length ? `
+            <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+              <span style="font-size:11.5px;color:var(--text-muted);">已选跨组织只读（${KB_MODAL_STATE.extraViewerIds.length}）：</span>
+              ${KB_MODAL_STATE.extraViewerIds.map(uid => `
+                <span class="tag blue" style="display:inline-flex;align-items:center;gap:4px;">
+                  ${escHtml(getUserName(uid))}（${escHtml(getOrgName((allUsers.find(x=>x.id===uid)||{}).orgId || ""))}）
+                  <span style="cursor:pointer;font-weight:700;" onclick="toggleKbModalArr('extraViewerIds','${uid}',false)">×</span>
+                </span>
+              `).join("")}
+            </div>
+          ` : `<div style="margin-top:6px;font-size:11.5px;color:var(--text-muted);">未选择跨组织特批人员时，仅挂载组织「${escHtml(getOrgName(KB_MODAL_STATE.orgId))}」全员可看。</div>`}
+        </div>
+      `;
+    }
+
+    function onKbMountOrgChange(newOrgId) {
+      if (!newOrgId) return;
+      KB_MODAL_STATE.orgId = newOrgId;
+      KB_MODAL_STATE.maintSearch = "";
+      // 切换挂载组织时，自动剔除不属于新挂载组织且非特批跨部门的人，保持逻辑干净
+      const mountOrgObj = (STORE.orgs || []).find(o => o.id === newOrgId);
+      if (mountOrgObj && mountOrgObj.parentId) {
+        KB_MODAL_STATE.maintainerIds = KB_MODAL_STATE.maintainerIds.filter(uid => {
+          const u = (STORE.users || []).find(x => x.id === uid);
+          return u && u.orgId === newOrgId;
+        });
+      }
+      KB_MODAL_STATE.extraViewerIds = KB_MODAL_STATE.extraViewerIds.filter(uid => {
+        const u = (STORE.users || []).find(x => x.id === uid);
+        return u && u.orgId !== newOrgId;
+      });
+      renderKbModalDynamicBody();
+    }
+
+    function toggleKbModalArr(field, uid, checked) {
+      const arr = KB_MODAL_STATE[field] || [];
+      if (checked) { if (!arr.includes(uid)) arr.push(uid); }
+      else { KB_MODAL_STATE[field] = arr.filter(x => x !== uid); }
+      renderKbModalDynamicBody();
     }
 
     function saveAdminKbModal(kbId) {
       const name = (document.getElementById("kbModalName")?.value || "").trim();
-      const orgId = document.getElementById("kbModalOrgId")?.value || "";
-      const userId = document.getElementById("kbModalUserId")?.value || STORE.currentUserId;
+      const orgId = KB_MODAL_STATE.orgId || "";
       const status = document.getElementById("kbModalStatus")?.value || "active";
+      const extraViewerUserIds = (KB_MODAL_STATE.extraViewerIds || []).slice();
+      const maintainerUserIds = (KB_MODAL_STATE.maintainerIds || []).slice();
       if (!name) { showToast("请输入知识库名称"); return; }
-      if (!orgId) { showToast("请选择关联组织或子组织"); return; }
+      if (!orgId) { showToast("请选择挂载组织"); return; }
+      if (!maintainerUserIds.length) { showToast("请在挂载组织内至少指定 1 名组织数据负责人"); return; }
+      const userId = maintainerUserIds[0];
       const orgObj = (STORE.orgs || []).find(o => o.id === orgId);
       const kbType = (orgObj && !orgObj.parentId) ? "org_public" : "org_dept";
       STORE.kbs = STORE.kbs || [];
@@ -1766,9 +1922,11 @@
           kb.orgId = orgId;
           kb.kbType = kbType;
           kb.userId = userId;
+          kb.maintainerUserIds = maintainerUserIds;
+          kb.extraViewerUserIds = extraViewerUserIds;
           kb.status = status;
         }
-        showToast(`已更新知识库「${name}」`);
+        showToast(`已更新知识库「${name}」挂载组织与人员配置`);
       } else {
         const nid = "KB_" + Date.now();
         STORE.kbs.push({
@@ -1777,11 +1935,13 @@
           orgId,
           kbType,
           userId,
+          maintainerUserIds,
+          extraViewerUserIds,
           status,
           writeMode: "writable",
           capacityLimit: 5000
         });
-        showToast(`已新建知识库「${name}」并关联至 ${getOrgName(orgId)}`);
+        showToast(`已新建知识库「${name}」并挂载至 ${getOrgName(orgId)}`);
       }
       saveStore();
       closeAdminModal();
@@ -1909,15 +2069,14 @@
       let list = (STORE.roles || []).filter(r => !ADM.listSearch || r.name.toLowerCase().includes(ADM.listSearch.toLowerCase()));
       if (ADM.roleScopeFilter === "builtin") list = list.filter(r => !!r.builtIn);
       else if (ADM.roleScopeFilter === "custom") list = list.filter(r => !r.builtIn);
-      else if (["own_org", "org_public", "custom_orgs"].includes(ADM.roleScopeFilter)) {
-        list = list.filter(r => (r.visibleDataScopes || []).includes(ADM.roleScopeFilter));
+      else if (ADM.roleScopeFilter === "admin_entry") {
+        list = list.filter(r => (r.manageMenuIds || []).some(id => id.startsWith("m-admin-")));
       }
 
       const pg = paginateList(list, "role");
       const pageItems = pg.slice;
       const customRoles = pageItems.filter(r => !r.builtIn);
       const allChecked = customRoles.length > 0 && customRoles.every(r => ADM.selRoles.includes(r.id));
-      const scopeMap = { own_org: "所在组织数据", org_public: "组织公共数据", custom_orgs: "指定可选组织数据" };
 
       return `
         <div class="panel">
@@ -1925,11 +2084,10 @@
             <div class="filter-group">
               <input class="input" style="width:210px;" placeholder="搜索角色名称..." value="${escHtml(ADM.listSearch)}" oncompositionstart="window.__admIme=true" oncompositionend="window.__admIme=false;onAdmSearchInput(this.value,'listSearch','role')" oninput="if(!window.__admIme)onAdmSearchInput(this.value,'listSearch','role')" />
               <select class="select" onchange="ADM.roleScopeFilter=this.value;ADM.pageNum.role=1;renderContent()">
-                <option value="all" ${ADM.roleScopeFilter === 'all' ? 'selected' : ''}>全部角色与数据范围</option>
+                <option value="all" ${ADM.roleScopeFilter === 'all' ? 'selected' : ''}>全部角色</option>
                 <option value="builtin" ${ADM.roleScopeFilter === 'builtin' ? 'selected' : ''}>内置角色</option>
                 <option value="custom" ${ADM.roleScopeFilter === 'custom' ? 'selected' : ''}>自定义角色</option>
-                <option value="org_public" ${ADM.roleScopeFilter === 'org_public' ? 'selected' : ''}>含组织公共数据</option>
-                <option value="custom_orgs" ${ADM.roleScopeFilter === 'custom_orgs' ? 'selected' : ''}>含可选组织数据</option>
+                <option value="admin_entry" ${ADM.roleScopeFilter === 'admin_entry' ? 'selected' : ''}>含后台管理入口</option>
               </select>
               ${(ADM.listSearch || ADM.roleScopeFilter !== 'all') ? `<button class="btn btn-sm" onclick="ADM.listSearch='';ADM.roleScopeFilter='all';ADM.pageNum.role=1;renderContent()">重置筛选</button>` : ""}
             </div>
@@ -1951,18 +2109,23 @@
                   <th style="width:36px;"><input type="checkbox" ${allChecked ? 'checked' : ''} onchange="ADM.selRoles=this.checked?${JSON.stringify(customRoles.map(r=>r.id)).replace(/"/g,"'")}:[];renderContent()" /></th>
                   <th style="width:54px;">序号</th>
                   <th>角色名称</th>
-                  <th>资料模块可见数据范围</th>
+                  <th>功能身份 / 后台入口</th>
                   <th>已授权前后台菜单数</th>
                   <th class="col-sticky-op" style="width:140px;">操作</th>
                 </tr>
               </thead>
               <tbody>
-                ${pageItems.length ? pageItems.map((r, idx) => `
+                ${pageItems.length ? pageItems.map((r, idx) => {
+                  const hasAdmin = (r.manageMenuIds || []).some(id => id.startsWith("m-admin-"));
+                  return `
                   <tr>
                     <td>${!r.builtIn ? `<input type="checkbox" ${ADM.selRoles.includes(r.id) ? 'checked' : ''} onchange="toggleArrItem('selRoles','${r.id}',this.checked)" />` : `-`}</td>
                     <td><span class="seq-num">#${pg.start + idx + 1}</span></td>
                     <td><strong>${escHtml(r.name)}</strong></td>
-                    <td>${(r.visibleDataScopes || []).map(s => `<span class="tag blue" style="margin-right:4px;">${scopeMap[s] || s}</span>`).join("")}</td>
+                    <td>
+                      <span class="tag ${r.builtIn ? 'slate' : 'blue'}" style="margin-right:4px;">${r.builtIn ? '内置身份' : '自定义'}</span>
+                      <span class="tag ${hasAdmin ? 'green' : 'slate'}">${hasAdmin ? '含后台入口（可任库维护人）' : '仅前台'}</span>
+                    </td>
                     <td>${(r.manageMenuIds || []).length} 项菜单</td>
                     <td class="col-sticky-op">
                       <div class="op-links">
@@ -1971,7 +2134,8 @@
                       </div>
                     </td>
                   </tr>
-                `).join("") : `<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--text-muted);">暂无匹配的角色</td></tr>`}
+                `;
+                }).join("") : `<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--text-muted);">暂无匹配的角色</td></tr>`}
               </tbody>
             </table>
           </div>
@@ -1981,29 +2145,19 @@
     }
 
     function openRoleModal(rid) {
-      const r = rid ? STORE.roles.find(x => x.id === rid) : { id: "", name: "", visibleDataScopes: ["own_org", "org_public"], customOrgIds: [], manageMenuIds: ["m-home", "m-personal", "m-org"] };
-      const subOrgs = STORE.orgs.filter(o => o.parentId);
+      const r = rid ? STORE.roles.find(x => x.id === rid) : { id: "", name: "", manageMenuIds: ["m-home", "m-personal", "m-org"] };
       openAdminModal(
-        rid ? `配置角色权限 · ${r.name}` : "新增自定义角色",
+        rid ? `配置角色功能身份 · ${r.name}` : "新增自定义角色",
         `
+          <div style="background:#FAFBFD;border:1px solid #E1E6EF;border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:12px;color:var(--text-secondary);">
+            角色仅控制「功能身份」与前后台菜单入口（是否可任知识库维护人）；具体资源可见部门与特批人员请在「知识库管理」中按库配置。
+          </div>
           <div class="form-field">
             <label>角色名称</label>
             <input class="input" id="roleNameInp" value="${escHtml(r.name)}" />
           </div>
           <div class="modal-section">
-            <div class="modal-section-title">1. 资料模块可见数据范围（多选）</div>
-            <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:8px;">
-              <label><input type="checkbox" class="r-scope-cb" value="own_org" ${(r.visibleDataScopes||[]).includes('own_org')?'checked':''}/> 所在组织数据</label>
-              <label><input type="checkbox" class="r-scope-cb" value="org_public" ${(r.visibleDataScopes||[]).includes('org_public')?'checked':''}/> 组织公共数据</label>
-              <label><input type="checkbox" class="r-scope-cb" value="custom_orgs" ${(r.visibleDataScopes||[]).includes('custom_orgs')?'checked':''}/> 可选组织数据</label>
-            </div>
-            <div style="font-size:12px;color:var(--text-secondary);margin-bottom:4px;">勾选「可选组织数据」时可跨看以下子组织库：</div>
-            <div style="display:flex;gap:10px;flex-wrap:wrap;">
-              ${subOrgs.map(o => `<label><input type="checkbox" class="r-corg-cb" value="${o.id}" ${(r.customOrgIds||[]).includes(o.id)?'checked':''}/> ${escHtml(o.name)}</label>`).join("")}
-            </div>
-          </div>
-          <div class="modal-section">
-            <div class="modal-section-title">2. 联动菜单管理可管范围</div>
+            <div class="modal-section-title">前后台菜单权限（决定功能身份与后台入口）</div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
               ${STORE.menus.map(m => `<label><input type="checkbox" class="r-menu-cb" value="${m.id}" ${(r.manageMenuIds||[]).includes(m.id)?'checked':''}/> [${m.scope==='frontend'?'前台':'后台'}] ${escHtml(m.name)}</label>`).join("")}
             </div>
@@ -2016,17 +2170,15 @@
     function saveRoleModal(rid) {
       const name = (document.getElementById("roleNameInp").value || "").trim();
       if (!name) { showToast("请输入角色名称"); return; }
-      const scopes = Array.from(document.querySelectorAll(".r-scope-cb")).filter(el => el.checked).map(el => el.value);
-      const corgs = Array.from(document.querySelectorAll(".r-corg-cb")).filter(el => el.checked).map(el => el.value);
       const menus = Array.from(document.querySelectorAll(".r-menu-cb")).filter(el => el.checked).map(el => el.value);
       if (rid) {
         const r = STORE.roles.find(x => x.id === rid);
-        if (r) { r.name = name; r.visibleDataScopes = scopes; r.customOrgIds = corgs; r.manageMenuIds = menus; }
+        if (r) { r.name = name; r.visibleDataScopes = []; r.customOrgIds = []; r.manageMenuIds = menus; }
       } else {
-        STORE.roles.push({ id: "role-" + Date.now(), name, builtIn: false, visibleDataScopes: scopes, customOrgIds: corgs, manageMenuIds: menus });
+        STORE.roles.push({ id: "role-" + Date.now(), name, builtIn: false, visibleDataScopes: [], customOrgIds: [], manageMenuIds: menus });
       }
       saveStore(); closeAdminModal(); renderAll();
-      showToast("角色权限已保存并实时联动前后台菜单");
+      showToast("角色功能身份与菜单权限已保存");
     }
     function batchDeleteRoles() {
       STORE.roles = STORE.roles.filter(r => r.builtIn || !ADM.selRoles.includes(r.id));
@@ -2564,9 +2716,8 @@
             <textarea class="textarea" id="admPkgDesc" rows="3" style="width:100%;" placeholder="请必填说明该文件夹的业务用途、适用对象及员工如何使用（将同步展示在前台文件夹顶部）...">${escHtml(pkg ? (pkg.description || "") : "")}</textarea>
           </div>
           <div class="form-field" style="margin-top:10px;">
-            <label>全局复用权限（保存后将同步应用于该文件夹内全部文件，仍支持单文件微调）</label>
+            <label>文件夹上架状态（下载权限按文件粒度控制，可在文件列表批量设置）</label>
             <div style="display:flex;gap:16px;padding-top:4px;flex-wrap:wrap;">
-              <label><input type="checkbox" id="admPkgDl" ${(!pkg || pkg.allowDownload !== false) ? 'checked' : ''} /> 允许前台下载</label>
               <label><input type="checkbox" id="admPkgPub" ${(!pkg || pkg.published !== false) ? 'checked' : ''} /> 默认上架展示</label>
             </div>
           </div>
@@ -2581,24 +2732,23 @@
       if (!name) { showToast("请输入文件夹名称"); return; }
       if (!description) { showToast("请填写文件夹说明（作用/用途及使用方式）"); return; }
       const kbId = document.getElementById("admPkgKb")?.value || "Org_KB";
-      const allowDownload = !!document.getElementById("admPkgDl")?.checked;
       const published = !!document.getElementById("admPkgPub")?.checked;
       const pkgs = ensureAdminPackages();
       if (pkgId) {
         const p = pkgs.find(x => x.id === pkgId);
         if (p) {
-          p.name = name; p.kbId = kbId; p.description = description; p.allowDownload = allowDownload; p.allowFavorite = true; p.published = published;
+          p.name = name; p.kbId = kbId; p.description = description; p.allowFavorite = true; p.published = published;
           (STORE.files || []).forEach(f => {
             if (f.packageId === pkgId) {
-              f.allowDownload = allowDownload; f.allowFavorite = true; f.published = published;
+              f.allowFavorite = true; f.published = published;
             }
           });
         }
       } else {
-        pkgs.unshift({ id: "pkg-" + Date.now(), name, kbId, description, allowDownload, allowFavorite: true, published });
+        pkgs.unshift({ id: "pkg-" + Date.now(), name, kbId, description, allowFavorite: true, published });
       }
       saveStore(); closeAdminModal(); renderContent();
-      showToast(pkgId ? "文件夹已更新（文件夹内文件权限已全局同步）" : "组织文件夹已创建");
+      showToast(pkgId ? "文件夹已更新（下载权限仍保持文件粒度独立控制）" : "组织文件夹已创建");
     }
 
     function deleteAdminPackage(pkgId) {
